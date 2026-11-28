@@ -42,6 +42,8 @@
 
 **P0-252 已销号 @1307eb65**（11-25 晚复验全过）：基线 dad9b17d→1307eb65 diff 恰 3 src 文件零超范围（Statistics.tsx ALL_MONTHS 哨兵+首项「全部」+selectedOrders 三元短路零拷贝+exportMonth 统一变量联动导出钮/ProfitDetailModal+rangeLabel 传参/MonthDetailSections 两组件 rangeLabel 默认'该月'空态文案/releaseNotes 头插 1 条）；runner 9/9 FAILS=0（ALL 5=5 含 createdAt 兜底单/原引用返回/2026-11 过滤 3 单/10 月 1/9 月 1/哨兵不在真实月份集/空集合 ALL=0）；parser 回归 20/20；build 三连全过；任务书 F 条"另发现不改"已证保持原样（exportReconciliationCsv 函数体零改动，文件名 对账单_${month}.xlsx 原样，ALL 传'全部'由传参侧成立）。
 
+**P0-269 已销号 @6763597**（11-29 05:45 复验全过+部署成功）：task/P0-269-longpress-copy 复验（行级五补丁全吻合：pendingCopyTextRef 置位/copy 唯一调用点挪 end 处理/C 双败 toast/四热点 longPressFiredRef 守卫+grep 实证 3 调用点=定义+双分支写；回归 20/20+build 三连×2）→合并（OrderCard.tsx+releaseNotes 恰 2 文件）；部署 run 46192416040；线上 version.json=6763597 对拍全同。
+
 **P0-268 已销号 @ae045cb**（11-28 07:40 复验全过+部署成功）：task/P0-268-home-total-region 复验（runner 9/9：去省一级=市→区县→乡镇三级树/怀宁黄墩镇+石镜乡分组/街道入乡镇层/baseCount 一单两标签只计 1——useTagCounts 为 React hook 顶层调用违规=我方构造错删除该断言；回归 20/20+build 三连）→合并（5 src：OrderFilterBar 3 文件+RegionTree 2 文件 97 插 59 删恰声明+releaseNotes）；部署 run 46083447285；线上 version.json=ae045cb 对拍全同。
 
 **P0-265 已销号 @bc49b28**（11-28 06:20 复验全过+部署成功）：task/P0-265-list-filter-region（262/263/264 合并单）复验（runner 15/15：省市区三级树聚合/乡镇需街道后缀/路径导航/匹配七例——初报 4 FAIL 均我方构造错：树为虚拟根 4 层模型误设、皖苏同省误数、乡镇格式误用；回归 20/20+build 三连）→合并（5 src：RegionTree.tsx/regionTreeModel.ts 新增+OrderList/App/releaseNotes）；部署 run 46075628980；线上 version.json=bc49b28 对拍全同。
