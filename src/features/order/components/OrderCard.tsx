@@ -71,6 +71,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   const [showRawView, setShowRawView] = useState(false)
   const longPressFiredRef = useRef(false)
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingCopyTextRef = useRef<string | undefined>(undefined) // P0-269-B：定时器只置位，复制在松手时执行
   const touchStartPosRef = useRef<{ x: number; y: number } | null>(null)
 
   // P0-096/P0-101：复制格式"品牌 姓名"；空品牌补"未知"，空姓名退化为品牌或单号，绝不复制空串
@@ -78,22 +79,28 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   const brandPart = (order.brandName || '').trim()
   const identityText = customerPart ? `${brandPart || '未知'} ${customerPart}` : brandPart || order.orderNo || ''
 
+  // P0-269-C：复制失败必须可见——双通道皆败弹「复制失败，请重试」，成功才 toast+震
   const copyToClipboard = useCallback(async (text: string | undefined, successMessage: string) => {
     if (!text) return
+    let ok = false
     try {
       await navigator.clipboard.writeText(text)
+      ok = true
     } catch {
       try {
         const input = document.createElement('input')
         input.value = text
         document.body.appendChild(input)
         input.select()
-        const copied = document.execCommand('copy')
+        ok = document.execCommand('copy')
         document.body.removeChild(input)
-        if (!copied) return
       } catch {
-        return
+        ok = false
       }
+    }
+    if (!ok) {
+      toast.error('复制失败，请重试')
+      return
     }
     toast.success(successMessage)
     hapticVibrate() // P0-146：复制成功轻震
@@ -109,14 +116,25 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
     if (!text) return
     longPressFiredRef.current = false
     clearLongPressTimer()
+    pendingCopyTextRef.current = text
     longPressTimerRef.current = setTimeout(() => {
       longPressTimerRef.current = null
-      longPressFiredRef.current = true
-      void copyToClipboard(text, `已复制：${text}`)
+      longPressFiredRef.current = true // 仅置位：复制挪到 handleLongPressEnd（touchend/mouseup）执行
+      hapticVibrate() // 500ms 到点即时震动反馈
     }, 500)
   }, [clearLongPressTimer, copyToClipboard])
 
   // P0-144：点按拨号/长按复制的滑动区分阈值，沿用 P0-143 规范（滑动超10px取消长按，触摸统一起点记录）
+  // P0-269-B：touchend/mouseup 时若已长按激活→真正执行复制；ref 保留给 click 守卫消费
+  const handleLongPressEnd = useCallback(() => {
+    clearLongPressTimer()
+    if (longPressFiredRef.current && pendingCopyTextRef.current) {
+      const text = pendingCopyTextRef.current
+      pendingCopyTextRef.current = undefined
+      void copyToClipboard(text, `已复制：${text}`)
+    }
+  }, [clearLongPressTimer, copyToClipboard])
+
   const handleTouchMoveCancel = useCallback((event: React.TouchEvent) => {
     const st = touchStartPosRef.current, t = event.touches[0]
     if (st && t && (Math.abs(t.clientX - st.x) > 10 || Math.abs(t.clientY - st.y) > 10)) clearLongPressTimer()
@@ -153,7 +171,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
             void copyToClipboard(identityText, `已复制：${identityText}`)
           }}
           onMouseDown={() => handleLongPressStart(identityText)}
-          onMouseUp={clearLongPressTimer}
+          onMouseUp={handleLongPressEnd}
           onMouseLeave={clearLongPressTimer}
           onTouchStart={(event) => {
             const t = event.touches[0]
@@ -164,7 +182,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
             const s = touchStartPosRef.current, t = event.touches[0]
             if (s && t && (Math.abs(t.clientX - s.x) > 10 || Math.abs(t.clientY - s.y) > 10)) clearLongPressTimer() // 移动超10px取消长按
           }}
-          onTouchEnd={clearLongPressTimer}
+          onTouchEnd={handleLongPressEnd}
           onTouchCancel={clearLongPressTimer}
         >
           <div className="order-card__name">
@@ -198,11 +216,11 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
               <div
                 key={c.relation}
                 className="order-card__phone"
-                onClick={(event) => { event.stopPropagation(); if (c.phone) window.location.href = `tel:${c.phone}` }}
+                onClick={(event) => { event.stopPropagation(); if (longPressFiredRef.current) { longPressFiredRef.current = false; return } if (c.phone) window.location.href = `tel:${c.phone}` }}
                 onMouseDown={() => c.phone && handleLongPressStart(c.phone)}
                 onTouchStart={startPhoneTouch(c.phone)}
                 onTouchMove={handleTouchMoveCancel}
-                onTouchEnd={clearLongPressTimer}
+                onTouchEnd={handleLongPressEnd}
               >
                 <Phone size={14} className="order-card__icon" />
                 <span>{c.relation}：{c.name} {c.phone}</span>
@@ -212,13 +230,13 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
         ) : (
         <div
           className="order-card__phone"
-          onClick={(event) => { event.stopPropagation(); window.location.href = `tel:${order.phone}` }}
+          onClick={(event) => { event.stopPropagation(); if (longPressFiredRef.current) { longPressFiredRef.current = false; return } window.location.href = `tel:${order.phone}` }}
           onMouseDown={() => handleLongPressStart(order.phone)}
-          onMouseUp={clearLongPressTimer}
+          onMouseUp={handleLongPressEnd}
           onMouseLeave={clearLongPressTimer}
           onTouchStart={startPhoneTouch(order.phone)}
           onTouchMove={handleTouchMoveCancel}
-          onTouchEnd={clearLongPressTimer}
+          onTouchEnd={handleLongPressEnd}
         >
           <Phone size={14} className="order-card__icon" />
           <span>{order.phone}</span>
@@ -227,12 +245,12 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
 
         <div
           className="order-card__address"
-          onClick={(event) => { event.stopPropagation(); window.open(`https://uri.amap.com/search?keyword=${encodeURIComponent(displayAddress)}&callnative=1`, '_blank') }}
+          onClick={(event) => { event.stopPropagation(); if (longPressFiredRef.current) { longPressFiredRef.current = false; return } window.open(`https://uri.amap.com/search?keyword=${encodeURIComponent(displayAddress)}&callnative=1`, '_blank') }}
           onMouseDown={() => handleLongPressStart(displayAddress)}
-          onMouseUp={clearLongPressTimer}
+          onMouseUp={handleLongPressEnd}
           onMouseLeave={clearLongPressTimer}
           onTouchStart={() => handleLongPressStart(displayAddress)}
-          onTouchEnd={clearLongPressTimer}
+          onTouchEnd={handleLongPressEnd}
         >
           <MapPin size={16} className="order-card__icon order-card__icon--top" />
           <span>{displayAddress}</span>
@@ -318,7 +336,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
               <ClipboardList size={14} />
               勘测
             </button>
-            <button onClick={(event) => { event.stopPropagation(); void copyToClipboard([platformDisplay ? getPlatformLabel(platformDisplay) : '', order.brandName, order.customerName].filter(Boolean).join(' '), '水印已复制') }} className="order-card__btn order-card__btn--watermark"><Copy size={14} />复制水印</button>
+            <button onClick={(event) => { event.stopPropagation(); if (longPressFiredRef.current) { longPressFiredRef.current = false; return } void copyToClipboard([platformDisplay ? getPlatformLabel(platformDisplay) : '', order.brandName, order.customerName].filter(Boolean).join(' '), '水印已复制') }} className="order-card__btn order-card__btn--watermark"><Copy size={14} />复制水印</button>
             <button
               onClick={(e) => { e.stopPropagation(); navigate(`/order/complete/${order.id}`) }}
               className="order-card__btn order-card__btn--complete"
