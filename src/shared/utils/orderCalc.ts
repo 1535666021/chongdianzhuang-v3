@@ -4,7 +4,6 @@ export const DEFAULT_PACKAGE_METERS = 30
 import { getAllCostMaterials as resolveCostMaterials } from '@/shared/utils/costMaterialsResolver'
 import { matchCostName } from '@/features/material/hooks/useCostMatcher'
 import { getCostMapping } from '@/shared/storage/costMappingStorage'
-import { BRAND_DEFAULTS } from '@/constants/brands'
 import { WANBANG_GEELY_ADDON_PRICES } from '@/constants/addonPrice_wanbang_geely'
 import type { Order } from '@/types'
 
@@ -19,12 +18,14 @@ export const SERVICE_FEE: Record<string, number> = {
  * 【P0-177铁律】展示层只读存储快照或本文件出口函数，禁止页面自造计算公式。
  */
 
-/** 解析订单减免套餐米数：优先订单解析值，其次品牌默认配置，兜底 0（无套餐全额计费） */
+/** P0-270：套餐米数唯一出口——'0'原样返回0（0米套餐）；空串/NaN/负数回退默认30，禁品牌默认顶包 */
 export function resolveOrderPackageMeters(order: { brandName?: string; packageMeters?: string }): number {
-  const parsed = parseFloat(order.packageMeters || '')
-  if (!Number.isNaN(parsed) && parsed > 0) return parsed
-  const brandDefault = order.brandName ? BRAND_DEFAULTS[order.brandName]?.packageMeters : undefined
-  return brandDefault ?? 0
+  const raw = String(order?.packageMeters ?? '').trim()
+  if (raw !== '') {
+    const n = Number(raw)
+    if (Number.isFinite(n) && n >= 0) return n
+  }
+  return DEFAULT_PACKAGE_METERS
 }
 
 const GEELY_KEYWORDS = ['吉利', '银河', '极氪']
