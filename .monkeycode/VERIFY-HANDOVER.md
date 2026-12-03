@@ -10,6 +10,8 @@
 | P0-261 已完成虚拟列表 | 82d40d0e（合并@main） | 三补丁逐字吻合（virtualEnabled 提前 L130/slice 条件化 L135/按钮条件 L288/单一事实源）+diff 面无混笔+build 全过 |
 | P0-257-R1 增补（多工作表识月+默认上月+可视化报告） | dc3651cb（合并@main，解冲突三文件：reconcile/ReconcileTool 取分支版，releaseNotes 四条目并存） | 本窗自建 runner 20/20（prevMonth 跨年/识月三形态/当月过滤时间戳/空域双端/多表取行/对账往返 matched+acct-only+sys-only）+UI 四声明审计+合并版全量 build 全过 |
 | P0-270 0米套餐 | 1bd2f90（合并@main） | diff面恰5文件与delivery清单逐字吻合零混笔+A出口五例静态逐字核验（'0'→0/''→30/'abc'→30/'-1'→30/30→30）+B(useCompletion L168/L347)/D(types L62)点位实证+policy TIERS 0:80（甲方12-04口径本会话确认）+useOrderForm validate放行0保存原样写库+releaseNotes头插+幽灵半成品申报证伪（orderCalc/useCompletion/types三文件main最近笔=26db418/26db418/24424094全正常流程笔）+部署 run 47223654100 success+version.json 对拍 1bd2f90 |
+| P0-270-R1 卡片就地编辑放行0 | dbc17d5（直推main，载荷@10a3eda） | diff恰3文件（OrderCardTags+1/-1判定行/releaseNotes/delivery）+n<=0→n<0逐字吻合+文案未动+未碰样式分支；C2缺口系监理文书责任已勘误8e501c9e；合并版build三连过+部署run 47226457004 success+version.json对拍dbc17d5 |
+| P0-271 0米胶囊醒目化 | dbc17d5（直推main，载荷@d0850f3） | diff恰3文件（OrderCardTags+4/-1样式分支/releaseNotes/delivery）+isZero三分支逐字吻合（''/非finite/≠0走原分支；'0'/'0.0'→#dc2626红底白字）+未碰commit判定未碰其它槽位；合并版build三连过+部署run 47226457004 success+version.json对拍dbc17d5 |
 
 ### 本窗经手打回
 | 单 | 判定 | 备注 |
