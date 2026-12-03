@@ -20,7 +20,9 @@ A. src/shared/utils/orderCalc.ts 新增唯一出口 resolveOrderPackageMeters(or
    return DEFAULT_PACKAGE_METERS;
    ——0 原样返回；空串/NaN/负数才回退品牌默认。
 B. useCompletion.ts 初始化改调 resolveOrderPackageMeters(order ?? {})，替换 useState(DEFAULT_PACKAGE_METERS)；保存语义不变（完工保存仍不写 packageMeters，杜绝覆盖）。
-C. useOrderForm.ts validate 放行 0：改为 n < 0 或非法字符才报错，0 合法保存。
+C. 0 合法保存入口共两处，同步放行 0（负数与非法字符仍拦，报错文案不变）：
+   C1. useOrderForm.ts validate：n <= 0 改 n < 0；
+   C2. src/features/order/components/OrderCardTags.tsx 的 PackageMetersTag.commit（2026-12-04 监理勘误补录：卡片就地编辑提交同口径阻断 0）：n <= 0 改 n < 0。
 D. src/types/order.ts 补 packageMeters?: string 字段声明，消除裸键。
 
 边界与红线：
@@ -32,3 +34,5 @@ D. src/types/order.ts 补 packageMeters?: string 字段声明，消除裸键。
 1. 本地 build（npm run build）通过，无新增告警错误。
 2. resolveOrderPackageMeters：'0'→0；''→30；'abc'→30；'-1'→30；30→30。
 3. packageMeters='0' 的订单进完工页显示 0；表单可保存 0 米；完工保存后 packageMeters 保持 '0' 不被改写。
+
+【2026-12-04 勘误】C 项补 OrderCardTags.tsx PackageMetersTag.commit 一处（实证：卡片就地编辑 0 米被 n<=0 拦截，与 useOrderForm 同口径）。
