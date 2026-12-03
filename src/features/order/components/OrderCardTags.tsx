@@ -132,12 +132,15 @@ function PackageMetersTag({ value, onSave, initialEditing = false, onCancel }: {
     setInvalid(false)
   }
   const cancel = () => { setEditing(false); setInvalid(false); onCancel?.() } // P0-201-R3：取消复位外部编辑态（红胶囊重现）
+  // P0-271：0米胶囊醒目化——套餐米数精确等于0时红底白字（仅等于0触发，负数/空/其它值不变）
+  const zeroNum = Number(value)
+  const isZero = value !== '' && Number.isFinite(zeroNum) && zeroNum === 0
 
   if (!editing) {
     return (
       <span
         className="order-card__tag order-card__tag--meters"
-        style={value ? { cursor: 'pointer' } : { cursor: 'pointer', opacity: 0.7, borderStyle: 'dashed' }}
+        style={isZero ? { backgroundColor: '#dc2626', color: '#fff', cursor: 'pointer' } : value ? { cursor: 'pointer' } : { cursor: 'pointer', opacity: 0.7, borderStyle: 'dashed' }}
         title={value ? '点击修改套餐米数（留空=按品牌默认）' : '未填米数：点击直接填写（留空=按品牌默认）'}
         onClick={(event) => { event.stopPropagation(); setDraft(value); setInvalid(false); setEditing(true) }}
       >
