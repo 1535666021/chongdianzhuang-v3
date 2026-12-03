@@ -121,7 +121,7 @@ function PackageMetersTag({ value, onSave, initialEditing = false, onCancel }: {
     const pkg = draft.trim()
     if (pkg) {
       const n = Number(pkg)
-      if (!Number.isFinite(n) || n <= 0) {
+      if (!Number.isFinite(n) || n < 0) {
         setInvalid(true)
         toast.error('套餐米数须为正数，或留空按品牌默认')
         return
