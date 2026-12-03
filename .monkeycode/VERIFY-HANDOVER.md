@@ -9,6 +9,7 @@
 |---|---|---|
 | P0-261 已完成虚拟列表 | 82d40d0e（合并@main） | 三补丁逐字吻合（virtualEnabled 提前 L130/slice 条件化 L135/按钮条件 L288/单一事实源）+diff 面无混笔+build 全过 |
 | P0-257-R1 增补（多工作表识月+默认上月+可视化报告） | dc3651cb（合并@main，解冲突三文件：reconcile/ReconcileTool 取分支版，releaseNotes 四条目并存） | 本窗自建 runner 20/20（prevMonth 跨年/识月三形态/当月过滤时间戳/空域双端/多表取行/对账往返 matched+acct-only+sys-only）+UI 四声明审计+合并版全量 build 全过 |
+| P0-270 0米套餐 | 1bd2f90（合并@main） | diff面恰5文件与delivery清单逐字吻合零混笔+A出口五例静态逐字核验（'0'→0/''→30/'abc'→30/'-1'→30/30→30）+B(useCompletion L168/L347)/D(types L62)点位实证+policy TIERS 0:80（甲方12-04口径本会话确认）+useOrderForm validate放行0保存原样写库+releaseNotes头插+幽灵半成品申报证伪（orderCalc/useCompletion/types三文件main最近笔=26db418/26db418/24424094全正常流程笔）+部署 run 47223654100 success+version.json 对拍 1bd2f90 |
 
 ### 本窗经手打回
 | 单 | 判定 | 备注 |
@@ -16,7 +17,6 @@
 | P0-259 | ~~打回 R1~~→**撤销** | 基于旧分支头 68b60fc0 判孤儿文件未删；查 main 提交史实证 11-26 23:04 已由前窗合并销号 4199e4cd（五删 2 改版含孤儿文件全删），打回前提不成立，return-R1 未落库作废 |
 
 ### 待办
-- 部署 run 45995229427（workflow_dispatch@ecad85b7）in_progress，成功即回填看板+version.json 对拍
 - P0-247 v4/249 甲方裁暂停不提示不重提；P0-248 待施工；V4 优化单挂起等甲方补图
 
 # 核验窗交接书（2026-11-27 06:57，HEAD 1a193417）
