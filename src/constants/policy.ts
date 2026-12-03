@@ -9,7 +9,7 @@
 export const POLICY_FIX_VERSION = 'p0-165-r6'
 export const PLATFORM_FEE_RATE = 0.1
 export const TRIP_SUBSIDY_PER_UNIT = 30
-export const INSTALL_FEE_TIERS: Record<number, number> = { 20: 200, 30: 300 }
+export const INSTALL_FEE_TIERS: Record<number, number> = { 0: 80, 20: 200, 30: 300 }
 export const INSTALL_FEE_DEFAULT = 300
 /** 漏保矩阵（漏保器品牌规则） */
 export const BREAKER_EXCLUDE_BRANDS = ['领克']

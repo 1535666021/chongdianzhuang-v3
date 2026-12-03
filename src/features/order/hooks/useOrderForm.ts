@@ -111,11 +111,11 @@ export function useOrderForm(orderId?: string) {
     if (!form.phone.trim()) newErrors.phone = '请输入电话'
     else if (!new RegExp('^1\\d{10}$').test(form.phone)) newErrors.phone = '手机号格式错误'
     if (!form.address.trim()) newErrors.address = '请输入地址'
-    // P0-155：套餐米数仅接受空或正数（>0）；负数/0/非法字符阻断保存并提示
+    // P0-270：0 合法（0米套餐）；仅负数/非法字符阻断
     const pkg = form.packageMeters.trim()
     if (pkg) {
       const n = Number(pkg)
-      if (!Number.isFinite(n) || n <= 0) newErrors.packageMeters = '套餐米数须为正数，或留空按品牌默认'
+      if (!Number.isFinite(n) || n < 0) newErrors.packageMeters = '套餐米数须为 0 或正数，或留空按默认 30 米'
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
