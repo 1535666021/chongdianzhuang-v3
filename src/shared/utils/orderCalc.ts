@@ -55,6 +55,18 @@ export function resolveCustomerReceivable(
   return Math.round(base * 100) / 100
 }
 
+// P0-272：勘测实收=客户实收终值唯一裁定——填写（有限且>0）即最终准确数值，全链最高优先；留空不干预（override＞政策维持现状）
+export function resolveFinalCustomerReceive(params: {
+  surveyActualReceive?: number
+  override?: number
+  policyReceivable: number
+}): number {
+  const s = params.surveyActualReceive
+  if (typeof s === 'number' && Number.isFinite(s) && s > 0) return Math.round(s * 100) / 100
+  if (params.override !== undefined && Number.isFinite(params.override)) return Math.round(params.override * 100) / 100
+  return params.policyReceivable
+}
+
 export function getOrderPlatformFee(
   order: Order,
   customerReceivable: number

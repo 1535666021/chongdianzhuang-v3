@@ -220,6 +220,8 @@ export default function OrderComplete() {
                 value={form.customerPriceOverride ?? profit.customerReceivable}
                 onChange={(e) => updateForm({ customerPriceOverride: parseFloat(e.target.value) })}
                 placeholder="留空=政策应收"
+                disabled={!!(order && order.surveyActualReceive && Number.isFinite(order.surveyActualReceive) && order.surveyActualReceive > 0)}
+                title={order && order.surveyActualReceive ? "勘测已锁定实收=" + order.surveyActualReceive + "，如需修改请回勘测页改" : "留空=政策应收"}
                 className="order-complete__input"
               />
             </div>
