@@ -12,6 +12,8 @@
 | P0-270 0米套餐 | 1bd2f90（合并@main） | diff面恰5文件与delivery清单逐字吻合零混笔+A出口五例静态逐字核验（'0'→0/''→30/'abc'→30/'-1'→30/30→30）+B(useCompletion L168/L347)/D(types L62)点位实证+policy TIERS 0:80（甲方12-04口径本会话确认）+useOrderForm validate放行0保存原样写库+releaseNotes头插+幽灵半成品申报证伪（orderCalc/useCompletion/types三文件main最近笔=26db418/26db418/24424094全正常流程笔）+部署 run 47223654100 success+version.json 对拍 1bd2f90 |
 | P0-270-R1 卡片就地编辑放行0 | dbc17d5（直推main，载荷@10a3eda） | diff恰3文件（OrderCardTags+1/-1判定行/releaseNotes/delivery）+n<=0→n<0逐字吻合+文案未动+未碰样式分支；C2缺口系监理文书责任已勘误8e501c9e；合并版build三连过+部署run 47226457004 success+version.json对拍dbc17d5 |
 | P0-271 0米胶囊醒目化 | dbc17d5（直推main，载荷@d0850f3） | diff恰3文件（OrderCardTags+4/-1样式分支/releaseNotes/delivery）+isZero三分支逐字吻合（''/非finite/≠0走原分支；'0'/'0.0'→#dc2626红底白字）+未碰commit判定未碰其它槽位；合并版build三连过+部署run 47226457004 success+version.json对拍dbc17d5 |
+| P0-272 勘测实收全链生效 | 89b46e2（直推main，载荷@f0f7d49） | A出口resolveFinalCustomerReceive三分支逐字吻合（勘测>0终值/override含0优先/政策兜底）+B useCompletion L311三包调用写回链零改动+C实收框disabled+title锁定；写回链逐环实证（输入框L220←profit L377←保存L359 customerPrice=终值→话术OrderComplete L78→对账吃customerPrice）；runner 8断言全过（勘测200/留空override0/脏数据-5/abc/NaN保守回退）；边界useScript/reconcile/parser零改动；build三连过+部署run 47897701554 success+version.json对拍89b46e2 |
+| P0-273 完工/导入日期两行双色放大 | 89b46e2（直推main，载荷@80d8ea3） | 两行双色结构与任务书A逐字吻合（外层fontSize13/lineHeight1.5去统一灰/完工#16a34a+600条件渲染/导入#6b7280恒渲染/日期slice+toLocaleDateString口径零改动）；恰1文件+6/-4零越界；TASK.md被80d8ea3事故笔误删已恢复@2bf9fef1（看板日期行被回退12-04已修正）；build三连过+部署run 47897701554 success+version.json对拍89b46e2 |
 
 ### 本窗经手打回
 | 单 | 判定 | 备注 |
