@@ -83,23 +83,32 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   const nameText = (order.customerName || '').trim() || identityText
 
   // P0-269-C：复制失败必须可见——双通道皆败弹「复制失败，请重试」，成功才 toast+震
+  // P0-274：三层兜底——①writeText ②legacy(补focus，Android execCommand必需) ③400ms重试(SW claim竞态自愈)
   const copyToClipboard = useCallback(async (text: string | undefined, successMessage: string) => {
     if (!text) return
-    let ok = false
-    try {
-      await navigator.clipboard.writeText(text)
-      ok = true
-    } catch {
+    const write = async (): Promise<boolean> => {
+      try { await navigator.clipboard.writeText(text); return true } catch { return false }
+    }
+    const legacy = (): boolean => {
       try {
-        const input = document.createElement('input')
-        input.value = text
-        document.body.appendChild(input)
-        input.select()
-        ok = document.execCommand('copy')
-        document.body.removeChild(input)
-      } catch {
-        ok = false
-      }
+        const ta = document.createElement('textarea')
+        ta.value = text
+        ta.style.position = 'fixed'
+        ta.style.opacity = '0'
+        document.body.appendChild(ta)
+        ta.focus()
+        ta.select()
+        ta.setSelectionRange(0, text.length)
+        const ok = document.execCommand('copy')
+        document.body.removeChild(ta)
+        return ok
+      } catch { return false }
+    }
+    let ok = await write()
+    if (!ok) ok = legacy()
+    if (!ok) {
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      ok = await write()
     }
     if (!ok) {
       toast.error('复制失败，请重试')
