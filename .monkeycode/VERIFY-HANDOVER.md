@@ -20,6 +20,8 @@
 |---|---|---|
 | P0-259 | ~~打回 R1~~→**撤销** | 基于旧分支头 68b60fc0 判孤儿文件未删；查 main 提交史实证 11-26 23:04 已由前窗合并销号 4199e4cd（五删 2 改版含孤儿文件全删），打回前提不成立，return-R1 未落库作废 |
 | P0-275 | 打回 R1 @21d5999 | nameText三调用点吻合任务书A，但载荷5b76df5把P0-274的copyToClipboard三层兜底整体回滚为旧双通道版（compare c165996...5b76df5 patch实证，违红线「274兜底零触碰」+验收标准4）；后果=274修复在main HEAD名存实亡，部署已拦停；返工=以c165996为基线恢复三层兜底+保留275三调用点 |
+| P0-275-R1 双修复并立 | ec5c31b（直推main，载荷@4d90b8d） | 打回返工全落实：copyToClipboard三层兜底恢复逐字吻合P0-274@c165996（write/legacy含focus+setSelectionRange/400ms重试一次/toast.error/hapticVibrate）+nameText三调用点L183点按/L185/L191长按+空姓名退化identityText守P0-101；diff面6文件零混笔（OrderCard+24/-14/OrderCardTags+4/-3/releaseNotes+1/文书3）；P0-269长按定时器与P0-274 sw/main边界全守住；build三连过+部署run 48175752306 success+version.json对拍ec5c31b（notes三头条齐） |
+| P0-276 已完成页隐藏品牌胶囊 | ec5c31b（直推main，载荷@f9114db） | hideBrand?:boolean入接口L26+品牌槽位整段（BrandTag与「缺 品牌」提示）!hideBrand条件渲染L41+OrderCard调用点hideBrand={isCompleted} L216注释齐，两文件三行逐字吻合任务书A/B；功率/米数/平台/补桩槽位与品牌编辑入口零改动；diff恰OrderCardTags+4/-3；build三连过+部署run 48175752306 success |
 
 ### 待办
 - P0-247 v4/249 甲方裁暂停不提示不重提；P0-248 待施工；V4 优化单挂起等甲方补图
