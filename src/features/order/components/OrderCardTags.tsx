@@ -23,9 +23,10 @@ interface OrderCardTagsProps {
   onTripToggle?: (isTrip: boolean) => void
   /** P0-201-R2：品牌缺失槽点击编辑（OrderList 层品牌选择器） */
   onEditBrand?: (order: Order) => void
+  hideBrand?: boolean // P0-276：已完成页隐藏品牌胶囊（甲方口径）
 }
 
-export default function OrderCardTags({ order, onEditPlatform, onPowerChange, onRestockToggle, onPackageMetersSave, onTripToggle, onEditBrand }: OrderCardTagsProps) {
+export default function OrderCardTags({ order, onEditPlatform, onPowerChange, onRestockToggle, onPackageMetersSave, onTripToggle, onEditBrand, hideBrand }: OrderCardTagsProps) {
   const powerKw = order.powerKw?.toString().match(/\d+(?:\.\d+)?/)?.[0]
   const installType = order.installType || '其他'
   const typeColors = INSTALL_TYPE_COLORS[installType] || INSTALL_TYPE_COLORS['其他'] // P0-201-R3：恢复防御回退（脏值不白屏）
@@ -37,12 +38,12 @@ export default function OrderCardTags({ order, onEditPlatform, onPowerChange, on
   return (
     <div className="order-card__tags">
       {/* ===== 固定槽位顺序：品牌｜功率｜米数｜平台｜已补桩；缺失=白底红字红框胶囊，点击唤同槽既有编辑入口 ===== */}
-      {slots.brand ? (
+      {!hideBrand && (slots.brand ? (
         <BrandTag brand={order.brandName} />
       ) : (
         <span className="order-card__tag" style={missingStyle} title="缺品牌，点击选择"
           onClick={(event) => { event.stopPropagation(); onEditBrand?.(order) }}>缺 品牌</span>
-      )}
+      ))}
       {powerEditing ? (
         <PowerTag order={order} initialEditing onPowerChange={(v) => { setPowerEditing(false); onPowerChange?.(v) }} onCancel={() => setPowerEditing(false)} />
       ) : slots.power ? (
