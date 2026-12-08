@@ -79,33 +79,27 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   const brandPart = (order.brandName || '').trim()
   const identityText = customerPart ? `${brandPart || '未知'} ${customerPart}` : brandPart || order.orderNo || ''
 
+  // P0-275：甲方口径——点姓名行复制纯客户姓名（空则退化 identityText，守 P0-101 不复制空串）
+  const nameText = (order.customerName || '').trim() || identityText
+
   // P0-269-C：复制失败必须可见——双通道皆败弹「复制失败，请重试」，成功才 toast+震
-  // P0-274：三层兜底——①writeText ②legacy(补focus，Android execCommand必需) ③400ms重试(SW claim竞态自愈)
   const copyToClipboard = useCallback(async (text: string | undefined, successMessage: string) => {
     if (!text) return
-    const write = async (): Promise<boolean> => {
-      try { await navigator.clipboard.writeText(text); return true } catch { return false }
-    }
-    const legacy = (): boolean => {
+    let ok = false
+    try {
+      await navigator.clipboard.writeText(text)
+      ok = true
+    } catch {
       try {
-        const ta = document.createElement('textarea')
-        ta.value = text
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.focus()
-        ta.select()
-        ta.setSelectionRange(0, text.length)
-        const ok = document.execCommand('copy')
-        document.body.removeChild(ta)
-        return ok
-      } catch { return false }
-    }
-    let ok = await write()
-    if (!ok) ok = legacy()
-    if (!ok) {
-      await new Promise((resolve) => setTimeout(resolve, 400))
-      ok = await write()
+        const input = document.createElement('input')
+        input.value = text
+        document.body.appendChild(input)
+        input.select()
+        ok = document.execCommand('copy')
+        document.body.removeChild(input)
+      } catch {
+        ok = false
+      }
     }
     if (!ok) {
       toast.error('复制失败，请重试')
@@ -177,15 +171,15 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
           onClick={(event) => {
             event.stopPropagation() // 防冒泡到卡片根onClick（不进详情）
             if (longPressFiredRef.current) { longPressFiredRef.current = false; return } // 长按已复制，跳过点按
-            void copyToClipboard(identityText, `已复制：${identityText}`)
+            void copyToClipboard(nameText, `已复制：${nameText}`)
           }}
-          onMouseDown={() => handleLongPressStart(identityText)}
+          onMouseDown={() => handleLongPressStart(nameText)}
           onMouseUp={handleLongPressEnd}
           onMouseLeave={clearLongPressTimer}
           onTouchStart={(event) => {
             const t = event.touches[0]
             if (t) { touchStartPosRef.current = { x: t.clientX, y: t.clientY } }
-            handleLongPressStart(identityText)
+            handleLongPressStart(nameText)
           }}
           onTouchMove={(event) => {
             const s = touchStartPosRef.current, t = event.touches[0]
