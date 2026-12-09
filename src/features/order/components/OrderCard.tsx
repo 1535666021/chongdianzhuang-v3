@@ -24,6 +24,7 @@ import { PLATFORM_FEE_RATE, TRIP_SUBSIDY_PER_UNIT } from '@/constants/policy'
 import '../../../shared/components/OrderCard.css'
 import '../../../shared/components/Modal.css'
 import { formatCurrency, formatNumber } from '@/shared/utils/format'
+import { weekdayCn, lunarCn } from '@/shared/utils/lunarDate' // P0-278：预约日期行周几/农历
 
 interface OrderCardProps {
 
@@ -296,7 +297,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
           ) : appt.to ? (
             <div className="order-card__appointment-info">
               <Calendar size={14} />
-              <span>{appt.displayText}</span>
+              <span>{appt.displayText} {weekdayCn(appt.to)} · {lunarCn(appt.to)}</span>
               {countdown && <span className={`order-card__countdown order-card__countdown--${countdown.tone}`}>{countdown.text}</span>}
             </div>
           ) : (
