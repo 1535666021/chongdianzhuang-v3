@@ -79,10 +79,11 @@ export function sortOrders(orders: Order[], filter?: OrderFilter): Order[] {
       const SLOT_ORDER: Record<string, number> = { '上午': 0, '中午': 1, '下午': 2, '晚上': 3 }
       const aDate = readAppointment(a).to || ''
       const bDate = readAppointment(b).to || ''
-      const aPast = aDate !== '' && aDate < today
-      const bPast = bDate !== '' && bDate < today
+      const key = (d: string) => d === '' ? '9999-12-31' : d // P0-277-R1：空串（无预约）归沉底组内最尾（P0-106）
+      const aPast = aDate < today // P0-277-R1：空串<'YYYY-MM-DD' 恒真，无预约单沉底
+      const bPast = bDate < today
       if (aPast !== bPast) return aPast ? 1 : -1
-      if (aDate !== bDate) return aDate < bDate ? -1 : 1
+      if (aDate !== bDate) return key(aDate) < key(bDate) ? -1 : 1
       const aSlot = SLOT_ORDER[readAppointment(a).time] ?? 9
       const bSlot = SLOT_ORDER[readAppointment(b).time] ?? 9
       if (aSlot !== bSlot) return aSlot - bSlot
