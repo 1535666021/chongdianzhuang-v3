@@ -75,10 +75,18 @@ export function sortOrders(orders: Order[], filter?: OrderFilter): Order[] {
 
   return [...orders].sort((a, b) => {
     if (sortBy === 'appointmentDate') {
-      // P0-160：今日置顶判定走模块读出口（口径=止日，与原 appointmentDate 锚点恒一致）
-      const aToday = readAppointment(a).to === today
-      const bToday = readAppointment(b).to === today
-      if (aToday !== bToday) return aToday ? -1 : 1
+      // P0-277：已预约 Tab 甲方口径——今天及未来按止日升序（今天自然最前）；过去单沉底；同日按时段上午<中午<下午<晚上；区间单次级在后（保 P0-157-158）
+      const SLOT_ORDER: Record<string, number> = { '上午': 0, '中午': 1, '下午': 2, '晚上': 3 }
+      const aDate = readAppointment(a).to || ''
+      const bDate = readAppointment(b).to || ''
+      const aPast = aDate !== '' && aDate < today
+      const bPast = bDate !== '' && bDate < today
+      if (aPast !== bPast) return aPast ? 1 : -1
+      if (aDate !== bDate) return aDate < bDate ? -1 : 1
+      const aSlot = SLOT_ORDER[readAppointment(a).time] ?? 9
+      const bSlot = SLOT_ORDER[readAppointment(b).time] ?? 9
+      if (aSlot !== bSlot) return aSlot - bSlot
+      return (isRangeAppointment(a) ? 1 : 0) - (isRangeAppointment(b) ? 1 : 0)
     }
     const aValue = getSortValue(a, sortBy)
     const bValue = getSortValue(b, sortBy)
@@ -86,12 +94,7 @@ export function sortOrders(orders: Order[], filter?: OrderFilter): Order[] {
       if (aValue !== bValue) return (aValue - bValue) * direction
       // P0-157-158：预约主键（止日）相同的次级键——精确单日单（From===To）在前，跨天区间单（From<To）在后；
       // 区间单之间更次级次序维持现状（返回0走稳定排序），次级键不随升降序翻转
-      if (sortBy === 'appointmentDate') {
-        // P0-160：区间判定走模块（isRangeAppointment），逻辑自 P0-157-158 迁入
-        const aRange = isRangeAppointment(a) ? 1 : 0
-        const bRange = isRangeAppointment(b) ? 1 : 0
-        if (aRange !== bRange) return aRange - bRange
-      }
+      // P0-277：appointmentDate 区间次级键已上移至专属分支（全 return），此处不再保留死代码
       return 0
     }
     return String(aValue).localeCompare(String(bValue), 'zh-CN') * direction
