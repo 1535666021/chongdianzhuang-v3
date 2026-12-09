@@ -17,8 +17,6 @@
 | P0-276 | 已交付 f9114db 待验 | ✅销号 @ec5c31b（复验通过：hideBrand prop L26+品牌槽位含缺品牌提示整段!hideBrand条件渲染L41+调用点hideBrand={isCompleted} L216逐字吻合任务书两文件三行；其它槽位/编辑入口零改动；build三连过；部署run 48175752306 success） | 无 |
 | P0-277 | 已交付 e7e5533+2f15a4e(R1) 待验 | ✅销号 @fef300a（复验通过：载荷恰useOrderList.ts两笔+17/-13零混笔；A分支SLOT_ORDER上午0/中午1/下午2/晚上3+未识别=9+过去异侧沉底+to升序+区间单在后的全return结构逐字吻合任务书①②③④；R1空串归沉底组key护栏=无预约沉底守P0-106；appointmentSortTs/useAppointment/卡片/其它分支零触碰；build三连过；部署run 48392763521 success；version.json对拍fef300a。交付缺delivery监理代记） | 无 |
 | P0-278 | 已交付 a2d1b62 待验 | ✅销号 @31eeae7（复验通过：diff面9文件（6载荷+3文书）与delivery清单逐字吻合；lunarDate.ts双函数全护栏try/catch+空串+闰月前缀+d.ts最小声明；OrderCard预约日期行displayText后追加同span+countdown原位+日期待补/未预约分支零动；useAppointment/displayText红线零触碰；runner 10断言全过含delivery三组样例精确对拍+除夕/闰月护栏；build三连过lunar-javascript进bundle；部署run 48395280548 success；version.json对拍31eeae7） | 无 |
-| P0-277 | 已交付 4f14bd8 待验 | —待验 | 已预约页按确认时间升序(今天置顶/过去沉底/时段次序)，三读自取（specs/2026-12-09-P0-277-appointment-asc-sort/） |
-| P0-277-R1 | 打回返工令已落库 | —待施工 | 无预约单沉底修复（key护栏），三读自取（specs/2026-12-09-P0-277-appointment-asc-sort/return-R1.md） |
 | P0-277-R1 | 已交付 2f15a4e 待验 | —待验 | 无预约单沉底修复（key护栏），delivery-R1 已附自查实证（specs/2026-12-09-P0-277-appointment-asc-sort/） |
 | P0-278 | 已交付 a2d1b62 待验 | —待验 | 预约日期行加周几+农历（lunar-javascript），三读自取（specs/2026-12-10-P0-278-weekday-lunar/） |
 | P0-251/252/255/253-1/253-2/253-3/253-4/248 | 已交付 | ✅已销号+已部署 | 无 |
