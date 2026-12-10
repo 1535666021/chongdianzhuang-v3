@@ -6,7 +6,7 @@
 import type { ParsedOrderItem } from './parser-core';
 import { APPOINTMENT_EXCLUDE_KEYS, canSetFallback, P0195_GLUED_ORDER_RE, P0195_GLUED_PHONE_RE, P0195_GLUED_VIN_RE, P0195_GLUED_INSTALL_RE, P0195_GLUED_BRAND_RE, P0195_GLUED_PLATFORM_RE
 } from './parser-core';
-import { PILE_BRAND_KEYWORDS } from '@/constants/brands';
+import { BRAND_MAP, PILE_BRAND_KEYWORDS } from '@/constants/brands';
 import {
 /* ═══════════════════════════════════════════════════════════════
  * P0-219 任务一 1b 分发决策树（与代码逐行对应，图码不一致判返工）
@@ -690,7 +690,7 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
     phone: (c2.match(PHONE_RE) || [])[2] || c2,
     address: (cols[3] || '').trim(),
     brandName: '',
-    powerKw: '',
+    powerKw: POWER_RE.exec(remark)?.[1] ?? '', // P0-279-R1：备注功率词（7KW→7）
     packageMeters: '',
     vin: '',
     serviceType: '',
@@ -704,7 +704,6 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
   if (/壁挂/.test(remark)) item.installMode = '壁挂'
   else if (/地面/.test(remark)) item.installMode = '地面'
   if (/挚达/.test(remark)) item.pileName = /D款/.test(remark) ? '挚达D款' : '挚达'
-  if (/广丰/.test(remark) && !item.brandName) item.brandName = '丰田'
   if (/电表.{0,4}已安装|已安装.{0,4}电表/.test(remark)) item.meterStatus = '已安装'
   for (const pw of PLATFORM_HINT_WORDS) {
     if (item.pileName && item.pileName.includes(pw)) continue // P0-279：已认定为桩品牌的词（挚达）不再当平台
@@ -712,7 +711,9 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
   }
   const vinM = P0279_VIN_BOUNDED_RE.exec(remark)
   if (vinM) item.vin = vinM[0] // 17 位带边界：20 位工单号不再被截
-  if (/奇瑞/.test(remark) && !item.brandName) item.brandName = '奇瑞' // P0-279：备注品牌词补车辆品牌
+  for (const kw of Object.keys(BRAND_MAP)) { // P0-279-R1：备注全品牌词扫描（五菱/奇瑞/广丰→丰田等）
+    if (remark.includes(kw)) { item.brandName = BRAND_MAP[kw]; break }
+  }
   // 车型：品牌+紧邻型号（奇瑞QQ→QQ），拒纯数字（"801"防污染）
   if (/奇瑞/.test(remark)) {
     const m = remark.match(/奇瑞\s*([A-Za-z]{1,3}\d{0,3})/)
