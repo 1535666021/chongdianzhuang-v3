@@ -60,7 +60,7 @@ export const PHONE_RE = /(^|[^A-Za-z0-9])(1[3-9]\d{9})(?!\d)/;
 /** VIN：整 token 17 位且至少含一个字母 */
 export const VIN_FULL_RE = /^(?!D|HW)(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}$/;
 /** VIN：全文搜索用 */
-export const VIN_SEARCH_RE = /(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}/g;
+export const VIN_SEARCH_RE = /(?<![A-HJ-NPR-Z0-9])(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}(?![A-HJ-NPR-Z0-9])/g; // P0-279-R1：17位带边界，20位工单号不再误收为VIN
 /** 功率：数字 + kW/千瓦 */
 export const POWER_RE = /(\d+(?:\.\d+)?)\s*(?:kw|千瓦)/i;
 /** 米数：数字 + 米 */
