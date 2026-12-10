@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, useLayoutEffect } from 'react'
 
 /**
  * P0-146：窗口化渲染——超阈值列表只渲染视口内 ± 缓冲的行（DOM 节点数可证）。
@@ -25,6 +25,9 @@ export function useVirtualRows(flat: VirtualFlatRow[], enabled: boolean) {
   const heightsRef = useRef(new Map<string, number>())
   const [version, setVersion] = useState(0)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  // P0-281：滚动锚定——行高变化重排前锚定视口第一行，重排后补偿 scrollY，防视口错位点击落空
+  const anchorRef = useRef<{ key: string; top: number; scrollY: number } | null>(null)
+  const rowsRef = useRef<VirtualRow[]>([])
 
   // 实测行高回写（ResizeObserver 不必要——卡片高度仅随展开态变化，重渲染时重测）
   const measure = useCallback((key: string, type: 'header' | 'card') => (el: HTMLElement | null) => {
@@ -32,6 +35,13 @@ export function useVirtualRows(flat: VirtualFlatRow[], enabled: boolean) {
     const estimate = type === 'header' ? HEADER_ROW_ESTIMATE : CARD_ROW_ESTIMATE
     const h = el.offsetHeight || estimate
     if (Math.abs(h - (heightsRef.current.get(key) ?? estimate)) > 1) {
+      if (!anchorRef.current && containerRef.current) {
+        // 捕获视口第一可视行作为锚点（scrollY 语义与窗口计算同口径）
+        const listTop = containerRef.current.getBoundingClientRect().top + window.scrollY
+        const scrollTop = window.scrollY - listTop
+        const first = rowsRef.current.find((row) => row.top + row.height >= scrollTop)
+        if (first) anchorRef.current = { key: first.key, top: first.top, scrollY: window.scrollY }
+      }
       heightsRef.current.set(key, h)
       setVersion((v) => v + 1)
     }
@@ -48,6 +58,18 @@ export function useVirtualRows(flat: VirtualFlatRow[], enabled: boolean) {
       return row
     })
   }, [flat, version])
+
+  // P0-281：rows 最新快照（供 measure 同步读取）+ 重排后滚动补偿
+  rowsRef.current = rows
+  useLayoutEffect(() => {
+    const a = anchorRef.current
+    if (!a) return
+    anchorRef.current = null
+    const row = rows.find((r) => r.key === a.key)
+    if (!row) return
+    const delta = row.top - a.top
+    if (Math.abs(delta) > 0.5) window.scrollTo(0, a.scrollY + delta)
+  }, [rows])
 
   const [win, setWin] = useState({ start: 0, end: 40 })
   useEffect(() => {
