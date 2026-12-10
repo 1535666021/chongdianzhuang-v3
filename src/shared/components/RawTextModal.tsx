@@ -20,6 +20,7 @@ export default function RawTextModal({ rawText, onClose, title = '原始记录' 
     try {
       await navigator.clipboard.writeText(rawText)
       toast.success('原文已复制')
+      onClose() // P0-283：复制成功即关弹窗
     } catch {
       toast.error('复制失败')
     }
