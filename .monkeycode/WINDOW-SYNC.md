@@ -19,6 +19,7 @@
 | P0-278 | 已交付 a2d1b62 待验 | ✅销号 @31eeae7（复验通过：diff面9文件（6载荷+3文书）与delivery清单逐字吻合；lunarDate.ts双函数全护栏try/catch+空串+闰月前缀+d.ts最小声明；OrderCard预约日期行displayText后追加同span+countdown原位+日期待补/未预约分支零动；useAppointment/displayText红线零触碰；runner 10断言全过含delivery三组样例精确对拍+除夕/闰月护栏；build三连过lunar-javascript进bundle；部署run 48395280548 success；version.json对拍31eeae7） | 无 |
 | P0-277-R1 | 已交付 2f15a4e 待验 | ✅销号 @fef300a（复验通过：R1空串沉底key护栏=无预约沉底守P0-106+随P0-277同批销号；部署run 48392763521 success；version.json对拍fef300a） | 无 |
 | P0-279 | 已交付 b4da8d4 待验 | ❌打回 R1 @69c4e1c（交付面4笔：engines守卫+brands「广丰→丰田」C②逐字吻合+releaseNotes+delivery；A/B/C②+runner两样本+无tab回归零误杀全过+build三连过；**唯任务书C① parser-core.ts L63 VIN_SEARCH_RE边界未落实**——runner实证非tab单行含工单号仍被L257-261无边界兜底链误收vin；返工要求见 return-R1.md） | 施工队返工补C①后重新交付待验；**禁部署** |
+| P0-279-R1 | 已交付 eb03347 待验 | —待验 | VIN_SEARCH_RE加边界(打回返工)，delivery-R1 附三项回归自证（specs/2026-12-10-P0-279-tab-column-fix/） |
 | P0-251/252/255/253-1/253-2/253-3/253-4/248 | 已交付 | ✅已销号+已部署 | 无 |
 | P0-253-5 | 整改交付 6570523+送达实证 873273d | ✅复验全过销号 e66e729；部署 run 待确认回填 | 核验窗补部署写回即全闭环 |
 | P0-253-6 | 已交付 9e5988b | ✅销号（复验 15/15+回归/build 三连），部署 run 另报 | 核验窗补部署写回 |
