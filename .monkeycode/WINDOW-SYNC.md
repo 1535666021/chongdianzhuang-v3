@@ -19,6 +19,7 @@
 | P0-278 | 已交付 a2d1b62 待验 | ✅销号 @31eeae7（复验通过：diff面9文件（6载荷+3文书）与delivery清单逐字吻合；lunarDate.ts双函数全护栏try/catch+空串+闰月前缀+d.ts最小声明；OrderCard预约日期行displayText后追加同span+countdown原位+日期待补/未预约分支零动；useAppointment/displayText红线零触碰；runner 10断言全过含delivery三组样例精确对拍+除夕/闰月护栏；build三连过lunar-javascript进bundle；部署run 48395280548 success；version.json对拍31eeae7） | 无 |
 | P0-277-R1 | 已交付 2f15a4e 待验 | —待验 | 无预约单沉底修复（key护栏），delivery-R1 已附自查实证（specs/2026-12-09-P0-277-appointment-asc-sort/） |
 | P0-278 | 已交付 a2d1b62 待验 | —待验 | 预约日期行加周几+农历（lunar-javascript），三读自取（specs/2026-12-10-P0-278-weekday-lunar/） |
+| P0-279 | 已交付 b4da8d4 待验 | —待验 | tab分列守卫+备注关键词扫描+VIN边界，三读自取（specs/2026-12-10-P0-279-tab-column-fix/） |
 | P0-251/252/255/253-1/253-2/253-3/253-4/248 | 已交付 | ✅已销号+已部署 | 无 |
 | P0-253-5 | 整改交付 6570523+送达实证 873273d | ✅复验全过销号 e66e729；部署 run 待确认回填 | 核验窗补部署写回即全闭环 |
 | P0-253-6 | 已交付 9e5988b | ✅销号（复验 15/15+回归/build 三连），部署 run 另报 | 核验窗补部署写回 |
