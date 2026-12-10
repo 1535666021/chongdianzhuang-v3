@@ -670,7 +670,61 @@ function isSaneFlowResult(item: ParsedOrderItem, block: string): boolean {
   return true
 }
 
+/* ═══ P0-279 新增，只增不改：tab 分列守卫（粗放粘贴列错位修复） ═══ */
+const P0279_NAME_RE = /^[一-龥]{2,4}$/
+const P0279_VIN_BOUNDED_RE = /(?<![A-HJ-NPR-Z0-9])(?=[A-HJ-NPR-Z0-9]*[A-Z])[A-HJ-NPR-Z0-9]{17}(?![A-HJ-NPR-Z0-9])/
+
+function tryTabColumnParse(block: string): ParsedOrderItem | null {
+  if (!block.includes('	')) return null
+  const cols = block.split('	')
+  if (cols.length < 5) return null
+  const c1 = (cols[1] || '').trim()
+  const c2 = (cols[2] || '').trim()
+  if (!P0279_NAME_RE.test(c1)) return null // 列语义校验不过→走原路径（零误杀）
+  if (!PHONE_RE.test(c2)) return null
+  const remark = cols.slice(4).join(' ').replace(/\s+/g, ' ').trim()
+  const item: ParsedOrderItem = {
+    orderNo: (cols[0] || '').trim(),
+    customerName: c1,
+    subBrand: '',
+    phone: (c2.match(PHONE_RE) || [])[2] || c2,
+    address: (cols[3] || '').trim(),
+    brandName: '',
+    powerKw: '',
+    packageMeters: '',
+    vin: '',
+    serviceType: '',
+    platformName: '',
+    remark,
+    installType: '',
+    appointmentDate: '',
+    region: '',
+  }
+  // P0-279 B：备注关键词扫描（安装方式命中词不得再当车型）
+  if (/壁挂/.test(remark)) item.installMode = '壁挂'
+  else if (/地面/.test(remark)) item.installMode = '地面'
+  if (/挚达/.test(remark)) item.pileName = /D款/.test(remark) ? '挚达D款' : '挚达'
+  if (/广丰/.test(remark) && !item.brandName) item.brandName = '丰田'
+  if (/电表.{0,4}已安装|已安装.{0,4}电表/.test(remark)) item.meterStatus = '已安装'
+  for (const pw of PLATFORM_HINT_WORDS) {
+    if (item.pileName && item.pileName.includes(pw)) continue // P0-279：已认定为桩品牌的词（挚达）不再当平台
+    if (remark.includes(pw)) { item.platformName = pw; break }
+  }
+  const vinM = P0279_VIN_BOUNDED_RE.exec(remark)
+  if (vinM) item.vin = vinM[0] // 17 位带边界：20 位工单号不再被截
+  if (/奇瑞/.test(remark) && !item.brandName) item.brandName = '奇瑞' // P0-279：备注品牌词补车辆品牌
+  // 车型：品牌+紧邻型号（奇瑞QQ→QQ），拒纯数字（"801"防污染）
+  if (/奇瑞/.test(remark)) {
+    const m = remark.match(/奇瑞\s*([A-Za-z]{1,3}\d{0,3})/)
+    if (m && !/^\d+$/.test(m[1])) item.vehicleModel = m[1]
+  }
+  return item
+}
+
 export function parseBlock(block: string): ParsedOrderItem {
+  // P0-279 新增，只增不改：tab 分列守卫优先（列语义校验严格，不过即落原路径）
+  const tabbed = tryTabColumnParse(block)
+  if (tabbed) return tabbed
   const existing = parseBlockLegacy(block)
   applyWailianUnified(block, existing)
   applyKvNamePriority(block, existing)
@@ -680,7 +734,7 @@ export function parseBlock(block: string): ParsedOrderItem {
   // P0-140-R5/141 兜底第三级：地址串位修正+VIN/HW单号/车型抽提（流式地址锚定泛化）
   const name3 = (existing.customerName || '').trim()
   const addr3 = (existing.address || '').trim()
-  const vinG = block.match(/(?=[A-HJ-NPR-Z0-9]*[A-Z])[A-HJ-NPR-Z0-9]{17}/)
+  const vinG = block.match(/(?<![A-HJ-NPR-Z0-9])(?=[A-HJ-NPR-Z0-9]*[A-Z])[A-HJ-NPR-Z0-9]{17}(?![A-HJ-NPR-Z0-9])/) // P0-279：17位带边界，20位工单号不再被截
   if (vinG) {
     if (!existing.vin) existing.vin = vinG[0]
     if (existing.address.includes(vinG[0])) existing.address = existing.address.slice(0, existing.address.indexOf(vinG[0])).trim()
