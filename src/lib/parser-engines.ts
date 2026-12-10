@@ -703,10 +703,11 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
   // P0-279 B：备注关键词扫描（安装方式命中词不得再当车型）
   if (/壁挂/.test(remark)) item.installMode = '壁挂'
   else if (/地面/.test(remark)) item.installMode = '地面'
-  if (/挚达/.test(remark)) item.pileName = /D款/.test(remark) ? '挚达D款' : '挚达'
+  if (/挚达/.test(remark)) item.platformName = '挚达' // P0-279-R2：甲方口径——挚达=平台（原解析正确，订正）
+  if (/D款/.test(remark)) item.pileName = 'D款' // 桩型号位（挚达归平台后）
   if (/电表.{0,4}已安装|已安装.{0,4}电表/.test(remark)) item.meterStatus = '已安装'
-  for (const pw of PLATFORM_HINT_WORDS) {
-    if (item.pileName && item.pileName.includes(pw)) continue // P0-279：已认定为桩品牌的词（挚达）不再当平台
+  for (const pw of PLATFORM_HINT_WORDS) { // P0-279-R2：平台白名单扫描（挚达已上方直接命中，白名单兜底其它平台词）
+    if (item.platformName === pw) break
     if (remark.includes(pw)) { item.platformName = pw; break }
   }
   const vinM = P0279_VIN_BOUNDED_RE.exec(remark)
