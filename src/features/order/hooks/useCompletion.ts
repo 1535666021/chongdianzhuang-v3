@@ -116,7 +116,8 @@ function initFormMaterials(order: Order | undefined): MaterialInput[] {
     const addon = findAddonMaterial(m.name, order?.brandName)
     // P0-130：订单快照价优先——已存单价一律不动；表价仅用于订单无价(0/空)的新行
     // P0-284：表价优先、快照兜底——修改页显示/计算/话术同源（甲方口径：客户看客户价格表）
-    const sp = addon?.settlementPrice ?? m.unitPrice ?? 0
+    // P0-284-R1：双表键名兼容（batch表settlementPrice/zhida_wuling表customerPrice），快照价最后兜底
+    const sp = addon?.settlementPrice ?? addon?.customerPrice ?? m.unitPrice ?? 0
     const cp = addon?.costPrice ?? findCostPrice(m.name) ?? m.unitPrice ?? 0
     return {
       id: Math.random().toString(36).slice(2),
