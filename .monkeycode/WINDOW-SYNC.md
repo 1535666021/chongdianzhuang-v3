@@ -31,7 +31,6 @@
 | P0-256-R1 | 实证交付 65d77d33 | ✅销号（复验 10/10 零代码） | 无 |
 | P0-257-R1 | 已交付 c40d3bf2 | ✅销号 @956448e（复验 12/12+部署对拍） | 无 |
 | P0-265 | 分支已交付 a99c3565 | ✅销号 @bc49b28（复验 15/15+部署对拍） | 无 |
-| P0-283 | 已交付 d536793 待验 | —待验 | 复制原文成功即关弹窗，三读自取（specs/2026-12-11-P0-283-copy-close-modal/） |
 | P0-268 | 分支已交付 316b5a1b | ✅销号 @ae045cb（复验 9/9+部署对拍） | 无 |
 | P0-269 | 分支已交付 d5477ddb | ✅销号 @6763597（复验全过+部署对拍） | 无 |
 | P0-247 v4/249 | 甲方裁暂停 | 暂停（不提示不重提） | 甲方口令恢复 |
@@ -39,7 +38,7 @@
 | P0-261 | 已交付 ef618806 | ✅销号 @82d40d0e（复验三补丁逐字吻合+diff 面无混笔+build 全过，已合并 main） | 部署 success（run 45995229427） |
 | P0-265 | 分支已交付 a99c3565 | ✅销号 @bc49b28（复验 15/15+部署对拍） | 无 |
 | P0-281 | 已交付 c4d500b 待验 | ✅销号 @3d01807（复验通过：diff恰useVirtualRows.ts+23/-1零混笔；任务书A三步逐字吻合——measure变化前捕获视口第一可视行+rowsRef快照+useLayoutEffect delta>0.5才scrollTo防微抖；锚点行消失合理降级；触发器/滑动窗口/合成flat/渲染循环/调用方零触碰；build三连过；部署run 48665527093 success；version.json对拍3d01807） | 无 |
-| P0-283 | 已交付 d536793 待验 | —待验 | 复制原文成功即关弹窗，三读自取（specs/2026-12-11-P0-283-copy-close-modal/） |
+| P0-283 | 已交付 d536793 待验 | ✅销号 @ab8d85e（复验通过：diff恰3文件（RawTextModal.tsx+1/-0恰onClose()一行追加在toast.success后+delivery+8+看板翻牌）；任务书A逐字吻合——成功路径toast.success后追加onClose()、catch/toast.error失败路径不关窗、onClick冒泡与遮罩零触碰；build三连过；部署run 48680339090 success；version.json对拍ab8d85e） | 无 |
 
 ## 双窗纪律（253-5 误会固化）
 1. 判笔存否必用 compare API 或全 SHA fetch，禁短 SHA fetch、禁 per_page 小样本定论
