@@ -214,7 +214,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
 
         <OrderCardTags
           order={order}
-          hideBrand={isCompleted} // P0-276：已完成页不显示品牌胶囊
+          // P0-285：已完成页恢复品牌胶囊（hideBrand prop 接口保留不删）
           onEditPlatform={onEditPlatform}
           onEditBrand={onEditBrand}
           onPowerChange={(powerKw) => updateOrder(order.id, { powerKw })}
