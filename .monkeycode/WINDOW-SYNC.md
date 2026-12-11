@@ -39,8 +39,8 @@
 | P0-265 | 分支已交付 a99c3565 | ✅销号 @bc49b28（复验 15/15+部署对拍） | 无 |
 | P0-281 | 已交付 c4d500b 待验 | ✅销号 @3d01807（复验通过：diff恰useVirtualRows.ts+23/-1零混笔；任务书A三步逐字吻合——measure变化前捕获视口第一可视行+rowsRef快照+useLayoutEffect delta>0.5才scrollTo防微抖；锚点行消失合理降级；触发器/滑动窗口/合成flat/渲染循环/调用方零触碰；build三连过；部署run 48665527093 success；version.json对拍3d01807） | 无 |
 | P0-283 | 已交付 d536793 待验 | ✅销号 @ab8d85e（复验通过：diff恰3文件（RawTextModal.tsx+1/-0恰onClose()一行追加在toast.success后+delivery+8+看板翻牌）；任务书A逐字吻合——成功路径toast.success后追加onClose()、catch/toast.error失败路径不关窗、onClick冒泡与遮罩零触碰；build三连过；部署run 48680339090 success；version.json对拍ab8d85e） | 无 |
-| P0-284 | 已交付 df8ecf6 待验 | ❌打回 R1 @9fa17a1（表价优先方向+结构全对+build三连过+runner四实证过；但取值漏兼容双表键名——batch表settlementPrice真值生效✓，挚达/五菱表customerPrice有值而settlementPrice为空→回退快照价，甲方核心场景五菱60→100不修复；返工要求见 return-R1.md） | 施工队返工后重新交付待验；**禁部署** |
-| P0-284-R1 | 已交付 306f141 待验 | —待验 | 双表键名兼容返工（打回令A/B全落实），三读自取（specs/2026-12-11-P0-284-material-snapshot-refresh/） |
+| P0-284 | 已交付 df8ecf6 待验 | ❌打回 R1 @9fa17a1（双表键名漏兼容，核心场景不修复）→ R1 @306f141 ✅销号 @4e375f7（sp加`?? addon?.customerPrice`兼容链与打回书逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350核心场景修复/表价=快照无diff/首完[]/无匹配保留快照/勘测单表价预填（裁定A）×2→700；build三连过；部署run 48829803256 success；version.json对拍4e375f7） | 无 |
+| P0-284-R1 | 已交付 306f141 待验 | ✅销号 @4e375f7（复验通过：diff恰useCompletion.ts+2/-1与return-R1要求A逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350核心场景修复/表价=快照无diff/首完[]/无匹配保留快照/勘测单表价预填×2→700（裁定A）；build三连过；部署run 48829803256 success；version.json对拍4e375f7） | 无 |
 | P0-285 | 已交付 9e69380 待验 | ✅销号 @4958a6b（复验通过：**监理兼施工单如实标注**——甲方00:34点头口径；diff恰OrderCard.tsx+1/-1删hideBrand传参prop接口保留；build三连过+线上build兜底；部署run 48826953636 success；version.json对拍4958a6b） | 无 |
 
 ## 双窗纪律（253-5 误会固化）
