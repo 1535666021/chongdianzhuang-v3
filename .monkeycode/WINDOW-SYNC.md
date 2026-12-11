@@ -39,6 +39,7 @@
 | P0-265 | 分支已交付 a99c3565 | ✅销号 @bc49b28（复验 15/15+部署对拍） | 无 |
 | P0-281 | 已交付 c4d500b 待验 | ✅销号 @3d01807（复验通过：diff恰useVirtualRows.ts+23/-1零混笔；任务书A三步逐字吻合——measure变化前捕获视口第一可视行+rowsRef快照+useLayoutEffect delta>0.5才scrollTo防微抖；锚点行消失合理降级；触发器/滑动窗口/合成flat/渲染循环/调用方零触碰；build三连过；部署run 48665527093 success；version.json对拍3d01807） | 无 |
 | P0-283 | 已交付 d536793 待验 | ✅销号 @ab8d85e（复验通过：diff恰3文件（RawTextModal.tsx+1/-0恰onClose()一行追加在toast.success后+delivery+8+看板翻牌）；任务书A逐字吻合——成功路径toast.success后追加onClose()、catch/toast.error失败路径不关窗、onClick冒泡与遮罩零触碰；build三连过；部署run 48680339090 success；version.json对拍ab8d85e） | 无 |
+| P0-284 | 已交付 df8ecf6 待验 | —待验 | 修改页材料价表价优先(话术同源,60→100根治)，三读自取（specs/2026-12-11-P0-284-material-snapshot-refresh/） |
 
 ## 双窗纪律（253-5 误会固化）
 1. 判笔存否必用 compare API 或全 SHA fetch，禁短 SHA fetch、禁 per_page 小样本定论
