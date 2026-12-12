@@ -42,6 +42,7 @@
 | P0-284 | 已交付 df8ecf6 待验 | ❌打回 R1 @9fa17a1（双表键名漏兼容，核心场景不修复）→ R1 @306f141 ✅销号 @4e375f7（sp加`?? addon?.customerPrice`兼容链与打回书逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350核心场景修复/表价=快照无diff/首完[]/无匹配保留快照/勘测单表价预填（裁定A）×2→700；build三连过；部署run 48829803256 success；version.json对拍4e375f7） | 无 |
 | P0-284-R1 | 已交付 306f141 待验 | ✅销号 @4e375f7（复验通过：diff恰useCompletion.ts+2/-1与return-R1要求A逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350核心场景修复/表价=快照无diff/首完[]/无匹配保留快照/勘测单表价预填×2→700（裁定A）；build三连过；部署run 48829803256 success；version.json对拍4e375f7） | 无 |
 | P0-285 | 已交付 9e69380 待验 | ✅销号 @4958a6b（复验通过：**监理兼施工单如实标注**——甲方00:34点头口径；diff恰OrderCard.tsx+1/-1删hideBrand传参prop接口保留；build三连过+线上build兜底；部署run 48826953636 success；version.json对拍4958a6b） | 无 |
+| P0-286 | 已交付 388926b 待验 | —待验 | 分列守卫双模+空格样本全字段修复（六样本全对），三读自取（specs/2026-12-12-P0-286-space-column-guard/） |
 
 ## 双窗纪律（253-5 误会固化）
 1. 判笔存否必用 compare API 或全 SHA fetch，禁短 SHA fetch、禁 per_page 小样本定论
