@@ -24,7 +24,7 @@ import {
  * 旁注：KV 块行循环含 P0-218 服务时间噪声拦截（SERVICE_TIME_NOISE_RE，仅非键值行）；
  *       全部兜底写入经 canSetFallback 守卫（core FALLBACK_GUARD_KEYS 唯一出口）。
  * ═══════════════════════════════════════════════════════════════ */
-  PHONE_RE, VIN_SEARCH_RE, POWER_RE, KV_BULLET_PREFIX_RE,
+  PHONE_RE, VIN_SEARCH_RE, POWER_RE, METERS_RE, KV_BULLET_PREFIX_RE,
   TIMESTAMP_PREFIX_RE, KEY_VALUE_RE,
   ADDRESS_HINTS, STRONG_ADDRESS_HINTS, NAME_EXCLUDE_RE,
   BRAND_WORDS, PLATFORM_HINT_WORDS,
@@ -674,24 +674,77 @@ function isSaneFlowResult(item: ParsedOrderItem, block: string): boolean {
 const P0279_NAME_RE = /^[一-龥]{2,4}$/
 const P0279_VIN_BOUNDED_RE = /(?<![A-HJ-NPR-Z0-9])(?=[A-HJ-NPR-Z0-9]*[A-Z])[A-HJ-NPR-Z0-9]{17}(?![A-HJ-NPR-Z0-9])/
 
+const P0286_MODEL_STOP = new Set(['米', '套', '桩', '安装', '基础', '电商', '墙盒', '充电', '线缆', '电表', '客户', '取电'])
+
+function p0286CleanName(raw: string): string {
+  return raw.replace(/[\[（(【]\d+[\]）)】]/g, '').trim()
+}
+
+function p0286DedupAddress(addr: string): string {
+  let a = addr.replace(/[\[（(【][\d]+[\]）)】]/g, '').trim()
+  for (let k = 4; k <= a.length / 2; k++) { // 相邻重复单元合并（兼容"前缀+X+X"结构）
+    for (let s = 0; s + 2 * k <= a.length; s++) {
+      if (a.slice(s, s + k) === a.slice(s + k, s + 2 * k)) {
+        a = (a.slice(0, s + k) + a.slice(s + 2 * k)).trim()
+        k = 3
+        break
+      }
+    }
+  }
+  return a
+}
+
+function p0286SplitByFeature(block: string): { orderNo: string; name: string; phone: string; address: string; remark: string } | null {
+  const text = block.replace(/\s+/g, ' ').trim()
+  const phoneM = text.match(/1\d{10}/)
+  if (!phoneM || phoneM.index === undefined) return null
+  const before = text.slice(0, phoneM.index).trim()
+  const after = text.slice(phoneM.index + 11).trim()
+  const onM = before.match(/(\d{6,})\s+(.+)/)
+  if (!onM) return null
+  const name = p0286CleanName(onM[2])
+  if (!P0279_NAME_RE.test(name) && !/^[\u4e00-\u9fa5A-Za-z0-9]{2,12}$/.test(name)) return null
+  const stops: string[] = ['安装联系人', '订单权益', '权益到期', '预排', '电表', '已安装', '电商', '地下壁挂', 'TANK', 'VIN', ...Object.keys(BRAND_MAP), ...PLATFORM_HINT_WORDS]
+  let cut = after.length
+  for (const sw of stops) {
+    const idx = after.indexOf(sw)
+    if (idx >= 0 && idx < cut) cut = idx
+  }
+  const vinIdx = after.search(P0279_VIN_BOUNDED_RE)
+  if (vinIdx >= 0 && vinIdx < cut) cut = vinIdx
+  const address = p0286DedupAddress(after.slice(0, cut))
+  if (!address || address.length < 6) return null
+  const remark = after.slice(cut).replace(/\s+/g, ' ').trim()
+  return { orderNo: onM[1], name, phone: phoneM[0], address, remark }
+}
+
 function tryTabColumnParse(block: string): ParsedOrderItem | null {
-  if (!block.includes('	')) return null
-  const cols = block.split('	')
-  if (cols.length < 5) return null
-  const c1 = (cols[1] || '').trim()
-  const c2 = (cols[2] || '').trim()
-  if (!P0279_NAME_RE.test(c1)) return null // 列语义校验不过→走原路径（零误杀）
+  let front: string[]
+  let remark: string
+  if (block.includes('	')) {
+    const cols = block.split('	')
+    if (cols.length < 5) return null
+    front = [(cols[0] || '').trim(), (cols[1] || '').trim(), (cols[2] || '').trim(), (cols[3] || '').trim()]
+    remark = cols.slice(4).join(' ').replace(/\s+/g, ' ').trim()
+  } else {
+    const f = p0286SplitByFeature(block)
+    if (!f) return null
+    front = [f.orderNo, f.name, f.phone, f.address]
+    remark = f.remark
+  }
+  const c1 = front[1]
+  const c2 = front[2]
+  if (!P0279_NAME_RE.test(c1)) return null
   if (!PHONE_RE.test(c2)) return null
-  const remark = cols.slice(4).join(' ').replace(/\s+/g, ' ').trim()
   const item: ParsedOrderItem = {
-    orderNo: (cols[0] || '').trim(),
-    customerName: c1,
+    orderNo: front[0],
+    customerName: p0286CleanName(c1),
     subBrand: '',
     phone: (c2.match(PHONE_RE) || [])[2] || c2,
-    address: (cols[3] || '').trim(),
+    address: p0286DedupAddress(front[3]),
     brandName: '',
-    powerKw: POWER_RE.exec(remark)?.[1] ?? '', // P0-279-R1：备注功率词（7KW→7）
-    packageMeters: '',
+    powerKw: POWER_RE.exec(remark)?.[1] ?? '',
+    packageMeters: METERS_RE.exec(remark)?.[1] ?? '',
     vin: '',
     serviceType: '',
     platformName: '',
@@ -700,25 +753,30 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
     appointmentDate: '',
     region: '',
   }
-  // P0-279 B：备注关键词扫描（安装方式命中词不得再当车型）
   if (/壁挂/.test(remark)) item.installMode = '壁挂'
   else if (/地面/.test(remark)) item.installMode = '地面'
-  if (/挚达/.test(remark)) item.platformName = '挚达' // P0-279-R2：甲方口径——挚达=平台（原解析正确，订正）
-  if (/D款/.test(remark)) item.pileName = 'D款' // 桩型号位（挚达归平台后）
+  if (/挚达/.test(remark)) item.platformName = '挚达'
+  if (/D款/.test(remark)) item.pileName = 'D款'
   if (/电表.{0,4}已安装|已安装.{0,4}电表/.test(remark)) item.meterStatus = '已安装'
-  for (const pw of PLATFORM_HINT_WORDS) { // P0-279-R2：平台白名单扫描（挚达已上方直接命中，白名单兜底其它平台词）
+  for (const pw of PLATFORM_HINT_WORDS) {
     if (item.platformName === pw) break
     if (remark.includes(pw)) { item.platformName = pw; break }
   }
   const vinM = P0279_VIN_BOUNDED_RE.exec(remark)
-  if (vinM) item.vin = vinM[0] // 17 位带边界：20 位工单号不再被截
-  for (const kw of Object.keys(BRAND_MAP)) { // P0-279-R1：备注全品牌词扫描（五菱/奇瑞/广丰→丰田等）
-    if (remark.includes(kw)) { item.brandName = BRAND_MAP[kw]; break }
+  if (vinM) item.vin = vinM[0]
+  let brandKw = ''
+  for (const kw of Object.keys(BRAND_MAP).sort((a, b) => a.length - b.length)) { // 短键优先（长城 先于 长城坦克）
+    if (remark.includes(kw)) { item.brandName = BRAND_MAP[kw]; brandKw = kw; break }
   }
-  // 车型：品牌+紧邻型号（奇瑞QQ→QQ），拒纯数字（"801"防污染）
-  if (/奇瑞/.test(remark)) {
-    const m = remark.match(/奇瑞\s*([A-Za-z]{1,3}\d{0,3})/)
-    if (m && !/^\d+$/.test(m[1])) item.vehicleModel = m[1]
+  if (brandKw) {
+    const tail0 = remark.slice(remark.indexOf(brandKw) + brandKw.length)
+    const m = tail0.match(/^[\u4e00-\u9fa5A-Za-z]{1,4}/)
+    if (m && !/^[\s　，。、（(]/.test(tail0) && !/^\d+$/.test(m[0]) && !P0286_MODEL_STOP.has(m[0])) item.vehicleModel = m[0]
+  }
+  const dM = remark.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/) || block.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/)
+  if (dM) {
+    const y = new Date().getFullYear()
+    item.appointmentDate = `${y}-${dM[1].padStart(2, '0')}-${dM[2].padStart(2, '0')}`
   }
   return item
 }
