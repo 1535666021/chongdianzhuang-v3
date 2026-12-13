@@ -11,6 +11,7 @@ import { getAllCostMaterials } from '@/shared/utils/costMaterialsResolver'
 import { adjustStock, previewShortfall } from '@/shared/utils/stockCalc'
 import { WANBANG_GEELY_ADDON_PRICES, isWanbangGeelyOrder } from '@/constants/addonPrice_wanbang_geely'
 import { isZhidaWulingOrder } from '@/constants/addonPrice_zhida_wuling'
+import { isZhidaEcommerceOrder } from '@/constants/addonPrice_zhida_ecommerce'
 import { isChangchengOrder } from '@/constants/addonPrice_changcheng'
 import { updateMaterialFrequency } from '@/features/material/hooks/useMaterialFrequency'
 import { BRAND_DEFAULTS, DEFAULT_GEELY_POWER_KW } from '@/constants/brands'
@@ -24,6 +25,8 @@ function findCostMaterial(name: string) {
 }
 
 /** P0-130：同名按品牌——候选=精确名匹配集，优先命中订单品牌组（万帮吉利/挚达五菱/品牌名口径，与useSurvey customTarget一致）；无同组命中回退首个 */
+// P0-288：挚达电商0米单→品牌键'挚达电商'（调用处预处理，findAddonMaterial 内 target 直通）
+const findAddonMaterialBrandKey = (order: any) => (isZhidaEcommerceOrder(undefined, order?.platformName, order?.packageMeters) ? '挚达电商' : order?.brandName)
 function findAddonMaterial(name: string, brand?: string) {
   const matches = getAllAddonMaterials().filter((m) => m.name === name)
   if (matches.length <= 1 || !brand) return matches[0]
@@ -114,7 +117,7 @@ function buildMaterialItems(ctx: BreakdownCtx): ProfitBreakdownItem[] {
 function initFormMaterials(order: Order | undefined): MaterialInput[] {
   const src = order?.materials?.length ? order.materials : order?.survey?.estimatedMaterials || []
   return src.map((m) => {
-    const addon = findAddonMaterial(m.name, order?.brandName)
+    const addon = findAddonMaterial(m.name, findAddonMaterialBrandKey(order))
     // P0-130：订单快照价优先——已存单价一律不动；表价仅用于订单无价(0/空)的新行
     // P0-284：表价优先、快照兜底——修改页显示/计算/话术同源（甲方口径：客户看客户价格表）
     // P0-284-R1：双表键名兼容（batch表settlementPrice/zhida_wuling表customerPrice），快照价最后兜底
@@ -291,7 +294,7 @@ export function useCompletion(orderId: string) {
     // 从增项材料中定位电缆条目，取客户单价；若未选中则从增项价目表兜底取价
     const cableMat = form.materials.find((m) => isFreeQuotaMaterial(m.name) && !m.name.includes('PVC'))
     const cableCustomerPrice = cableMat?.settlementPrice
-      ?? findAddonMaterial(cableMat?.name || '', order?.brandName)?.settlementPrice
+      ?? findAddonMaterial(cableMat?.name || '', findAddonMaterialBrandKey(order))?.settlementPrice
       ?? 0
 
     const { overFee: cableReceivable } = calcOverFee(form.fixedAux.cableMeters, packageMeters, cableCustomerPrice)
