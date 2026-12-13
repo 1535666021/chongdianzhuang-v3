@@ -16,10 +16,12 @@ import { addonMaterials_batch13 } from './addonMaterialData_batch13_长城_西�
 import { addonMaterials_batch14 } from './addonMaterialData_batch14_广汽埃安_理想'
 import { WANBANG_GEELY_ADDON_MATERIALS } from './addonPrice_wanbang_geely'
 import { ZHIDA_WULING_ADDON_MATERIALS } from './addonPrice_zhida_wuling'
+import { ZHIDA_ECOMMERCE_ADDON_MATERIALS } from './addonPrice_zhida_ecommerce'
 
 export const addonMaterialsData: Material[] = [
   WANBANG_GEELY_ADDON_MATERIALS,
   ZHIDA_WULING_ADDON_MATERIALS,
+  ZHIDA_ECOMMERCE_ADDON_MATERIALS,
   addonMaterials_batch1,
   addonMaterials_batch2,
   addonMaterials_batch3,
