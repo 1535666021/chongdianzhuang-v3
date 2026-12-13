@@ -28,6 +28,7 @@ interface Props {
   onApplyWanbangTemplate?: () => void
   /** P0-113：挚达/五菱单候选列表仅显示挚达价表22项 */
   showZhidaTemplate?: boolean
+  showChangchengTemplate?: boolean // P0-287：长城系（欧拉/坦克）候选=长城表
   /** P0-220：京东（到美）单候选=京东价表（含存储注入条目） */
   showJdTemplate?: boolean
   onApplyJdTemplate?: () => void
@@ -41,7 +42,7 @@ interface Props {
   onPriceChanged?: () => void
 }
 
-export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove, onUpdateFixedAux, showWanbangTemplate, onApplyWanbangTemplate, showZhidaTemplate, showJdTemplate, onApplyJdTemplate, onRequestCostBind, onBatchAdd, brandName, onPriceChanged }: Props) {
+export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove, onUpdateFixedAux, showWanbangTemplate, onApplyWanbangTemplate, showZhidaTemplate, showChangchengTemplate, showJdTemplate, onApplyJdTemplate, onRequestCostBind, onBatchAdd, brandName, onPriceChanged }: Props) {
   const [searchQuery, setSearchQuery] = useState('')
   const [showPicker, setShowPicker] = useState<number | null>(null)
   // P0-241件1：行内改价态 {index, value}；件2：添加材料弹窗
@@ -75,7 +76,9 @@ export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove,
       ? allAddons.filter((m) => m.brand === '万帮吉利')
       : showZhidaTemplate
         ? allAddons.filter((m) => m.brand === '挚达/五菱')
-        : allAddons
+        : showChangchengTemplate
+          ? allAddons.filter((m) => m.brand === '长城')
+          : allAddons
   // P0-255·D：候选按使用频率排序（工具=useMaterialFrequency，禁新写）；搜索过滤后也按频率排再截断
   const frequency = getMaterialFrequency()
   const filtered = searchQuery
@@ -307,7 +310,7 @@ export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove,
       </div>
       {showAddSheet && onBatchAdd && (
         <AddMaterialsSheet
-          brandName={showZhidaTemplate ? '挚达/五菱' : showWanbangTemplate ? '万帮吉利' : brandName}
+          brandName={showZhidaTemplate ? '挚达/五菱' : showWanbangTemplate ? '万帮吉利' : showChangchengTemplate ? '长城' : brandName}
           onClose={() => setShowAddSheet(false)}
           onConfirm={(list) => { onBatchAdd?.(list); setShowAddSheet(false) }}
         />
