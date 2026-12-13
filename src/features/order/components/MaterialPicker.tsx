@@ -28,6 +28,7 @@ interface Props {
   onApplyWanbangTemplate?: () => void
   /** P0-113：挚达/五菱单候选列表仅显示挚达价表22项 */
   showZhidaTemplate?: boolean
+  zhidaEcommerce?: boolean // P0-288：挚达电商0米单候选=挚达电商表
   showChangchengTemplate?: boolean // P0-287：长城系（欧拉/坦克）候选=长城表
   /** P0-220：京东（到美）单候选=京东价表（含存储注入条目） */
   showJdTemplate?: boolean
@@ -42,7 +43,7 @@ interface Props {
   onPriceChanged?: () => void
 }
 
-export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove, onUpdateFixedAux, showWanbangTemplate, onApplyWanbangTemplate, showZhidaTemplate, showChangchengTemplate, showJdTemplate, onApplyJdTemplate, onRequestCostBind, onBatchAdd, brandName, onPriceChanged }: Props) {
+export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove, onUpdateFixedAux, showWanbangTemplate, onApplyWanbangTemplate, showZhidaTemplate, showChangchengTemplate, zhidaEcommerce, showJdTemplate, onApplyJdTemplate, onRequestCostBind, onBatchAdd, brandName, onPriceChanged }: Props) {
   const [searchQuery, setSearchQuery] = useState('')
   const [showPicker, setShowPicker] = useState<number | null>(null)
   // P0-241件1：行内改价态 {index, value}；件2：添加材料弹窗
@@ -75,7 +76,9 @@ export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove,
     : showWanbangTemplate
       ? allAddons.filter((m) => m.brand === '万帮吉利')
       : showZhidaTemplate
-        ? allAddons.filter((m) => m.brand === '挚达/五菱')
+        ? zhidaEcommerce
+          ? allAddons.filter((m) => m.brand === '挚达电商')
+          : allAddons.filter((m) => m.brand === '挚达/五菱')
         : showChangchengTemplate
           ? allAddons.filter((m) => m.brand === '长城')
           : allAddons
@@ -310,7 +313,7 @@ export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove,
       </div>
       {showAddSheet && onBatchAdd && (
         <AddMaterialsSheet
-          brandName={showZhidaTemplate ? '挚达/五菱' : showWanbangTemplate ? '万帮吉利' : showChangchengTemplate ? '长城' : brandName}
+          brandName={showZhidaTemplate ? (zhidaEcommerce ? '挚达电商' : '挚达/五菱') : showWanbangTemplate ? '万帮吉利' : showChangchengTemplate ? '长城' : brandName}
           onClose={() => setShowAddSheet(false)}
           onConfirm={(list) => { onBatchAdd?.(list); setShowAddSheet(false) }}
         />
