@@ -14,6 +14,7 @@ import { InfoSection, InfoItem } from '@/shared/components/InfoSection'
 import { CollapsePanel } from '@/shared/components/CollapsePanel'
 import { getBrandLabel } from '@/constants/brands'
 import { isChangchengOrder } from '@/constants/addonPrice_changcheng' // P0-287
+import { isZhidaEcommerceOrder } from '@/constants/addonPrice_zhida_ecommerce' // P0-288
 import { getPlatformLabel } from '@/constants/platforms'
 import { getPowerLabel } from '@/constants/power'
 import '../../../shared/components/OrderComplete.css'
@@ -301,6 +302,7 @@ export default function OrderComplete() {
               onApplyWanbangTemplate={applyWanbangAddonTemplate}
               showZhidaTemplate={isZhidaWuling}
               showChangchengTemplate={isChangchengOrder(order.brandName)} // P0-287：欧拉/坦克候选=长城表
+              zhidaEcommerce={isZhidaEcommerceOrder(undefined, order.platformName, order.packageMeters)} // P0-288：挚达电商0米单
               showJdTemplate={canApplyJdTemplate}
               onApplyJdTemplate={applyJdAddonTemplate}
               onRequestCostBind={(name) => setManualCostBind(name)}
