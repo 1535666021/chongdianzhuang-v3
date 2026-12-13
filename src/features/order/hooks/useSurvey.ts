@@ -10,6 +10,7 @@ import { getBrandAddonsWithOverrides } from '@/shared/storage/brandAddonOverride
 import { WANBANG_GEELY_ADDON_MATERIALS, isWanbangGeelyOrder } from '@/constants/addonPrice_wanbang_geely'
 import { ZHIDA_WULING_ADDON_MATERIALS, isZhidaWulingOrder } from '@/constants/addonPrice_zhida_wuling'
 import { isChangchengOrder } from '@/constants/addonPrice_changcheng'
+import { isZhidaEcommerceOrder } from '@/constants/addonPrice_zhida_ecommerce'
 import { JD_ADDON_MATERIALS } from '@/constants/addonPrice_jd'
 import { isDaomeiOrder } from '@/shared/utils/company'
 import { getAllAddonMaterials, isCustomAddonMaterial } from '@/shared/utils/addonMaterialsResolver'
@@ -111,8 +112,10 @@ export function useSurvey(order: Order) {
       ? JD_ADDON_MATERIALS
       : wanbangHit
       ? WANBANG_GEELY_ADDON_MATERIALS
-      : isZhidaWulingOrder(order.brandName, order.platformName || order.platform, order.rawText)
-        ? ZHIDA_WULING_ADDON_MATERIALS
+      : isZhidaEcommerceOrder(order.brandName, order.platformName || order.platform, order.packageMeters)
+        ? addonMaterialsData.filter((m) => m.brand === '挚达电商')
+        : isZhidaWulingOrder(order.brandName, order.platformName || order.platform, order.rawText)
+          ? ZHIDA_WULING_ADDON_MATERIALS
         : isChangchengOrder(order.brandName)
           ? addonMaterialsData.filter((m) => m.brand === '长城')
           : (() => {
