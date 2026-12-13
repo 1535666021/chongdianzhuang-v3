@@ -46,6 +46,7 @@
 | P0-287 | 已交付 12769e1 待验 | ✅销号 @66b45dd（复验通过：diff恰7文件（4载荷+delivery+看板+交接书蒸馏）；isChangchengOrder(欧拉/坦克/长城)四文件接线与P0-113挚达模式同构；runner实证——brand=长城候选23项settlementPrice全有值/欧拉单找防护箱→长城项sp350/坦克单找单相电表→sp100品牌定向链生效；build三连过；部署run 49087993612 success；version.json对拍66b45dd。**知会：候选实测23项≠任务书图一21项（brand=长城23+西安领充21=44总表），23项全展示，若甲方要精确21项说一声即裁**） | 无 |
 | P0-288 | 已交付 a22c7ed8 待验 | ✅销号 @4ba3e22（复验通过：**监理兼施工单如实标注**（甲方16:46口径确认：价格表=宋连宇单）；diff恰useSurvey.ts+4/-1——import isChangchengOrder+定向分支加一档（ZHIDA后默认IIFE前，京东/万帮/挚达/默认零触碰）；build三连过+线上build兜底；部署run 49089158378 success；version.json对拍4ba3e22） | 无 |
 | P0-289 | 已交付 64c5f49 待验 | ✅销号 @82ae8f5（原撞号P0-288改号289——本号已属监理兼施工勘测页单并销号@4ba3e22；复验通过：diff恰7文件（新表+69/四文件接线/delivery/看板）；isZhidaEcommerceOrder平台挚达+0米判定runner实证（+0米true/+30米false/比亚迪false）不误抢；电商表29项价同源freeQuota全0；金先生单线缆3*6→电商表sp30；五菱保护箱仍zw表350既有链零影响；**29项costPrice全null=成本待甲方补**；build三连过；部署run 49090168407 success；version.json对拍82ae8f5） | 无 |
+| P0-290 | 已交付 9a00cdc6 待验 | —待验 | 勘测页辅材候选=挚达电商表(甲方17:03提醒)，三读自取（specs/2026-12-13-P0-290-survey-zhida-ecommerce/） |
 
 ## 双窗纪律（253-5 误会固化）
 1. 判笔存否必用 compare API 或全 SHA fetch，禁短 SHA fetch、禁 per_page 小样本定论
