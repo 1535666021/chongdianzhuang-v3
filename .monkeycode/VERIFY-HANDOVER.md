@@ -51,6 +51,7 @@
 | P0-284-R1 双表键名兼容 | 待验（@306f141，本文件蒸馏时已交付） || P0-284-R1 双表键名兼容 | ✅销号 @4e375f7：sp=settlementPrice??customerPrice??m.unitPrice；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350（核心场景）/无diff/首完[]/保留快照/勘测单表价预填×2=700（裁定A）；部署run 48829803256+version.json对拍4e375f7 |
 | P0-286 分列守卫双模(空格样本) | ✅销号 @d709771：tryColumnParse双模——tab走原逻辑/无tab走p0286SplitByFeature（电话锚点+stops截断+VIN边界+地址去重[8225]清洗+6位短单号放宽+NAME_RE校验不过落旧引擎零误杀）；备注扫描短键优先（长城<长城坦克）+车型紧邻判定（坦克）+预排日期转ISO；runner六样本全过——A金先生（238589/挚达/0米/壁挂）B范志浩（9221463480/长城坦克/VIN/苏宁/12-11）四旧样本零退化；diff恰engines+83/-25；部署run 48952036505+version.json对拍d709771 |
 | P0-287 欧拉/坦克候选=长城增项表 | ✅销号 @66b45dd：isChangchengOrder(欧拉/坦克/长城→true)——MaterialPicker showChangchengTemplate(filter brand==='长城')+useCompletion findAddonMaterial品牌定向target='长城'+OrderComplete传参，与P0-113挚达模式同构；batch13数据brand=长城23项(西安领充21项不动)settlementPrice全有值；runner：欧拉单「充电桩防护箱及安装」→长城项sp350/坦克单「单相电表」→sp100；build三连过+部署run 49087993612 success+version.json对拍66b45dd；**知会：候选实测23项vs任务书图一21项，全展示待甲方复核** |
+| P0-288 勘测页辅材候选=长城表 | 4ba3e22（直推main，载荷@a22c7ed8） | **监理兼施工**（16:40宋连宇单报障勘测弹窗0候选/16:46甲方确认价格表即该单）：useSurvey.brandAddons定向链加isChangchengOrder档→addonMaterialsData.filter(brand='长城')23项，补齐P0-287勘测页链缺口；京东/万帮/挚达/默认/P0-240兜底零触碰；diff+4/-1恰useSurvey.ts；build三连过+部署run 49089158378 success+version.json对拍4ba3e22（构建12/13 08:50） |
 | P0-247/249 | 甲方裁暂停 |
 | P0-248 漏保矩阵 | 待施工（10 天无动静） |
 
