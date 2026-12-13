@@ -11,6 +11,7 @@ import { getAllCostMaterials } from '@/shared/utils/costMaterialsResolver'
 import { adjustStock, previewShortfall } from '@/shared/utils/stockCalc'
 import { WANBANG_GEELY_ADDON_PRICES, isWanbangGeelyOrder } from '@/constants/addonPrice_wanbang_geely'
 import { isZhidaWulingOrder } from '@/constants/addonPrice_zhida_wuling'
+import { isChangchengOrder } from '@/constants/addonPrice_changcheng'
 import { updateMaterialFrequency } from '@/features/material/hooks/useMaterialFrequency'
 import { BRAND_DEFAULTS, DEFAULT_GEELY_POWER_KW } from '@/constants/brands'
 import { PLATFORM_FEE_RATE } from '@/constants/policy'
@@ -26,7 +27,7 @@ function findCostMaterial(name: string) {
 function findAddonMaterial(name: string, brand?: string) {
   const matches = getAllAddonMaterials().filter((m) => m.name === name)
   if (matches.length <= 1 || !brand) return matches[0]
-  const target = isWanbangGeelyOrder(brand) ? '万帮吉利' : isZhidaWulingOrder(brand) ? '挚达/五菱' : brand
+  const target = isWanbangGeelyOrder(brand) ? '万帮吉利' : isZhidaWulingOrder(brand) ? '挚达/五菱' : isChangchengOrder(brand) ? '长城' : brand // P0-287：欧拉/坦克→长城表
   return matches.find((m) => m.brand === target) ?? matches[0]
 }
 
