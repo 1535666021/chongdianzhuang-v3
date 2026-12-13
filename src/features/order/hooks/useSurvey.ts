@@ -70,7 +70,23 @@ export function useSurvey(order: Order) {
   const [ovVersion, setOvVersion] = useState(0)
   const refreshBrandOverrides = useCallback(() => setOvVersion((v) => v + 1), [])
   // P0-244 唯一合并点：全集 catalog=基础表⊕覆盖层（isCableMat/查表/brandAddons 同源）
-  const mergedAddonCatalog = useMemo(() => getBrandAddonsWithOverrides(effectiveBrand, addonMaterialsData), [effectiveBrand, ovVersion])
+  // P0-291：定向选表唯一出口——候选(brandAddons)与计费(mergedAddonCatalog)同源，禁第二份选表逻辑
+  const addonSource = useMemo<Material[]>(() => {
+    const daomeiHit = isDaomeiOrder(order)
+    const wanbangHit = !daomeiHit && isWanbangGeelyOrder(order.brandName, order.platformName || order.platform, order.rawText)
+    return daomeiHit
+      ? JD_ADDON_MATERIALS
+      : wanbangHit
+        ? WANBANG_GEELY_ADDON_MATERIALS
+        : isZhidaEcommerceOrder(order.brandName, order.platformName || order.platform, order.packageMeters)
+          ? addonMaterialsData.filter((m) => m.brand === '挚达电商')
+          : isZhidaWulingOrder(order.brandName, order.platformName || order.platform, order.rawText)
+            ? ZHIDA_WULING_ADDON_MATERIALS
+            : isChangchengOrder(order.brandName)
+              ? addonMaterialsData.filter((m) => m.brand === '长城')
+              : addonMaterialsData
+  }, [order.brandName, order.platformName, order.platform, order.rawText, order.packageMeters])
+  const mergedAddonCatalog = useMemo(() => getBrandAddonsWithOverrides(effectiveBrand, addonSource), [effectiveBrand, addonSource, ovVersion])
 
   // P0-103：万帮"线缆 X*Ymm²"行与电缆同口径（按布线距离超米计费），勘测/完工全链路同源
   // P0-247 v4 件1：isCableMat 判定统一——categoryCode 短路（有码只看码，禁回退名字正则）；
@@ -108,17 +124,8 @@ export function useSurvey(order: Order) {
     const daomeiHit = isDaomeiOrder(order)
     const wanbangHit = !daomeiHit && isWanbangGeelyOrder(order.brandName, order.platformName || order.platform, order.rawText)
     // P0-220：京东（到美）单走京东价表（判定优先级最高，P0-113 互斥逻辑零改动）
-    const source = daomeiHit
-      ? JD_ADDON_MATERIALS
-      : wanbangHit
-      ? WANBANG_GEELY_ADDON_MATERIALS
-      : isZhidaEcommerceOrder(order.brandName, order.platformName || order.platform, order.packageMeters)
-        ? addonMaterialsData.filter((m) => m.brand === '挚达电商')
-        : isZhidaWulingOrder(order.brandName, order.platformName || order.platform, order.rawText)
-          ? ZHIDA_WULING_ADDON_MATERIALS
-        : isChangchengOrder(order.brandName)
-          ? addonMaterialsData.filter((m) => m.brand === '长城')
-          : (() => {
+    const source = addonSource.length === addonMaterialsData.length
+      ? (() => {
           const filtered = addonMaterialsData.filter((m) => {
             if (!effectiveBrand) return false
             const b = m.brand || ''
@@ -130,6 +137,7 @@ export function useSurvey(order: Order) {
           if (filtered.length === 0 && effectiveBrand && !isHardcodedVehicleBrand(effectiveBrand)) return addonMaterialsData
           return filtered
         })()
+      : addonSource
     // P0-128：用户新增增项(custom_addon_)按品牌组并入候选（与订单平台/品牌同组才出现；通用分支放行未分组项）
     const zhidaHitNow = isZhidaWulingOrder(order.brandName, order.platformName || order.platform, order.rawText)
     const customTarget = daomeiHit ? '京东' : wanbangHit ? '万帮吉利' : zhidaHitNow ? '挚达/五菱' : effectiveBrand
