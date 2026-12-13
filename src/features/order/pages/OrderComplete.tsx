@@ -13,6 +13,7 @@ import { useToast } from '@/shared/hooks/useToast'
 import { InfoSection, InfoItem } from '@/shared/components/InfoSection'
 import { CollapsePanel } from '@/shared/components/CollapsePanel'
 import { getBrandLabel } from '@/constants/brands'
+import { isChangchengOrder } from '@/constants/addonPrice_changcheng' // P0-287
 import { getPlatformLabel } from '@/constants/platforms'
 import { getPowerLabel } from '@/constants/power'
 import '../../../shared/components/OrderComplete.css'
@@ -299,6 +300,7 @@ export default function OrderComplete() {
               showWanbangTemplate={canApplyWanbangTemplate}
               onApplyWanbangTemplate={applyWanbangAddonTemplate}
               showZhidaTemplate={isZhidaWuling}
+              showChangchengTemplate={isChangchengOrder(order.brandName)} // P0-287：欧拉/坦克候选=长城表
               showJdTemplate={canApplyJdTemplate}
               onApplyJdTemplate={applyJdAddonTemplate}
               onRequestCostBind={(name) => setManualCostBind(name)}
