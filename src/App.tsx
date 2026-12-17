@@ -76,6 +76,11 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    // P0-294：首屏渲染完成即移除骨架屏（稳定 id，与路由无关）
+    document.getElementById('cdz-splash')?.remove()
+  }, [])
+
+  useEffect(() => {
     // P0-217 G1b：修复链整体延后到首屏渲染完成后调度（requestIdleCallback 缺省 setTimeout 兜底，禁裸用）
     const schedule = window.requestIdleCallback?.bind(window) ?? ((cb: () => void) => setTimeout(cb, 0))
     schedule(() => setTimeout(() => { void runStartupMaintenance() }, 0))
