@@ -36,6 +36,7 @@
 | P0-279 | R1 @69c4e1c | VIN_SEARCH_RE漏边界 |
 | P0-284 | R1 @9fa17a1 | 双表键名漏customerPrice |
 | P0-295 | 打回 R1 @54f9cd9 | 清洗修复本体复验全过（四函数唯一出口cleanMatchText/stripRegionChars/addressMatchCore/cleanedRawTextOf逐字落实+私洗清零+rawTextOf零污染；runner监理三写法样例两两命中+核验队复现样例A栋/a栋修后归✔+build三连过；diff恰matchLedger+34/-16零越界）；**唯任务书实现要求4（弹窗头部两数字提示：两数字块+差值提示+删「已配对N对同一横行」冗余）未落实**——Modal L239仍显示冗余文字，本载荷未碰Modal；返工=Modal头部一段+delivery-R1重新待验；**禁部署** |
+| P0-295 地址清洗对称+头部两数字提示 | ✅销号 @e65cf9f（打回R1@54f9cd9→返工7分钟交付R1@82afcf7）：清洗唯一出口四函数（cleanMatchText=cleanAddressText+全角转半角U+FEE0+toLowerCase/stripRegionChars/addressMatchCore双方清洗剥离唯一地址判据/cleanedRawTextOf回查同链）+addressHit/nameHit/searchLedgerForOrder私洗清零+rawTextOf原文零污染；R1头部段逐字——「系统N单」蓝块+「台账M单」块相等蓝不等红+不等追加「台账少X单/系统少X单」orange-600条件渲染+删「已配对N对同一横行」冗余；runner监理三写法样例两两命中+核验队复现样例A栋/a栋修后✔+全角Ａ栋→a栋+防过配9断言全过；build三连过；合并API409→本地解冲突（面板行取main新版）push@e65cf9fd29；部署run 49997553890 success+version.json对拍e65cf9f（构建12/17 07:06） |
 
 ### 待办
 - P0-247 v4/249：甲方裁暂停（不提示不重提）；P0-248 待施工；V4 优化单挂起等甲方补图。
