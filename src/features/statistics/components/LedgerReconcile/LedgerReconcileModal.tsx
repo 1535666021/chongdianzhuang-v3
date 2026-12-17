@@ -6,8 +6,9 @@ import { getOrderBusinessDate } from '@/shared/utils/orderCalc'
 import { companyHit } from '@/shared/utils/company'
 import { useUIStore } from '@/stores/uiStore'
 import { useLedgerReconcileStore } from './ledgerReconcileStore'
+import * as XLSX from 'xlsx' // P0-293-R1：静态打包（SW precache 全量缓存，弱网点开即用，甲方13:09定案）
 import { parseLedgerWorkbook, type LedgerPerson } from './parseLedger'
-import { buildSysPerson, reconcilePeople, searchLedgerForOrder, rawTextOf, type SysPerson, type ReconcileResult } from './matchLedger'
+import { buildSysPerson, reconcilePeople, searchLedgerForOrder, rawTextOf, alignPairedRows, type SysPerson, type ReconcileResult, type AlignedRow, type BadField } from './matchLedger'
 import '@/shared/components/Modal.css'
 
 interface Props {
@@ -82,6 +83,48 @@ function TsvTable({ title, color, rows, note, onCopy, extra }: {
   )
 }
 
+function FieldLine({ label, value, bad }: { label: string; value: string; bad?: boolean }) {
+  return <p className="truncate"><span className="text-gray-400">{label} </span><span className={bad ? 'font-semibold text-red-600' : 'text-gray-700'}>{value || '—'}</span></p>
+}
+
+const KIND_STYLE: Record<AlignedRow['kind'], string> = {
+  ok: 'border-green-200 bg-green-50/50',
+  mismatch: 'border-orange-300 bg-orange-50/60',
+  sysOnly: 'border-red-200 bg-red-50/50',
+  ledgerOnly: 'border-yellow-300 bg-yellow-50/60',
+}
+
+/** P0-293-R1-B：配对对齐行——左=系统人，右=其配对台账人；🟠不符字段（姓名/电话/地址）标红 */
+function AlignedRowView({ row }: { row: AlignedRow }) {
+  const badSet = new Set<BadField>(row.bad)
+  return (
+    <div className={`grid grid-cols-2 gap-1 rounded-lg border px-2 py-1 text-xs ${KIND_STYLE[row.kind]}`}>
+      <div className="min-w-0">
+        {row.sys ? (
+          <>
+            <FieldLine label="姓名" value={row.sys.order.customerName ?? ''} bad={badSet.has('name')} />
+            <FieldLine label="电话" value={row.sys.order.phone ?? ''} bad={badSet.has('phone')} />
+            <FieldLine label="地址" value={row.sys.order.address ?? ''} bad={badSet.has('address')} />
+          </>
+        ) : (
+          <p className="py-2 text-center font-medium text-yellow-600">— 系统无 —</p>
+        )}
+      </div>
+      <div className="min-w-0">
+        {row.ledger ? (
+          <>
+            <FieldLine label="姓名" value={row.ledger.name} bad={badSet.has('name')} />
+            <FieldLine label="电话" value={row.ledger.phone} bad={badSet.has('phone')} />
+            <FieldLine label="地址" value={row.ledger.address} bad={badSet.has('address')} />
+          </>
+        ) : (
+          <p className="py-2 text-center font-medium text-red-500">— 台账无 —</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function LedgerReconcileModal({ orders, onClose }: Props) {
   useEffect(() => {
     document.body.classList.add('modal-open')
@@ -111,12 +154,13 @@ export default function LedgerReconcileModal({ orders, onClose }: Props) {
     [ledger, sysList, ledgerMonth],
   )
 
+  const aligned = useMemo(() => (result ? alignPairedRows(sysList, result, ledgerMonth) : null), [result, sysList, ledgerMonth])
+
   const handleFile = async (file: File) => {
     setParsing(true)
     try {
       const buf = await file.arrayBuffer()
-      const XLSX = await import('xlsx') // P0-293：懒加载，防主 chunk 明显变大
-      const people = parseLedgerWorkbook(buf, XLSX)
+      const people = parseLedgerWorkbook(buf, XLSX) // P0-293-R1：静态导入直接用
       setLedger(people)
       setRawOpen({})
       setRawHints({})
@@ -191,17 +235,11 @@ export default function LedgerReconcileModal({ orders, onClose }: Props) {
           </label>
           {result && (
             <>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg bg-gray-50 p-2">
-                  <p className="mb-1 font-medium text-gray-600">系统 {month}（{sysList.length} 人）</p>
-                  {sysList.map((s) => <p key={s.order.id} className="truncate text-gray-500">{s.order.customerName} · {s.order.phone}</p>)}
-                  {sysList.length === 0 && <p className="text-gray-400">无</p>}
-                </div>
-                <div className="rounded-lg bg-gray-50 p-2">
-                  <p className="mb-1 font-medium text-gray-600">台账 {month}（{ledgerMonth.length} 人）</p>
-                  {ledgerMonth.map((l, i) => <p key={i} className="truncate text-gray-500">{l.name} · {l.phone || '无电话'}</p>)}
-                  {ledgerMonth.length === 0 && <p className="text-gray-400">本月无台账记录</p>}
-                </div>
+              <div className="space-y-1">
+                <p className="text-xs text-gray-500">双栏核对（系统 {sysList.length} 人 / 台账 {ledgerMonth.length} 人 · 已配对 {result.ok.length + result.mismatch.length} 对，同一横行=同一匹配对）</p>
+                {(aligned ?? []).map((row, i) => (
+                  <AlignedRowView key={i} row={row} />
+                ))}
               </div>
               <div className="space-y-2">
                 <TsvTable
