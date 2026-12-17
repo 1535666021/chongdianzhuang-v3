@@ -8,6 +8,19 @@ const STATIC_ASSETS = [
 ]
 const PRECACHE_ASSETS = (self.__WB_MANIFEST || []).map((entry) => entry.url)
 
+// P0-294：网络等待 3 秒 SLA——AbortController 计时，超时 reject，任何分支不得无限挂起
+const FETCH_TIMEOUT_MS = 3000
+function fetchWithTimeout(request, ms = FETCH_TIMEOUT_MS) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), ms)
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer))
+}
+
+// P0-294：离线兜底页（内联 HTML，零网络依赖）
+function offlineFallback() {
+  return new Response('<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>充电桩订单助手</title></head><body style="margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#f9fafb;font-family:system-ui,sans-serif;"><p style="color:#1f2937;font-weight:700;">充电桩订单助手</p><p style="color:#6b7280;font-size:13px;">当前网络不可用，请稍后重试</p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll([...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]))
@@ -19,11 +32,10 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name.startsWith('cdz-v3-cache-') && name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      )
+      // P0-294：保留最近 2 个版本缓存（含当前），版本切换瞬间不禁空；更老的才删
+      const ours = cacheNames.filter((name) => name.startsWith('cdz-v3-cache-')).sort()
+      const stale = ours.filter((name) => name !== CACHE_NAME).slice(0, Math.max(0, ours.length - 2))
+      return Promise.all(stale.map((name) => caches.delete(name)))
     })
   )
   self.clients.claim()
@@ -37,7 +49,9 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return
   const requestUrl = new URL(event.request.url)
   // version.json 维持不拦截（现状对）
+  // P0-294：SW 脚本更新必须打网络，排除自身（防被静态分支 put 进运行时缓存致永远命中旧脚本）
   if (requestUrl.origin !== self.location.origin || requestUrl.pathname.endsWith('/version.json')) return
+  if (requestUrl.pathname.endsWith('/sw.js')) return
 
   // P0-217 G2a：导航请求 network-first——3s 超时/失败→缓存兜底→再退离线 index.html，永远拿到新 HTML
   if (event.request.mode === 'navigate') {
@@ -65,11 +79,11 @@ self.addEventListener('fetch', (event) => {
           event.waitUntil(checkUpdate)
           return cached
         }
-        // 未命中：走网络并写缓存
-        return fetch(event.request).then((res) => {
+        // 未命中：走网络（3 秒超时）并写缓存；超时/失败→缓存兜底→离线占位页，绝不无限挂起
+        return fetchWithTimeout(event.request).then((res) => {
           if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put('./index.html', res.clone())))
           return res
-        }).catch(() => caches.match('./index.html').then((c) => c || Response.error()))
+        }).catch(() => caches.match('./index.html').then((c) => c || offlineFallback()))
       })
     )
     return
@@ -78,11 +92,12 @@ self.addEventListener('fetch', (event) => {
   // P0-217 G2b：静态资源 stale-while-revalidate——立即返回缓存，后台静默更新；未命中才等网络
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      const refresh = fetch(event.request).then((res) => {
+      const refresh = fetchWithTimeout(event.request).then((res) => {
         if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(event.request, res.clone())))
         return res
       }).catch(() => cached)
-      return cached || refresh
+      // P0-294：有缓存返缓存；无缓存且网络超时/失败→504 空响应（分支闭合，不挂起）
+      return cached || refresh.then((res) => res || new Response(null, { status: 504, statusText: 'Gateway Timeout' }))
     })
   )
 })
