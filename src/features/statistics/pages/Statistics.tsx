@@ -9,6 +9,7 @@ import { activeOrders } from '@/features/order/utils/recycleBin'
 import PlatformBreakdown from '../components/PlatformBreakdown'
 import { DailyBreakdownSection, ProfitBoardSection } from '../components/MonthDetailSections'
 import ProfitDetailModal from '../components/ProfitDetailModal'
+import LedgerReconcileModal from '../components/LedgerReconcile/LedgerReconcileModal'
 import { exportReconciliationCsv } from '@/shared/utils/exportExcel'
 import { getCompletedOrderFinancials, getOrderBusinessDate, calcReconciliationProfit, calcActualProfitByPolicy } from '@/shared/utils/orderCalc'
 import { formatCurrency } from '@/shared/utils/format'
@@ -44,6 +45,7 @@ export default function Statistics() {
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
   const [detailType, setDetailType] = useState<'reconciliation' | 'actual' | null>(null)
+  const [showLedger, setShowLedger] = useState(false)
 
   const months = useMemo(() => Array.from(new Set([currentMonth, ...orders.map(getOrderMonth)])).sort((a, b) => b.localeCompare(a)), [currentMonth, orders])
   // P0-252：「全部」不按月份过滤，范围=当前 CompanyFilter 数据源 orders（activeOrders）
@@ -97,6 +99,7 @@ export default function Statistics() {
           </div>
           <div className="flex justify-between px-2 text-xs text-gray-400"><span>维修统计：待数据支撑</span><span>勘测统计：待数据支撑</span></div>
           <button type="button" onClick={() => exportReconciliationCsv(selectedOrders, exportMonth)} className="w-full rounded-xl bg-green-600 py-3 text-sm font-medium text-white">导出Excel对账单</button>
+          <button type="button" onClick={() => setShowLedger(true)} className="w-full rounded-xl border border-blue-600 py-3 text-sm font-medium text-blue-600">台账对账</button>
         </div>
 
         {/* P0-153-R1：按天明细 + 逐单盈亏榜（月份下拉联动：共用 completedOrders） */}
@@ -107,6 +110,7 @@ export default function Statistics() {
 
       </main>
       {detailType && <ProfitDetailModal month={exportMonth} orders={completedOrders} type={detailType} onClose={() => setDetailType(null)} />}
+      {showLedger && <LedgerReconcileModal orders={orders} onClose={() => setShowLedger(false)} />}
     </div>
   )
 }
