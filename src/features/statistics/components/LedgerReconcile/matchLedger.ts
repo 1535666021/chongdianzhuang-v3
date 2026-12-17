@@ -31,6 +31,35 @@ export function rawTextOf(order: Order): string {
     .join(' ')
 }
 
+// P0-295 清洗唯一出口：主匹配与原文回查两路径逐字共用同一清洗链，禁各路径私洗
+/** 比对层统一清洗：全角转半角+去所有空格（含全角）+去标点+小写（与解析层口径分离） */
+export function cleanMatchText(v: unknown): string {
+  // 全角字母数字先转半角再小写（cleanAddressText 不含此步，姓名清洗含——此处补齐，保证比对层全角/半角同址同判）
+  return cleanAddressText(v)
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .toLowerCase()
+}
+/** 行政区划剥离（地址专用第二步，防「安徽省合肥市」前缀误配） */
+export function stripRegionChars(s: string): string {
+  return s.replace(/[省市区县]/g, '')
+}
+/** 地址比对核心：双方清洗+剥离后走包含/6字滑窗——两条路径唯一地址判据 */
+export function addressMatchCore(aRaw: string, bRaw: string): boolean {
+  const a = stripRegionChars(cleanMatchText(aRaw))
+  const b = stripRegionChars(cleanMatchText(bRaw))
+  if (!a || !b) return false
+  if (a.includes(b) || b.includes(a)) return true
+  const [long, short] = a.length >= b.length ? [a, b] : [b, a]
+  for (let i = 0; i + 6 <= long.length; i++) {
+    if (short.includes(long.slice(i, i + 6))) return true
+  }
+  return false
+}
+/** 回查路径统一文本：原始记录过与地址同一条清洗链（全角/空格/标点/小写全同） */
+export function cleanedRawTextOf(order: Order): string {
+  return cleanMatchText(rawTextOf(order))
+}
+
 /** 系统侧宽身份构造：电话集合=order.phone+原始记录全部11位号；姓名=台账侧清洗名做子串验证 */
 export function buildSysPerson(order: Order): SysPerson {
   const text = rawTextOf(order)
@@ -56,24 +85,13 @@ function ledgerPhoneHit(ledgerPhone: string, sys: SysPerson): boolean {
 function nameHit(ledgerName: string, sys: SysPerson): boolean {
   if (!ledgerName) return false
   if (sys.names.includes(ledgerName)) return true
-  return ledgerName.length >= 2 && rawTextOf(sys.order).replace(/[\s　]/g, '').includes(ledgerName)
+  return ledgerName.length >= 2 && cleanedRawTextOf(sys.order).includes(ledgerName)
 }
 
 function addressHit(ledgerAddress: string, sys: SysPerson): boolean {
-  if (!ledgerAddress) return false
-  const a = sys.address
-  if (!a) return false
-  // 先去行政区划字符（省市县区），防「安徽省合肥市」这类前缀把同城不同区误配
-  const strip = (s: string) => s.replace(/[省市区县]/g, '')
-  const la = strip(ledgerAddress)
-  const sa = strip(a)
-  if (!la || !sa) return false
-  if (sa.includes(la) || la.includes(sa)) return true
-  const [long, short] = sa.length >= la.length ? [sa, la] : [la, sa]
-  for (let i = 0; i + 6 <= long.length; i++) {
-    if (short.includes(long.slice(i, i + 6))) return true
-  }
-  return false
+  if (!ledgerAddress || !sys.address) return false
+  // P0-295：唯一地址判据归并 addressMatchCore（清洗+剥离两路径共用），本函数仅作空值守卫
+  return addressMatchCore(ledgerAddress, sys.address)
 }
 
 /**
@@ -125,7 +143,7 @@ export function reconcilePeople(sysList: SysPerson[], ledgerList: LedgerPerson[]
 
 /** 台账疑似同人搜索：仅 🔴 组触发。原文全部 11 位号 + 姓名写法拿去台账名单回搜 */
 export function searchLedgerForOrder(sys: SysPerson, ledgerList: LedgerPerson[]): LedgerPerson[] {
-  const text = rawTextOf(sys.order).replace(/[\s　]/g, '')
+  const text = cleanedRawTextOf(sys.order) // P0-295：与主匹配同一清洗链，不再私洗
   const phones = new Set<string>()
   for (const m of text.matchAll(PHONE11)) phones.add(m[0])
   const names = new Set(sys.names.filter(Boolean))
