@@ -51,7 +51,7 @@
 | P0-292 | 监理已发书→甲方口令暂停→甲方确认施工窗未施工 | ⏸关闭（不再续作） | 无 |
 | P0-293 | 已交付 5e820cd 待验 | ✅销号 @330c053（复验全过：task分支三件套合并（--no-ff@330c053）；diff 8文件与任务书逐字吻合——parseLedger（中文月提取/表头认列/姓名为空跳过=合计行剔除/销售明细表停止/全角转半角去*/电话去.0）+matchLedger（宽身份电话集合原文11位/姓名子串验证/地址剥行政区划/✔🟠🔴🟡四级/仅🔴触发回查/零金额）；runner 12断言独立复核全过+本地build三连过；部署run 49959417366 success；version.json对拍330c053） | 无 ｜ 增补@d1f7c8c5文书→增补载荷落码@本笔（L104加status==='已完成'过滤，甲方12-17令『别的不用管』） |
 | P0-294 | 已交付 a2248bb 待验 | ✅销号 @0aed38a（复验全过：task分支三件套合并（API409→本地合并解看板冲突,push@0aed38a86f）；diff恰5文件——index.html骨架屏内联0依赖/App.tsx稳定id移除/sw.js五处手术逐字（fetchWithTimeout AbortController 3000ms/离线fallback/保留2版缓存/sw.js自身排除/导航+静态分支闭合不挂起）；零越界293载荷/version.json/NEW_VERSION未动；build三连过+dist三自查复核；部署run 49960028632 success） | 无 |
-| P0-293-R1 | 已交付@568ee89 待验（分支 task/2026-12-17-P0-293-R1-xlsx-static；翻牌曾落分支未进main，监理代记） | 待甲方口令启动核验 | 核验窗3扫：验 xlsx-static@568ee89（completed-only 分支为旧增补残留已废弃勿验）→合并部署→销号 |
+| P0-293-R1 | 已交付@568ee89 待验（分支 task/2026-12-17-P0-293-R1-xlsx-static；翻牌曾落分支未进main，监理代记） | ✅销号 @本笔（核验窗复验通过：diff 5文件与任务书逐字——A xlsx静态打包（顶部import+删动态import）/B alignPairedRows配对并排+双沉底原序+badFieldsOf精确短语修误标+AlignedRowView双栏grid-cols-2四态标红占位；比对引擎零触碰；build三连过+dist双实证（主chunk awaitimport残留0/sw precache含xlsx）；新发现引擎地址清洗不对称bug（293原版既有）已上报P0-295候选） | 无 |
 
 ## 双窗纪律（253-5 误会固化）
 1. 判笔存否必用 compare API 或全 SHA fetch，禁短 SHA fetch、禁 per_page 小样本定论

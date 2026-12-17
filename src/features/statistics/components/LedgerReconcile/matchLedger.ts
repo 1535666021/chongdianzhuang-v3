@@ -138,3 +138,49 @@ export function searchLedgerForOrder(sys: SysPerson, ledgerList: LedgerPerson[])
   }
   return hits
 }
+
+// P0-293-R1-B：双栏配对对齐行序（纯函数，展示层专用；不动比对结论）
+export type BadField = 'name' | 'phone' | 'address'
+export interface AlignedRow {
+  sys: SysPerson | null
+  ledger: LedgerPerson | null
+  kind: 'ok' | 'mismatch' | 'sysOnly' | 'ledgerOnly'
+  bad: BadField[]
+}
+export function badFieldsOf(reasons: string[]): BadField[] {
+  const bad = new Set<BadField>()
+  for (const r of reasons) {
+    // 精确短语匹配：试配理由串含「姓名+地址」字样但两字段实际已配上，不得标红
+    if (r.includes('姓名不符')) bad.add('name')
+    if (r.includes('电话未命中')) bad.add('phone')
+    if (r.includes('地址不符')) bad.add('address')
+  }
+  return [...bad]
+}
+/**
+ * 行序：已配对（✔/🟠）按系统侧原顺序逐行并排 → 未配对系统单边🔴左列沉底（右占位）→ 未配对台账🟡右列沉底（左占位）。
+ * 台账未配对沉底区保持台账原顺序；不引入新排序逻辑。
+ */
+export function alignPairedRows(sysList: SysPerson[], result: ReconcileResult, ledgerMonth: LedgerPerson[]): AlignedRow[] {
+  const used = new Set<LedgerPerson>()
+  const rows: AlignedRow[] = []
+  const sysOnly: AlignedRow[] = []
+  for (const sys of sysList) {
+    const okP = result.ok.find((p) => p.sys.order.id === sys.order.id)
+    const misP = result.mismatch.find((p) => p.sys.order.id === sys.order.id)
+    if (okP) {
+      rows.push({ sys, ledger: okP.ledger, kind: 'ok', bad: [] })
+      used.add(okP.ledger)
+    } else if (misP) {
+      rows.push({ sys, ledger: misP.ledger, kind: 'mismatch', bad: badFieldsOf(misP.reasons) })
+      used.add(misP.ledger)
+    } else {
+      sysOnly.push({ sys, ledger: null, kind: 'sysOnly', bad: [] })
+    }
+  }
+  rows.push(...sysOnly)
+  for (const ledger of ledgerMonth) {
+    if (!used.has(ledger)) rows.push({ sys: null, ledger, kind: 'ledgerOnly', bad: [] })
+  }
+  return rows
+}
