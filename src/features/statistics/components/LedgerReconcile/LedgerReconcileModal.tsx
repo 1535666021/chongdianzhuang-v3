@@ -236,7 +236,11 @@ export default function LedgerReconcileModal({ orders, onClose }: Props) {
           {result && (
             <>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500">双栏核对（系统 {sysList.length} 人 / 台账 {ledgerMonth.length} 人 · 已配对 {result.ok.length + result.mismatch.length} 对，同一横行=同一匹配对）</p>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="rounded bg-blue-100 px-2 py-1 font-semibold text-blue-700">系统 {sysList.length} 单</span>
+                  <span className={`rounded px-2 py-1 font-semibold ${sysList.length === ledgerMonth.length ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-600'}`}>台账 {ledgerMonth.length} 单</span>
+                  {sysList.length !== ledgerMonth.length && <span className="font-medium text-orange-600">{sysList.length > ledgerMonth.length ? `台账少 ${sysList.length - ledgerMonth.length} 单` : `系统少 ${ledgerMonth.length - sysList.length} 单`}</span>}
+                </div>
                 {(aligned ?? []).map((row, i) => (
                   <AlignedRowView key={i} row={row} />
                 ))}
