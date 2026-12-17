@@ -3,10 +3,11 @@ import { HashRouter, Routes, Route } from 'react-router-dom'
 import { RoutePath } from './route'
 import App from '@/App'
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary'
-import OrderList from '@/features/order/pages/OrderList'
-import OrderDetail from '@/features/order/pages/OrderDetail'
-import OrderForm from '@/features/order/pages/OrderForm'
-import BatchParser from '@/features/batchParser/pages/BatchParser'
+// P0-296 首屏瘦身：四页面静态 import 全转 lazy（原 L8-11，全量进主包致首屏 1MB）
+const OrderList = lazy(() => import('@/features/order/pages/OrderList'))
+const OrderDetail = lazy(() => import('@/features/order/pages/OrderDetail'))
+const OrderForm = lazy(() => import('@/features/order/pages/OrderForm'))
+const BatchParser = lazy(() => import('@/features/batchParser/pages/BatchParser'))
 
 const MaterialList = lazy(() => import('@/features/material/pages/MaterialList'))
 const Statistics = lazy(() => import('@/features/statistics/pages/Statistics'))
@@ -31,12 +32,12 @@ export default function AppRoutes() {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<App />}>
-            <Route index element={<OrderList key="todo" fixedStatus="待办" allowTrash />} />
-            <Route path={RoutePath.SCHEDULED} element={<OrderList key="scheduled" fixedStatus="已预约" />} />
-            <Route path={RoutePath.COMPLETED} element={<OrderList key="completed" fixedStatus="已完成" />} />
-            <Route path="orders/:id" element={<OrderDetail />} />
-            <Route path="order/new" element={<OrderForm />} />
-            <Route path="order/edit/:id" element={<OrderForm />} />
+            <Route index element={<Suspense fallback={<LoadingFallback />}><OrderList key="todo" fixedStatus="待办" allowTrash /></Suspense>} />
+            <Route path={RoutePath.SCHEDULED} element={<Suspense fallback={<LoadingFallback />}><OrderList key="scheduled" fixedStatus="已预约" /></Suspense>} />
+            <Route path={RoutePath.COMPLETED} element={<Suspense fallback={<LoadingFallback />}><OrderList key="completed" fixedStatus="已完成" /></Suspense>} />
+            <Route path="orders/:id" element={<Suspense fallback={<LoadingFallback />}><OrderDetail /></Suspense>} />
+            <Route path="order/new" element={<Suspense fallback={<LoadingFallback />}><OrderForm /></Suspense>} />
+            <Route path="order/edit/:id" element={<Suspense fallback={<LoadingFallback />}><OrderForm /></Suspense>} />
             <Route
               path="order/complete/:id"
               element={
@@ -53,7 +54,7 @@ export default function AppRoutes() {
                 </Suspense>
               }
             />
-            <Route path="batch-parser" element={<BatchParser />} />
+            <Route path="batch-parser" element={<Suspense fallback={<LoadingFallback />}><BatchParser /></Suspense>} />
             <Route
               path={RoutePath.MATERIALS}
               element={
