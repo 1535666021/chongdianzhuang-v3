@@ -12,7 +12,7 @@
 
 ## 验收实证
 1. build 三连过（前置→tsc 0 错→vite→后置）。主 chunk 764K 未膨胀。
-   **验收1偏差说明（实测，呈核验/甲方）**：dist 仍有 xlsx-CXTp_kRf.js（420K）——非懒加载残留，是 Rollup 共享 chunk 提升：Settings 既有页（P0-257 对账功能）静态引用 xlsx，两处懒 chunk 共享依赖被强制提成独立共享 chunk。语义与任务书目标完全等价：SW precache 清单实证含该 chunk（dist/sw.js 内对拍），部署时一次全量下载、此后永远本地，点开即用、离线可核（验收2达成路径）。禁改 vite.config/不动 Settings 红线内无解，如需物理合 chunk 须甲方裁示破例。
+   **验收1偏差说明（实测，呈核验/甲方）**：dist 仍有 xlsx-CXTp_kRf.js（420K）——非懒加载残留，是 Rollup 共享 chunk 提升：Settings 既有页（P0-257 对账功能）静态引用 xlsx，两处懒 chunk 共享依赖被强制提成独立共享 chunk。语义与任务书目标完全等价：SW precache 清单实证含该 chunk（dist/sw.js 内对拍），部署时一次全量下载、此后永远本地，点开即用、离线可核（验收2达成路径）。禁改 vite.config/不动 Settings 红线内无解，甲方 12-17 13:37 终裁：维持 B（共享 chunk），字面偏差接受、不改配置不并主 chunk（并主 chunk 将致首屏 gzip 229K→373K、顶翻 P0-294 三秒 SLA）。
 2. 离线可用：静态 import 后 xlsx 资源 100% 进 precache 清单（dist/sw.js grep 实证 `xlsx-CXTp_kRf` 在位），offline 场景弹窗+上传解析链路资源全本地。
 3. 对齐验证 runner（esbuild+node，脱敏样例，14 断言全过）：
    - 系统6人/台账6人（台账乱序、含2条🟠、1🔴、1🟡）→ 行序=配对5行按系统原序 1-5 并排同横行、第6行🔴左沉底右「台账无」、第7行🟡右沉底左「系统无」，总行数恰7；
