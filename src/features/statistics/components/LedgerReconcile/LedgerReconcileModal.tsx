@@ -101,7 +101,8 @@ export default function LedgerReconcileModal({ orders, onClose }: Props) {
 
   const monthNum = Number(month.split('-')[1])
   const sysList = useMemo(() => {
-    const list = orders.filter((o) => companyHit(o, currentCompany) && getOrderBusinessDate(o).startsWith(month))
+    // P0-293-R1（甲方11:54令增补）：系统侧仅取已完成订单参与核对——对账只对干完的单
+    const list = orders.filter((o) => o.status === '已完成' && companyHit(o, currentCompany) && getOrderBusinessDate(o).startsWith(month))
     return list.map(buildSysPerson)
   }, [orders, currentCompany, month])
   const ledgerMonth = useMemo(() => (ledger ?? []).filter((l) => l.month === monthNum), [ledger, monthNum])
