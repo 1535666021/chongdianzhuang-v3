@@ -35,6 +35,7 @@
 | P0-275 | R1 @21d5999 | 越界回滚274三层兜底 |
 | P0-279 | R1 @69c4e1c | VIN_SEARCH_RE漏边界 |
 | P0-284 | R1 @9fa17a1 | 双表键名漏customerPrice |
+| P0-295 | 打回 R1 @54f9cd9 | 清洗修复本体复验全过（四函数唯一出口cleanMatchText/stripRegionChars/addressMatchCore/cleanedRawTextOf逐字落实+私洗清零+rawTextOf零污染；runner监理三写法样例两两命中+核验队复现样例A栋/a栋修后归✔+build三连过；diff恰matchLedger+34/-16零越界）；**唯任务书实现要求4（弹窗头部两数字提示：两数字块+差值提示+删「已配对N对同一横行」冗余）未落实**——Modal L239仍显示冗余文字，本载荷未碰Modal；返工=Modal头部一段+delivery-R1重新待验；**禁部署** |
 
 ### 待办
 - P0-247 v4/249：甲方裁暂停（不提示不重提）；P0-248 待施工；V4 优化单挂起等甲方补图。
