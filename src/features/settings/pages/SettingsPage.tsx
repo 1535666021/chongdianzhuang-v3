@@ -1,3 +1,4 @@
+import { useAddressAreaStore } from '@/stores/addressAreaStore'
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import {
@@ -72,9 +73,54 @@ type SettingSection =
   | 'lingpao'
   | 'scripts'
   | 'map'
-  | 'salary'
+  | 'salary' | 'areaHints'
   | 'subbrandfix' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile'
   | null
+
+// P0-299 小区区划：只读展示系统学到的映射 + 纠错（纠错权高于学习；不要求录入）
+function AreaHintsPanel() {
+  const learned = useAddressAreaStore((s) => s.learned)
+  const corrections = useAddressAreaStore((s) => s.corrections)
+  const correct = useAddressAreaStore((s) => s.correct)
+  const reapply = useAddressAreaStore((s) => s.learnFromOrders)
+  const orders = useOrderStore((s) => s.orders)
+  const [draft, setDraft] = useState<Record<string, string>>({})
+  const cities = [...new Set([...Object.keys(learned), ...Object.keys(corrections)])].sort()
+  const corrected = (city: string, c: string) => corrections[city]?.[c]
+  return (
+    <div className="p-4 space-y-3 text-sm">
+      <p className="text-xs text-gray-400">数据全部由系统从历史订单自动学习，只读展示；发现学错可纠错，纠错优先于学习结果。</p>
+      <button type="button" className="rounded border border-gray-300 px-3 py-1 text-xs" onClick={() => reapply(orders)}>重新学习一遍（{orders.length} 单）</button>
+      {cities.length === 0 && <p className="text-gray-400">暂无学习记录</p>}
+      {cities.map((city) => (
+        <div key={city} className="rounded-lg border border-gray-200">
+          <p className="border-b border-gray-100 px-3 py-2 font-medium text-gray-700">{city}</p>
+          {Object.keys({ ...learned[city], ...corrections[city] }).sort().map((c) => (
+            <div key={c} className="flex items-center gap-2 border-b border-gray-50 px-3 py-1.5 text-xs last:border-0">
+              <span className="flex-1 text-gray-700">{c}</span>
+              <span className={corrected(city, c) ? 'font-semibold text-blue-600' : 'text-gray-500'}>
+                {corrected(city, c) ?? learned[city]?.[c]?.district}{corrected(city, c) ? '（已纠错）' : ''}
+              </span>
+              <input
+                className="w-24 rounded border border-gray-300 px-1 py-0.5"
+                placeholder="纠错为…"
+                value={draft[`${city}|${c}`] ?? ''}
+                onChange={(e) => setDraft((d) => ({ ...d, [`${city}|${c}`]: e.target.value }))}
+              />
+              <button
+                type="button"
+                className="rounded bg-blue-600 px-2 py-0.5 text-white disabled:bg-gray-300"
+                disabled={!(draft[`${city}|${c}`] ?? '').trim()}
+                onClick={() => { correct(city, c, draft[`${city}|${c}`].trim()); setDraft((d) => ({ ...d, [`${city}|${c}`]: '' })) }}
+              >纠错</button>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function SettingsPage() {
   // P0-199-R1：隔离箱角标=箱内条数
   const qCount = useOrderStore((s) => s.orders).filter((o) => o.dupQuarantine).length
@@ -109,6 +155,7 @@ export default function SettingsPage() {
     { id: 'lingpao' as const, label: '零跑模板', icon: List, desc: '零跑品牌增项模板' },
     { id: 'scripts' as const, label: '话术生成', icon: Sparkles, desc: '品牌话术模板管理' },
     { id: 'salary' as const, label: '工资计算器', icon: Calculator, desc: '快速估算单笔订单工资' },
+    { id: 'areaHints' as const, label: '小区区划', icon: MapPin, desc: '系统自动学习小区→区映射，可纠错（不要求录入）' },
     { id: 'haptics' as const, label: '触感反馈', icon: Vibrate, desc: '复制/删除/预约成功轻震' },
     { id: 'reset' as const, label: '恢复出厂设置', icon: RotateCcw, desc: '清空所有本地数据' },
     { id: 'about' as const, label: '关于', icon: Info, desc: `${APP_NAME} v${APP_VERSION}` },
@@ -174,6 +221,8 @@ export default function SettingsPage() {
         return <ScriptManager />
       case 'map':
         return <AmapConfig />
+      case 'areaHints':
+        return <AreaHintsPanel />
       case 'salary':
         return <SalaryCalculator />
       case 'subbrandfix':

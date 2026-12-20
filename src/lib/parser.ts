@@ -2,6 +2,7 @@
  * 解析层入口：对外 API + 转换 + 去重
  * ============================================================ */
 
+import { completeAddressArea } from '@/stores/addressAreaStore'
 import type { Order, Platform, OrderStatus, Region, InstallType } from '@/types';
 import type { ParsedOrderItem, ParseTextResult } from './parser-core';
 import { splitOrderBlocks } from './parser-core';
@@ -54,7 +55,7 @@ export function parsedItemsToOrders(items: ParsedOrderItem[]): Order[] {
     id: `parsed_${now}_${idx}`,
     customerName: it.customerName || '',
     phone: it.phone || '',
-    address: it.address || '',
+    address: completeAddressArea(it.address || ''), // P0-299 缺区自动补（解析入口，与表单同一出口）
     brandName: it.brandName || '',
     subBrand: it.subBrand || '',
     contacts: it.contacts || [],

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useOrderStore } from '@/stores/orderStore'
+import { completeAddressArea } from '@/stores/addressAreaStore'
 import { orderExists } from '@/features/order/utils/orderGuard'
 import { TRIP_SUBSIDY_PER_UNIT } from '@/constants/policy'
 import { calcActualProfitByPolicy } from '@/shared/utils/orderCalc'
@@ -139,6 +140,7 @@ export function useOrderForm(orderId?: string) {
       createdAt: isEdit ? (existingOrder?.createdAt || Date.now()) : Date.now(),
       updatedAt: Date.now(),
     } as Order
+    order.address = completeAddressArea(order.address) // P0-299 表单保存同出口补区（新建）
 
     // P0-155：套餐米数保存语义——有值写字符串原样；空则清字段（resolve 自动回落品牌默认）
     const pkg = form.packageMeters.trim()
@@ -151,6 +153,7 @@ export function useOrderForm(orderId?: string) {
     if (isEdit) {
       // updateOrder 为合并更新：空值置 undefined，JSON 持久化时键被丢弃=字段清除
       const updates: Partial<Order> = { ...form }
+      updates.address = completeAddressArea(form.address) // P0-299 编辑保存同出口补区
       if (pkg) updates.packageMeters = pkg
       else updates.packageMeters = undefined
       updates.tripSubsidy = form.isBusinessTrip ? TRIP_SUBSIDY_PER_UNIT : 0
