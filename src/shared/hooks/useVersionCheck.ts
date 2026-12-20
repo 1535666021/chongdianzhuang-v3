@@ -14,6 +14,18 @@ function fetchWithTimeout(url: string, ms: number): Promise<Response> {
   return fetch(url, { cache: 'no-store', signal: controller.signal }).finally(() => window.clearTimeout(timer))
 }
 
+// P0-300：仅 WiFi 更新门（甲方 09:47 真机令：蜂窝网纯本地秒开，不查更不下载）
+// 判定唯一出口：type 可用=唯一准绳；type 缺失用 effectiveType（4g/3g=蜂窝不更新；未知默认允许，防误伤桌面/老设备）
+type ConnectionLike = { type?: string; effectiveType?: string }
+export function isWifiNow(): boolean {
+  const conn = (navigator as Navigator & { connection?: ConnectionLike }).connection
+  if (!conn) return true // 无 Network Information API（桌面 Safari 等）→ 不门控
+  if (typeof conn.type === 'string') return conn.type === 'wifi'
+  const et = conn.effectiveType
+  if (et === '4g' || et === '3g' || et === '2g' || et === 'slow-2g') return false
+  return true // 未知默认允许，防误伤
+}
+
 export function useVersionCheck() {
   const [hasUpdate, setHasUpdate] = useState(false)
   // P0-217 G5c：更新信息含 notes（version.json 携带）
@@ -21,6 +33,7 @@ export function useVersionCheck() {
   const checkingRef = useRef(false)
 
   const checkVersion = useCallback(async (force = false) => {
+    if (!isWifiNow()) return false // P0-300：蜂窝网不查更新（纯本地秒开，不 fetch version.json）
     const today = new Date().toISOString().slice(0, 10)
     if (!force && localStorage.getItem(CHECK_DATE_KEY) === today) return false
     if (!navigator.onLine) return false
@@ -62,6 +75,11 @@ export function useVersionCheck() {
   }, [checkVersion])
 
   const handleUpdate = async () => {
+    if (!isWifiNow()) {
+      // P0-300：蜂窝网禁下载，可见提示（复用 uiStore toast）
+      useUIStore.getState().showToast('请连接 WiFi 后更新', 'info')
+      return
+    }
     backupLocalData()
     localStorage.removeItem(CHECK_DATE_KEY)
     const reload = () => window.location.reload()
