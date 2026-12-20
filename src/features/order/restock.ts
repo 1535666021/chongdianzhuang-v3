@@ -6,6 +6,8 @@ import { DEFAULT_GEELY_POWER_KW } from '@/constants/brands'
 export type RestockStatus = 'needed' | 'done'
 
 const INSTALL_TYPES = new Set(['带桩上门', '仅安装'])
+// P0-298：自备桩排除信号词（甲方 12-20 真机两单：备注"40米自备桩"/"桩在客户家"不该进补桩发货清单）
+const SELF_SUPPLIED_PILE_KEYWORDS = ['自备桩', '桩在客户家', '客户自备']
 const NON_INSTALL_KEYWORDS = ['维修', '勘察', '勘测', '检测', '拆桩', '移机']
 
 export function isInstallOrder(order: Order): boolean {
@@ -17,8 +19,10 @@ export function isInstallOrder(order: Order): boolean {
 /** P0-134：口径变更（甲方拍板）——所有待办工单一律需补桩，不再区分带桩上门/仅安装/维修/勘测等类型。
  * 恒真返回（保留签名与导出面；P0-133-R2 的类型判定已删，如需回滚可从 git 历史 b0bf9d16 前的 ec9751ef^ 恢复）。
  * 手动标「已补桩」的退出通道在 effectiveRestock（手动标签优先），不受本口径影响。 */
-export function needsRestock(_order: Order): boolean {
-  void _order
+export function needsRestock(order: Order): boolean {
+  // P0-298：备注/原文命中自备桩信号=客户自带桩，无需补桩发货（手动标「已补桩」退出通道不变）
+  const text = `${order.remark ?? ''}\n${order.rawText ?? ''}`
+  if (SELF_SUPPLIED_PILE_KEYWORDS.some((k) => text.includes(k))) return false
   return true
 }
 
@@ -70,6 +74,11 @@ export function buildRestockShipmentText(date: Date, orders: Order[], materials:
     return { platform, brand, sub, power, count }
   }).sort((a, b) => `${a.platform}${a.brand}${a.sub}${a.power}`.localeCompare(`${b.platform}${b.brand}${b.sub}${b.power}`, 'zh-Hans-CN'))
   for (const row of rows) {
+    // P0-298：D款行=subBrand 含"款"→「platform brand subBrand装 N台」，不输出功率段；其余行格式逐字不变
+    if (row.sub && row.sub.includes('款')) {
+      lines.push(`${row.platform} ${row.brand} ${row.sub}装 ${row.count}台`)
+      continue
+    }
     const parts = [row.platform, row.brand]
     if (row.sub) parts.push(row.sub)
     parts.push(row.power ? `${row.power}kW` : '功率未填')

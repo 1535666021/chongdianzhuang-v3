@@ -78,6 +78,16 @@ function extractSubBrand(item: { brandName?: string; subBrand?: string }): void 
   }
 }
 
+// P0-298：D款兜底——备注行「带D款桩」类独立行 subBrand 补抽（只增不改既有抽法；已有 subBrand 不覆盖）
+const DUAN_KUAN_RE = /带?([A-Za-z0-9]款)桩/
+function extractDuanKuanFromRemark(item: { subBrand?: string; remark?: string }): void {
+  if (item.subBrand) return
+  for (const line of (item.remark ?? '').split('\n')) {
+    const m = line.match(DUAN_KUAN_RE)
+    if (m) { item.subBrand = m[1]; return }
+  }
+}
+
 // P0-218 任务3：群公告服务时间噪声行（仅非键值行拦截，只增不改，禁误杀实质订单行）
 // P0-227 R5：行首允许 [·•*\-] 装饰、"群服务时间[:：]"键前缀，其余结构不动；只拦纯噪声行
 const SERVICE_TIME_NOISE_RE = /^(?:[·•\*\-]\s*)?(?:【[^】]*服务时间[^】】*】|群服务时间\s*[:：][^\n]*|(?:\d{1,2}[:：]\d{2}\s*[-–—~～至到]+\s*\d{1,2}[:：]\d{2}\s*[、，,；;]?\s*)+(?:法定节假日[^；;，,。\n]*[；;，,]?\s*)?)\s*$/;
@@ -235,6 +245,7 @@ export function parseKeyValueBlock(block: string): ParsedOrderItem {
       }
     }
   }
+  extractDuanKuanFromRemark(item)
   return item;
 }
 
@@ -295,6 +306,7 @@ function parseCompactFlowBlock(block: string): ParsedOrderItem | null {
       if (compactClean.region) item.region = compactClean.region;
   item.remark = addressAndRemark[2].trim();
   fillFallbacks(item, text);
+  extractDuanKuanFromRemark(item)
   return item;
 }
 
@@ -574,6 +586,7 @@ export function parseFlowBlock(block: string): ParsedOrderItem {
       item.remark = [item.remark, ...extraRemarks].filter(Boolean).join('\n');
     }
   }
+  extractDuanKuanFromRemark(item)
   return item;
 }
 
@@ -817,6 +830,7 @@ function parseBlockLegacy(block: string): ParsedOrderItem {  if (isWanbangBlock(
     const item = parseWanbangBlock(block);
     inferInstallType(item);
     inferNature(item);
+    extractDuanKuanFromRemark(item)
     return item;
   }
   const kvLineCount = block.split('\n').filter((l) => KEY_VALUE_RE.test(l.trim())).length;
@@ -832,6 +846,7 @@ function parseBlockLegacy(block: string): ParsedOrderItem {  if (isWanbangBlock(
     const ms195 = block.match(P0195_METER_RE);
     if (ms195) item.meterStatus = ms195[0].includes('未申请') ? '未申请' : '已安装';
   }
+  extractDuanKuanFromRemark(item)
   return item;
 }
 
