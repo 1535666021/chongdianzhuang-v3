@@ -1,3 +1,4 @@
+import { isAddressMissingArea } from '@/shared/utils/addressArea'
 import { calcFullMaterialCost, buildFullMaterialCostInput, isBusinessTripOrder, getOrderBusinessDate, calcActualProfitByPolicy, getOrderPlatformFee, calcInstallFee, resolveOrderPackageMeters } from '@/shared/utils/orderCalc'
 import { POLICY_FIX_TRIP_START, POLICY_FIX_TRIP_END, PLATFORM_FEE_RATE } from '@/constants/policy'
 import { CostItemsTable } from '@/shared/components/CostItemsTable'
@@ -164,7 +165,7 @@ export default function OrderDetail() {
           </div>
           <div className="flex items-center gap-2">
             <MapPin size={14} className="text-gray-400" />
-            <span className="text-sm text-gray-600 flex-1">{order.address}</span>
+            <span className={`text-sm flex-1 ${isAddressMissingArea(order.address || "") ? "bg-yellow-100 text-yellow-800 rounded px-1" : "text-gray-600"}`}>{order.address}{isAddressMissingArea(order.address || "") && <em className="not-italic text-xs">（地址缺区）</em>}</span>
           </div>
 
           {/* 地图区域 */}

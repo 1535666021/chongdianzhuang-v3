@@ -1,3 +1,4 @@
+import { isAddressMissingArea } from '@/shared/utils/addressArea'
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Order } from '@/types'
@@ -58,6 +59,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
     platformFee: order.platformFee || 0,
   }), [order])
   const displayAddress = dedupeAddress(order.address || '')
+  const addressMissingArea = isAddressMissingArea(order.address || '') // P0-299 静默标黄兜底
   const platformDisplay = order.platformName || order.platform
   const updateOrder = useOrderStore((s) => s.updateOrder)
   const deleteOrder = useOrderStore((s) => s.deleteOrder)
@@ -267,7 +269,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
           onTouchEnd={handleLongPressEnd}
         >
           <MapPin size={16} className="order-card__icon order-card__icon--top" />
-          <span>{displayAddress}</span>
+          <span className={addressMissingArea ? 'rounded bg-yellow-100 px-1 text-yellow-800' : undefined} title={addressMissingArea ? '地址缺区' : undefined}>{displayAddress}</span>
         </div>
 
         {/* 订单备注：单行截断，点击展开/收起 */}

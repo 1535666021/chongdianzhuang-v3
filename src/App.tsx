@@ -1,3 +1,4 @@
+import { useAddressAreaStore } from '@/stores/addressAreaStore'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { orderRepairRepository } from './features/order/repair/repository'
@@ -78,6 +79,11 @@ export default function App() {
   useEffect(() => {
     // P0-294：首屏渲染完成即移除骨架屏（稳定 id，与路由无关）
     document.getElementById('cdz-splash')?.remove()
+  }, [])
+
+  useEffect(() => {
+    // P0-299：启动即用全量订单自动学习小区→区映射（零填写；冲突取最近一单）
+    useAddressAreaStore.getState().learnFromOrders(useOrderStore.getState().orders)
   }, [])
 
   useEffect(() => {
