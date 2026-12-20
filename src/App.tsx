@@ -5,6 +5,7 @@ import { orderRepairRepository } from './features/order/repair/repository'
 import { purgeExpiredRecycleBin } from './features/order/utils/recycleBin'
 import { useOrderStore } from '@/stores/orderStore'
 import { runMeterMismatchFix } from '@/shared/dataFix/meterMismatchFix'
+import { runDuanKuanBackfillOnce } from '@/shared/dataFix/backfillDuanKuan'
 import { companyHit } from '@/shared/utils/company' // P0-265-B
 import { runAddressReextract } from '@/shared/dataFix/anqingAddressFix'
 import { ROUTES } from '@/routes/route'
@@ -99,6 +100,11 @@ export default function App() {
     schedule(() => setTimeout(() => {
       const r2 = runAddressReextract(orders)
       if (r2.fixed > 0) appToast?.success?.(`已重新提取 ${r2.fixed} 单地址${r2.otherDirty ? `（另 ${r2.otherDirty} 单其他字段有脏已记日志）` : ''}`)
+    }, 0))
+    // P0-298-R1：存量订单 D款补抽+广汽丰田品牌补全（MIGRATION_KEY 幂等，同链静默）
+    schedule(() => setTimeout(() => {
+      const n3 = runDuanKuanBackfillOnce()
+      if (n3 > 0) appToast?.success?.(`已补抽 ${n3} 单D款/品牌`)
     }, 0))
   }, [])
 
