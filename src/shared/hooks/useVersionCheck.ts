@@ -145,8 +145,11 @@ export function useVersionCheck() {
         useUIStore.getState().showToast('资源下载未完成（网络差），请重试', 'error')
         return // 中途失败：重试时 PRECACHE_NOW 幂等续传
       }
-      useUIStore.getState().showToast('更新完成，刷新生效', 'success')
-      if (!window.confirm('更新完成，刷新生效？')) return // 甲方刷新/点确认才切换
+      // 补3b（甲方22:50确认）：下完即切通道打开——不等确认，刷新页面=立即切新版秒开
+      useUIStore.getState().showToast('更新完成，请刷新', 'success')
+      worker?.postMessage({ type: 'SKIP_WAITING' })
+      navigator.serviceWorker.controller?.postMessage({ type: 'SKIP_WAITING' })
+      return // 不自动 reload：用户刷新即切（补3b 语义）
     }
     worker?.postMessage({ type: 'SKIP_WAITING' })
     navigator.serviceWorker.controller?.postMessage({ type: 'SKIP_WAITING' })
