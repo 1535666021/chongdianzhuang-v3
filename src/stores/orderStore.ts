@@ -70,6 +70,8 @@ export const useOrderStore = create<OrderState>((set, get) => ({
       ...updates,
       status: '已完成' as const,
       completeDate: todayLocal(), // P0-228：本地时区落库，消灭 UTC 跨日偏差（北京16:00前完成被记前一天）
+      // P0-302：点完工时刻（本地时区 YYYY-MM-DD HH:mm），已完成页同天倒序+卡片展示用
+      completionDateTime: (() => { const n = new Date(); const p = (x: number) => String(x).padStart(2, '0'); return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}` })(),
       updatedAt: Date.now(),
     } : o)
     storage.set('list', newOrders)

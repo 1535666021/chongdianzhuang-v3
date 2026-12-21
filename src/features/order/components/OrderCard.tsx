@@ -330,7 +330,11 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
         {order.createdAt ? (
           <div style={{ fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
             {/* P0-273：完工/导入两行双色放大——完工绿加粗、导入灰，字号 13 */}
-            {isCompleted && order.actualInstallDate && (
+            {/* P0-302：点完工时刻（月-日 时:分）优先展示；无字段老单回退原 actualInstallDate MM/DD 口径，禁回退链不动 */}
+            {isCompleted && order.completionDateTime && (
+              <div style={{ color: '#16a34a', fontWeight: 600 }}>完工 {order.completionDateTime.slice(5, 7)}-{order.completionDateTime.slice(8, 10)} {order.completionDateTime.slice(11, 16)}</div>
+            )}
+            {isCompleted && !order.completionDateTime && order.actualInstallDate && (
               <div style={{ color: '#16a34a', fontWeight: 600 }}>完工 {order.actualInstallDate.slice(5, 7)}/{order.actualInstallDate.slice(8, 10)}</div>
             )}
             <div style={{ color: '#6b7280' }}>导入 {new Date(order.createdAt).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}</div>
