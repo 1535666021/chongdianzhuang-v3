@@ -26,6 +26,30 @@ export function isWifiNow(): boolean {
   return true // 未知默认允许，防误伤
 }
 
+// P0-301 增补（甲方 17:00/17:02 令）：指定家庭网络才可更新
+// SSID 不可读（Web 标准），等效=WiFi 且家庭网关可达；指纹学习：首次成功后只探该 IP（<1s），连续失败清指纹自动重扫
+const GATEWAY_CANDIDATES = ['192.168.1.1', '192.168.0.1', '192.168.31.1', '192.168.2.1', '10.0.0.1', '192.168.3.1']
+const GATEWAY_STORE_KEY = 'cdz_home_gateway_v1'
+export async function isAllowedNetwork(): Promise<boolean> {
+  if (!isWifiNow()) return false // 蜂窝绝对禁止（P0-300 判定复用）
+  const learned = localStorage.getItem(GATEWAY_STORE_KEY)
+  const list = learned ? [learned] : GATEWAY_CANDIDATES
+  for (const ip of list) {
+    try {
+      const controller = new AbortController()
+      const timer = window.setTimeout(() => controller.abort(), 1000)
+      await fetch(`http://${ip}/`, { signal: controller.signal, mode: 'no-cors', cache: 'no-store' })
+      window.clearTimeout(timer)
+      localStorage.setItem(GATEWAY_STORE_KEY, ip) // 指纹学习：下次只探这个
+      return true
+    } catch {
+      /* 下一个候选 */
+    }
+  }
+  if (learned) localStorage.removeItem(GATEWAY_STORE_KEY) // 连续失败（搬家/换路由）→ 清指纹，下次全扫重学
+  return false
+}
+
 export function useVersionCheck() {
   const [hasUpdate, setHasUpdate] = useState(false)
   // P0-217 G5c：更新信息含 notes（version.json 携带）
@@ -33,7 +57,7 @@ export function useVersionCheck() {
   const checkingRef = useRef(false)
 
   const checkVersion = useCallback(async (force = false) => {
-    if (!isWifiNow()) return false // P0-300：蜂窝网不查更新（纯本地秒开，不 fetch version.json）
+    if (!(await isAllowedNetwork())) return false // P0-301 增补：非家庭网络（蜂窝/外部 WiFi）不查更新
     const today = new Date().toISOString().slice(0, 10)
     if (!force && localStorage.getItem(CHECK_DATE_KEY) === today) return false
     if (!navigator.onLine) return false
@@ -57,12 +81,6 @@ export function useVersionCheck() {
     }
   }, [])
 
-  useEffect(() => {
-    const onVisible = () => { if (document.visibilityState === 'visible') void checkVersion() }
-    void checkVersion()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [checkVersion])
 
   const checkNow = useCallback(async () => {
     if (checkingRef.current) return false
@@ -75,9 +93,9 @@ export function useVersionCheck() {
   }, [checkVersion])
 
   const handleUpdate = async () => {
-    if (!isWifiNow()) {
-      // P0-300：蜂窝网禁下载，可见提示（复用 uiStore toast）
-      useUIStore.getState().showToast('请连接 WiFi 后更新', 'info')
+    if (!(await isAllowedNetwork())) {
+      // P0-301 增补（甲方令）：非家庭网络零请求零下载，可见提示
+      useUIStore.getState().showToast('仅家庭网络（xiaoli/xiaoli1）可更新', 'info')
       return
     }
     backupLocalData()
@@ -98,6 +116,37 @@ export function useVersionCheck() {
       // 无新 worker 且 update 失败=网络差，可见提示并中止（不裸 reload）
       useUIStore.getState().showToast('网络差，更新未完成，请稍后再试', 'error')
       return
+    }
+    // P0-301：下载完成才算完——等新 SW installed（precache 全量落库）再提示，点确认才 skipWaiting+reload
+    const target = worker ?? registration?.installing ?? registration?.waiting
+    if (target && target.state !== 'activated') {
+      useUIStore.getState().showToast('新版本下载中，请稍候…', 'info')
+      await new Promise<void>((resolve) => {
+        const onState = () => {
+          if (target.state === 'installed' || target.state === 'activated') {
+            target.removeEventListener('statechange', onState)
+            resolve()
+          }
+        }
+        target.addEventListener('statechange', onState)
+        onState()
+      })
+      // P0-301 增补（17:03 令）：install 不预下载——新 SW 待命；发 PRECACHE_NOW 全套下载，完成回 PRECACHE_DONE 才提示
+      const precacheOk = await new Promise<boolean>((resolve) => {
+        const onMsg = (e: MessageEvent) => {
+          const type = (e.data as { type?: string } | undefined)?.type
+          if (type === 'PRECACHE_DONE') { navigator.serviceWorker.removeEventListener('message', onMsg); resolve(true) }
+          if (type === 'PRECACHE_FAIL') { navigator.serviceWorker.removeEventListener('message', onMsg); resolve(false) }
+        }
+        navigator.serviceWorker.addEventListener('message', onMsg)
+        target.postMessage({ type: 'PRECACHE_NOW' })
+      })
+      if (!precacheOk) {
+        useUIStore.getState().showToast('资源下载未完成（网络差），请重试', 'error')
+        return // 中途失败：重试时 PRECACHE_NOW 幂等续传
+      }
+      useUIStore.getState().showToast('更新完成，刷新生效', 'success')
+      if (!window.confirm('更新完成，刷新生效？')) return // 甲方刷新/点确认才切换
     }
     worker?.postMessage({ type: 'SKIP_WAITING' })
     navigator.serviceWorker.controller?.postMessage({ type: 'SKIP_WAITING' })

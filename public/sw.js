@@ -22,11 +22,10 @@ function offlineFallback() {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll([...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]))
-  )
-  // P0-099 autoUpdate：新 SW 安装完成立即激活，配合 activate 清旧缓存，重部署后打开即新版
-  self.skipWaiting()
+  // P0-301（甲方12-21 17:03令）：install 禁自动预下载——脚本比对可过，但绝不拉资源；
+  // 全套资源只在手动更新流程内由页面发 PRECACHE_NOW 令才 addAll（中途失败重试幂等续传）。
+  // P0-099 取向废弃：不 skipWaiting，等手动确认才切换（P0-301 手动更新链）。
+  event.waitUntil(Promise.resolve())
 })
 
 self.addEventListener('activate', (event) => {
@@ -42,7 +41,16 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+  if (event.data?.type === 'SKIP_WAITING') { self.skipWaiting(); return }
+  // P0-301：手动更新令——全套资源下载（新 SW 自己 CACHE_NAME；失败回 PRECACHE_FAIL，重试幂等续传）
+  if (event.data?.type === 'PRECACHE_NOW') {
+    event.waitUntil(
+      caches.open(CACHE_NAME)
+        .then((c) => c.addAll([...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]))
+        .then(() => event.source?.postMessage({ type: 'PRECACHE_DONE' }))
+        .catch(() => event.source?.postMessage({ type: 'PRECACHE_FAIL' }))
+    )
+  }
 })
 
 self.addEventListener('fetch', (event) => {
