@@ -57,12 +57,6 @@ export function useVersionCheck() {
     }
   }, [])
 
-  useEffect(() => {
-    const onVisible = () => { if (document.visibilityState === 'visible') void checkVersion() }
-    void checkVersion()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [checkVersion])
 
   const checkNow = useCallback(async () => {
     if (checkingRef.current) return false
@@ -98,6 +92,23 @@ export function useVersionCheck() {
       // 无新 worker 且 update 失败=网络差，可见提示并中止（不裸 reload）
       useUIStore.getState().showToast('网络差，更新未完成，请稍后再试', 'error')
       return
+    }
+    // P0-301：下载完成才算完——等新 SW installed（precache 全量落库）再提示，点确认才 skipWaiting+reload
+    const target = worker ?? registration?.installing ?? registration?.waiting
+    if (target && target.state !== 'activated') {
+      useUIStore.getState().showToast('新版本下载中，请稍候…', 'info')
+      await new Promise<void>((resolve) => {
+        const onState = () => {
+          if (target.state === 'installed' || target.state === 'activated') {
+            target.removeEventListener('statechange', onState)
+            resolve()
+          }
+        }
+        target.addEventListener('statechange', onState)
+        onState()
+      })
+      useUIStore.getState().showToast('更新完成，刷新生效', 'success')
+      if (!window.confirm('更新完成，刷新生效？')) return // 甲方刷新/点确认才切换
     }
     worker?.postMessage({ type: 'SKIP_WAITING' })
     navigator.serviceWorker.controller?.postMessage({ type: 'SKIP_WAITING' })
