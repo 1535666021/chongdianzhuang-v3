@@ -22,10 +22,18 @@ function offlineFallback() {
 }
 
 self.addEventListener('install', (event) => {
-  // P0-301（甲方12-21 17:03令）：install 禁自动预下载——脚本比对可过，但绝不拉资源；
-  // 全套资源只在手动更新流程内由页面发 PRECACHE_NOW 令才 addAll（中途失败重试幂等续传）。
+  // P0-301（甲方12-21 17:03令）：禁自动预下载**页面资源**——全套 JS/CSS chunk 仍只在手动更新流程内
+  // 由页面发 PRECACHE_NOW 令才 addAll（中途失败重试幂等续传），四层门零改动。
+  // P0-303（12-21 真机死页回归修正）：install 恢复**最小兜底集** addAll——应用壳四件
+  //（./index.html、./manifest.json、./icon-192.png、./icon-512.png，数百 KB，STATIC_ASSETS 常量同源）；
+  // 只兜底"能开门"：更新后首次打开（哪怕零网络）导航缓存优先命中应用壳+读本地数据，不再是"网络不可用"死页。
+  // 兜底失败（弱网 install）catch 静默、绝不阻塞 install——等下次 SW install/手动更新再补。
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((c) => c.addAll(STATIC_ASSETS))
+      .catch(() => { /* P0-303：兜底失败静默，install 绝不失败 */ })
+  )
   // P0-099 取向废弃：不 skipWaiting，等手动确认才切换（P0-301 手动更新链）。
-  event.waitUntil(Promise.resolve())
 })
 
 self.addEventListener('activate', (event) => {
