@@ -35,6 +35,8 @@ export interface Order extends BaseEntity {
   meterStatus: '已安装' | '未安装'
   meterNumber?: string
   completeDate?: string
+  /** P0-302：点完工时刻（本地时区 YYYY-MM-DD HH:mm），已完成页按天+时分倒序用 */
+  completionDateTime?: string
   actualInstallDate?: string
   customerPrice?: number
   serviceFee?: number

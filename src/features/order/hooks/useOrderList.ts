@@ -74,6 +74,17 @@ export function sortOrders(orders: Order[], filter?: OrderFilter): Order[] {
   const today = todayLocal() // P0-228：本地时区（预约排序今日置顶判定，比较逻辑不动）
 
   return [...orders].sort((a, b) => {
+    // P0-302：已完成页完工排序——天级倒序（今天在上）；同天按完工时刻（completionDateTime 本地 HH:mm）倒序（晚的在上）；
+    // 无时刻字段→同天回退原口径（返回0维持稳定排序）；resolveDoneDate 链与统计/对账口径零触碰
+    if (sortBy === 'completeDate') {
+      const aDay = (resolveDoneDate(a) || '').slice(0, 10)
+      const bDay = (resolveDoneDate(b) || '').slice(0, 10)
+      if (aDay !== bDay) return aDay < bDay ? -direction : direction // desc：天晚在前
+      const aTime = (a.completionDateTime || '').slice(11, 16)
+      const bTime = (b.completionDateTime || '').slice(11, 16)
+      if (aTime && bTime && aTime !== bTime) return aTime < bTime ? -direction : direction // desc：同天晚完工在前
+      return 0
+    }
     if (sortBy === 'appointmentDate') {
       // P0-277：已预约 Tab 甲方口径——今天及未来按止日升序（今天自然最前）；过去单沉底；同日按时段上午<中午<下午<晚上；区间单次级在后（保 P0-157-158）
       const SLOT_ORDER: Record<string, number> = { '上午': 0, '中午': 1, '下午': 2, '晚上': 3 }
