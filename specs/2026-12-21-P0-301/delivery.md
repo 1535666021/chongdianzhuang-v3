@@ -36,3 +36,18 @@
 - dc1ef1fec2b7140db832ff79e5f9978f2df34824eebef4e1a085e88852a7e662  src/constants/releaseNotes.ts
 
 施工队窗口 · 交付完毕
+
+
+---
+
+# 增补段（甲方 17:00-17:04 四笔令并入本单：指定家庭网络门+install 禁预下载）
+
+## 增补载荷（同分支续交）
+1. useVersionCheck.ts：`isAllowedNetwork()`=WiFi AND 家庭网关可达（SSID 不可读等效方案；网关候选 192.168.x/10.x 探测，no-cors 可达即许可；指纹学习存 localStorage 后只探该 IP<1s，连续失败清指纹自动重扫）。checkVersion/handleUpdate 双门改用 isAllowedNetwork；拒绝提示「仅家庭网络（xiaoli/xiaoli1）可更新」。蜂窝绝对禁止零请求（复用 isWifiNow）。
+2. public/sw.js：install 改空（Promise.resolve，禁自动 addAll——脚本可比对新版就位但不拉资源）；message 新增 PRECACHE_NOW——新 SW 收令才 caches.open（自己新 CACHE_NAME）addAll 全套，成功回 PRECACHE_DONE/失败回 PRECACHE_FAIL（重试幂等续传）。
+3. useVersionCheck handleUpdate：installed 后→发 PRECACHE_NOW→等 PRECACHE_DONE 消息→toast「更新完成，刷新生效」→点确认才 SKIP_WAITING；FAIL=toast「资源下载未完成（网络差），请重试」中止。
+
+## 增补实证
+- dist/sw.js（injectManifest+minify）实证：install 仅剩 waitUntil(Promise.resolve())、PRECACHE_NOW/DONE/FAIL 消息链在位。
+- build 三连过。零请求面：蜂窝/外部 WiFi→门拦截零 fetch（含网关探测只在门内）；install 零 addAll（验收 6 刷新零下载成立）；NEW_VERSION 零动作（前段已关）。
+- 环境限制说明（呈核验）：跨域 no-cors 读不到网关响应体（opaque），「响应含路由器特征」不可实现，取「可达即许可」等效（任务书亦说可达即更新许可）；指纹学习/自动重扫按书实现。
