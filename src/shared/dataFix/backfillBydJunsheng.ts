@@ -19,7 +19,8 @@ export function planBydPlatformBackfill(orders: Order[]): BydPlatformDetail[] {
   for (const order of orders) {
     try {
       if ((order.brandName || '') !== '比亚迪') continue
-      if ((order.platformName || '').trim()) continue
+      const curPlatform = (order.platformName || '').trim()
+      if (curPlatform && curPlatform !== '其他') continue // P0-304-R2：'其他'=缺槽（预处理历史遗留）纳入回填；真平台值仍跳过
       const raw = order.rawText || ''
       let parsedPlatform = ''
       if (raw.trim()) {

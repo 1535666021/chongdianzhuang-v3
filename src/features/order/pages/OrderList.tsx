@@ -50,8 +50,8 @@ export default function OrderList({ fixedStatus }: Props) {
   const defaultFilter = (): OrderFilter => ({
     // P0-099：已完成页首帧即按完工时间倒序，与 OrderFilterBar 初始值一致；其他 Tab 创建时间不变
     // P0-106：已完成→完工时间；已预约→预约时间；首页全部/待办→业务时间混排（预约>完工>创建）
-    sortBy: fixedStatus === '已完成' ? 'completeDate' : fixedStatus === '已预约' ? 'appointmentDate' : 'businessTime',
-    sortOrder: 'desc',
+    sortBy: fixedStatus === '已完成' ? 'completeDate' : 'appointmentDate', // P0-304-R2：首页全部/待办默认按预约时间（P0-277-R1 口径：今天最顶→未来升序→过去沉底→无预约最尾）；已完成/已预约默认零触碰
+    sortOrder: fixedStatus === '已完成' ? 'desc' : fixedStatus === '已预约' ? 'desc' : 'asc', // P0-304-R2：仅首页全部/待办 asc（今天最顶语义）；已完成/已预约 desc 零触碰
     status: initialStatus === 'all' ? undefined : initialStatus,
     // P0-095：已完成页首帧即按时间分组，与 OrderFilterBar 初始值一致
     // P0-108：全部Tab首帧默认按时间分组（甲方指示），已完成本已是time不变
@@ -273,7 +273,7 @@ export default function OrderList({ fixedStatus }: Props) {
         orders={companyOrders} // P0-265-B：筛选/计数与列表同源=当前公司过滤后
         initialStatus={initialStatus}
         initialGroupMode="time"
-        initialSortBy={fixedStatus === '已完成' ? 'completeDate' : fixedStatus === '已预约' ? 'appointmentDate' : 'businessTime'}
+        initialSortBy={fixedStatus === '已完成' ? 'completeDate' : 'appointmentDate'} // P0-304-R2：排序条初始维度同步（首页=预约时间）
         onFilterChange={setFilter}
       />
 
