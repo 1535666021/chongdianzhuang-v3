@@ -41,7 +41,7 @@ import { isStreamTableRow, parseStreamTableRow, sanitizeStreamLikeAddress, STREA
 /* P0-195 新增，只增不改：电表状态词表（电表前缀版优先，裸词兜底） */
 const P0195_METER_RE = /电表\s*已安装|电表\s*未申请|已安装|未申请/
 
-const ORDER_NO_PREFIX_RE = /^(?:D|HW)/;
+const ORDER_NO_PREFIX_RE = /^(?:D|HW|BYDAH\d)/; // P0-304-R1：BYDAH 系字母长单号同样受单号保护
 
 /* --------------------------------------------------------------
  * 五、键值块解析
@@ -305,6 +305,8 @@ function cleanCompactAddress(raw: string): { address: string; region: string; re
     if (COMPACT_NON_ADDRESS_TOKEN.test(tok)) { removed.push(tok); return false }
     if (/^(?:CGN[A-Z0-9]+|ORA[A-Z0-9]+|BYD[A-Z0-9]{6,}|HW\d{16,20}|\d{12,})$/.test(tok)) return false // P0-304：尾混工单号剔出地址
     if (/^(?:等桩|商城订单|自动派单)$/.test(tok)) { removed.push(tok); return false } // P0-304：渠道词剔出地址
+    if (/^\d+(?:\.\d+)?\s*(?:KW|千瓦)$/i.test(tok)) { removed.push(tok); return false } // P0-304-R1：功率尾巴（"7KW"）剔出地址
+    if (BRAND_WORDS.includes(tok)) { removed.push(tok); return false } // P0-304-R1：渠道品牌词尾巴（"日产"）剔出地址留痕
     if (/^[A-HJ-NPR-Z0-9]{17}$/i.test(tok)) return false // VIN
     if (/^1[3-9]\d{9}$/.test(tok)) return false // 手机号残留
     return true
@@ -324,7 +326,7 @@ function cleanCompactAddress(raw: string): { address: string; region: string; re
 
 function parseCompactFlowBlock(block: string): ParsedOrderItem | null {
   const text = block.replace(/\s+/g, ' ').trim();
-  const identity = text.match(/(?:^|\s)(\d{10,20})\s+([一-龥]{2,4})\s+(1[3-9]\d{9})\s+(.+)$/);
+  const identity = text.match(/(?:^|\s)((?:BYDAH[A-Z0-9]{15,}|\d{10,20}))\s+([一-龥]{1,4})\s+(1[3-9]\d{9})\s+(.+)$/); // P0-304-R1：BYDAH 长单号+单字名（章单）
   if (!identity || identity.index === undefined) return null;
   const [, orderNo, customerName, phone, tail] = identity;
   const addressAndRemark = tail.match(/^(.+?)\s+(?:是|否)\s+(.+)$/);
@@ -533,7 +535,7 @@ export function parseFlowBlock(block: string): ParsedOrderItem {
       if (p && !phoneLine) phoneLine = p;
       // P0-212 新增，只增不改：含电话行内的行内单号口（原唯一单号口仅认整行纯数字，单号与姓名电话同行时两头不靠）
       const phoneIdx = p ? line.indexOf(p) : -1;
-      const segRe = /(?:^|\s)(\d{10,20})(?=\s|$)/g;
+      const segRe = /(?:^|\s)((?:BYDAH[A-Z0-9]{15,}|\d{10,20}))(?=\s|$)/g; // P0-304-R1：BYDAH 字母长单号入行内单号口
       let segM: RegExpExecArray | null;
       while ((segM = segRe.exec(line)) !== null) {
         const seg = segM[1];
@@ -552,7 +554,7 @@ export function parseFlowBlock(block: string): ParsedOrderItem {
       }
       continue;
     }
-    if (/^\d{10,20}$/.test(line) && !orderNoCandidates.includes(line)) {
+    if ((/^\d{10,20}$/.test(line) || /^BYDAH[A-Z0-9]{15,}$/.test(line)) && !orderNoCandidates.includes(line)) { // P0-304-R1：BYDAH 整行字母长单号
       orderNoCandidates.push(line);
       continue;
     }
@@ -759,7 +761,7 @@ function p0286SplitByFeature(block: string): { orderNo: string; name: string; ph
   if (!phoneM || phoneM.index === undefined) return null
   const before = text.slice(0, phoneM.index).trim()
   const after = text.slice(phoneM.index + 11).trim()
-  const onM = before.match(/(ORA[A-Z0-9]{8,}|CGN[A-Z0-9]{8,}|BYD[A-Z0-9]{8,}|HW\d{16,20}|\d{6,})\s+(.+)/) // P0-304：欧拉 ORA/CGN/BYDAH 系前缀单号提取
+  const onM = before.match(/(BYDAH[A-Z0-9]{15,}|ORA[A-Z0-9]{8,}|CGN[A-Z0-9]{8,}|BYD[A-Z0-9]{8,}|HW\d{16,20}|\d{6,})\s+(.+)/) // P0-304-R1：BYDAH 长单号 // P0-304：欧拉 ORA/CGN/BYDAH 系前缀单号提取
   if (!onM) return null
   const name = p0286CleanName(onM[2])
   if (!P0279_NAME_RE.test(name) && !/^[\u4e00-\u9fa5A-Za-z0-9]{2,12}$/.test(name)) return null

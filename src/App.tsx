@@ -7,6 +7,8 @@ import { useOrderStore } from '@/stores/orderStore'
 import { runMeterMismatchFix } from '@/shared/dataFix/meterMismatchFix'
 import { runDuanKuanBackfillOnce } from '@/shared/dataFix/backfillDuanKuan'
 import { runExpectTimeBackfillOnce } from '@/shared/dataFix/backfillExpectTime' // P0-304：期望时间/原始备注存量回填（幂等，同链静默）
+import { runBydPlatformBackfill } from '@/shared/dataFix/backfillBydJunsheng' // P0-304-R1：比亚迪均胜平台回填（幂等）
+import { runAddressReleaseBackfill } from '@/shared/dataFix/backfillAddressRelease' // P0-304-R1：隔离区自动出区（幂等）
 import { companyHit } from '@/shared/utils/company' // P0-265-B
 import { runAddressReextract } from '@/shared/dataFix/anqingAddressFix'
 import { ROUTES } from '@/routes/route'
@@ -117,6 +119,16 @@ export default function App() {
     schedule(() => setTimeout(() => {
       const n4 = runExpectTimeBackfillOnce()
       if (n4 > 0) appToast?.success?.(`已回填 ${n4} 单期望时间/原始备注`)
+    }, 0))
+    // P0-304-R1：比亚迪=均胜平台存量回填（幂等：已有平台值的单跳过；识别值优先，缺省均胜）
+    schedule(() => setTimeout(() => {
+      const n5 = runBydPlatformBackfill()
+      if (n5 > 0) appToast?.success?.(`已回填 ${n5} 单比亚迪平台（均胜）`)
+    }, 0))
+    // P0-304-R1：地址待整理隔离区自动出区（幂等：重跑 rawText 过 sanity 才出区，保守修正空/脏字段）
+    schedule(() => setTimeout(() => {
+      const n6 = runAddressReleaseBackfill()
+      if (n6 > 0) appToast?.success?.(`地址待整理出区 ${n6} 单`)
     }, 0))
   }, [])
 

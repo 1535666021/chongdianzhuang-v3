@@ -74,7 +74,7 @@ export function parsedItemsToOrders(items: ParsedOrderItem[]): Order[] {
     packageMeters: it.packageMeters || '',
     vin: it.vin || '',
     serviceType: it.serviceType || '',
-    platformName: it.platformName || '',
+    platformName: it.platformName || (it.brandName === '比亚迪' ? '均胜' : ''), // P0-304-R1：比亚迪且识别不出平台→默认均胜（甲方可手动改）
     remark: it.remark || '',
     orderNo: it.orderNo || '',
     status: ((it as ParsedOrderItem & { _pending?: boolean })._pending ? '待补' : '待办') as OrderStatus,
