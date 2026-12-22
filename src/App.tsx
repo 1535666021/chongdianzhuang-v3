@@ -58,18 +58,11 @@ async function runStartupMaintenance() {
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { hasUpdate, updateInfo, handleUpdate, checkNow } = useVersionCheck()
-  // P0-217 G5：更新弹窗「稍后」当日不再弹（记 dismissedVersion+日期）
-  const [updateDismissed, setUpdateDismissed] = useState(() => {
-    try {
-      const d = JSON.parse(localStorage.getItem('cdz_update_dismissed') || 'null')
-      return d?.date === new Date().toISOString().slice(0, 10)
-    } catch { return false }
-  })
-  const dismissUpdate = () => {
-    localStorage.setItem('cdz_update_dismissed', JSON.stringify({ date: new Date().toISOString().slice(0, 10) }))
-    setUpdateDismissed(true)
-  }
+  // P0-306：updatePhase 驱动横幅/操作卡；mount 自动查更（非家庭网内部零请求）
+  const { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase } = useVersionCheck()
+  // P0-306：横幅/操作卡可关闭（关闭不影响后台下载；新一次下载开始时自动复位）
+  const [updateBannerClosed, setUpdateBannerClosed] = useState(false)
+  const [updateCardClosed, setUpdateCardClosed] = useState(false)
   const isOffline = useOfflineStatus()
   const orders = useOrderStore((s) => s.orders)
   const { toast: appToast, toasts, removeToast } = useToast()
@@ -77,6 +70,19 @@ export default function App() {
   useEffect(() => {
     startChangeQueue()
   }, [])
+
+  // P0-306（甲方 19:16-19:17 令）：每次刷新（App mount）自动查版本——家庭网内自动下载流；非家庭网 checkVersion 第一门 return，零请求零提示
+  useEffect(() => {
+    void checkNow()
+  }, [checkNow])
+
+  // P0-306：新一次下载开始时复位关闭标记（用户上次点×不遮挡本次进度）
+  useEffect(() => {
+    if (updatePhase === 'downloading') {
+      setUpdateBannerClosed(false)
+      setUpdateCardClosed(false)
+    }
+  }, [updatePhase])
 
   useEffect(() => {
     // P0-294：首屏渲染完成即移除骨架屏（稳定 id，与路由无关）
@@ -148,19 +154,43 @@ export default function App() {
       {/* 离线状态提示 */}
       <OfflineIndicator />
 
-      {/* P0-217 G5：更新弹窗（居中，notes 逐条列出；仅展示+两按钮，不拦截录入流程） */}
-      {hasUpdate && updateInfo && !updateDismissed && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={dismissUpdate}>
-          <div style={{ background: '#fff', borderRadius: 'var(--radius-lg)', padding: 'var(--space-lg)', maxWidth: 320, width: '86%' }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 var(--space-sm)' }}>发现新版本</h3>
-            <ul style={{ margin: '0 0 var(--space-md)', paddingLeft: '1.2em', fontSize: 14, color: '#555' }}>
-              {updateInfo.notes.map((n, i) => <li key={i}>{n}</li>)}
-            </ul>
-            <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'flex-end' }}>
-              <button type="button" onClick={dismissUpdate} style={{ padding: '6px 14px', border: '1px solid #ddd', borderRadius: 'var(--radius-sm)', background: '#fff' }}>稍后</button>
-              <button type="button" onClick={handleUpdate} style={{ padding: '6px 14px', border: 'none', borderRadius: 'var(--radius-sm)', background: 'var(--color-primary)', color: '#fff' }}>立即更新</button>
-            </div>
+      {/* P0-306（甲方令）：家庭网刷新自动查更——顶部横幅（下载中/失败），不占焦点不拦截输入 */}
+      {hasUpdate && updateInfo && (updatePhase === 'downloading' || updatePhase === 'failed') && !updateBannerClosed && (
+        <div className="fixed inset-x-0 top-0 z-[1000] px-3 pt-2 pointer-events-none">
+          <div className="pointer-events-auto mx-auto max-w-md rounded-xl bg-blue-600 text-white px-4 py-3 shadow-lg flex items-center gap-2 text-sm">
+            <span className="flex-1">
+              {updatePhase === 'downloading' ? `发现新版本 v${updateInfo.version}，后台下载中…` : '新版本下载失败，下次刷新自动重试'}
+            </span>
+            <button type="button" aria-label="关闭" className="opacity-80 px-1 text-lg leading-none" onClick={() => setUpdateBannerClosed(true)}>×</button>
           </div>
+        </div>
+      )}
+
+      {/* P0-306（甲方令）：下完屏幕中间偏下出操作卡+大按钮（拇指位）；关闭后降级顶部横幅保留入口 */}
+      {hasUpdate && updateInfo && updatePhase === 'ready' && !updateCardClosed && (
+        <div className="fixed inset-x-0 top-[58%] z-[1000] px-6 pointer-events-none">
+          <div className="pointer-events-auto mx-auto max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-gray-100 text-center">
+            <p className="text-base font-bold text-gray-800">更新已就绪</p>
+            <p className="text-xs text-gray-400 mt-1">v{updateInfo.version} 已下载完成</p>
+            <button
+              type="button"
+              onClick={handleUpdate}
+              className="mt-3 w-full h-12 rounded-xl bg-blue-600 text-white text-base font-semibold active:bg-blue-700"
+            >立即更新</button>
+            <button type="button" className="mt-2 text-xs text-gray-400" onClick={() => setUpdateCardClosed(true)}>关闭</button>
+          </div>
+        </div>
+      )}
+      {hasUpdate && updateInfo && updatePhase === 'ready' && updateCardClosed && !updateBannerClosed && (
+        <div className="fixed inset-x-0 top-0 z-[1000] px-3 pt-2 pointer-events-none">
+          <button
+            type="button"
+            onClick={handleUpdate}
+            className="pointer-events-auto mx-auto max-w-md w-full rounded-xl bg-green-600 text-white px-4 py-3 shadow-lg flex items-center gap-2 text-sm"
+          >
+            <span className="flex-1 text-left">更新就绪 · 点我更新（v{updateInfo.version}）</span>
+            <span aria-label="关闭" className="opacity-80 px-1 text-lg leading-none" onClick={(e) => { e.stopPropagation(); setUpdateBannerClosed(true) }}>×</span>
+          </button>
         </div>
       )}
 
