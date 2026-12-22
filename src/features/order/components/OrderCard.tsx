@@ -283,6 +283,14 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
           </div>
         )}
 
+        {/* P0-304：期望安装时间提炼——单独一行醒目显示（甲方16:10令：只显示时间，材料/工艺/邀评/合影不显示）；有值才显示，旧单无值不显示不乱版 */}
+        {order.appointmentDate && (
+          <div className="order-card__appointment-info" style={{ color: '#2563eb', fontWeight: 600, marginTop: 4 }}>
+            <Calendar size={14} />
+            <span>预约安装时间 {order.appointmentDate}</span>
+          </div>
+        )}
+
         {/* P0-243-R1：手写跟单备注——回收站守卫隔离；空态淡色占位/有内容点击展开收起 */}
         {order.status !== '回收站' && <CardNoteRow order={order} />}
 

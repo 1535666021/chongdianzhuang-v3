@@ -7,6 +7,7 @@ import type { ParsedOrderItem } from './parser-core';
 import { APPOINTMENT_EXCLUDE_KEYS, canSetFallback, P0195_GLUED_ORDER_RE, P0195_GLUED_PHONE_RE, P0195_GLUED_VIN_RE, P0195_GLUED_INSTALL_RE, P0195_GLUED_BRAND_RE, P0195_GLUED_PLATFORM_RE
 } from './parser-core';
 import { BRAND_MAP, PILE_BRAND_KEYWORDS } from '@/constants/brands';
+import { REGIONS } from '@/constants/order';
 import {
 /* ═══════════════════════════════════════════════════════════════
  * P0-219 任务一 1b 分发决策树（与代码逐行对应，图码不一致判返工）
@@ -147,18 +148,21 @@ export function parseKeyValueBlock(block: string): ParsedOrderItem {
       continue;
     }
     // P0-218 任务3：服务时间噪声行拦截（执行至此的行均为非键值行，KV行已 continue）
-    if (SERVICE_TIME_NOISE_RE.test(line)) continue;
-    if (/^400[\d-]{5,}/.test(line)) continue; // P0-227 R7：纯热线行丢弃（只增）
-    if (CHERY_NAME_TRIO_RE.test(line)) continue; // P0-227 R2：姓名三联行剔除，不残留 remark
+    // P0-304：以下丢弃行全文进 rawRemark 留痕（原始备注除地址外一字不丢；L152/L153 误杀行回补）
+    if (SERVICE_TIME_NOISE_RE.test(line)) { item.rawRemark = item.rawRemark ? item.rawRemark + '\n' + line : line; continue; }
+    if (/^400[\d-]{5,}/.test(line)) { item.rawRemark = item.rawRemark ? item.rawRemark + '\n' + line : line; continue; } // P0-227 R7：纯热线行丢弃（只增）
+    if (CHERY_NAME_TRIO_RE.test(line)) { item.rawRemark = item.rawRemark ? item.rawRemark + '\n' + line : line; continue; } // P0-227 R2：姓名三联行剔除，不残留 remark
     if (PHONE_RE.test(line)) { // P0-219 1a：电话兜底统一守卫（core 唯一出口）；守卫不通过也丢弃该行，不入 remark
       // P0-237：网点/项目经理/售后/客服类号码禁入客户电话位；且防自重入——首个兜底电话胜出，禁后写覆盖
       if (canSetFallback(kv, '联系电话') && !kv.has('联系电话') && !/网点电话|项目经理|售后|客服/.test(line)) kv.set('联系电话', extractPhone(line));
+      item.rawRemark = item.rawRemark ? item.rawRemark + '\n' + line : line; // P0-304：守卫丢弃行留痕
       continue;
     }
     if (VIN_SEARCH_RE.test(line) && !kv.has('车架号')) {
       const all = line.match(VIN_SEARCH_RE) ?? [];
       const found = all.find((v) => v !== item.orderNo && !ORDER_NO_PREFIX_RE.test(v));
       if (found && canSetFallback(kv, '车架号')) { kv.set('车架号', found); } // P0-219 1a：VIN 兜底统一守卫
+      item.rawRemark = item.rawRemark ? item.rawRemark + '\n' + line : line; // P0-304：守卫丢弃行留痕
       continue;
     }
     if (item.remark) item.remark += '\n';
@@ -264,11 +268,43 @@ const AQ_COUNTIES = ['怀宁县', '迎江区', '大观区', '宜秀区', '潜山
 // 非地址 token：进地址即污染（甲方实证样例：11.22-11.23/家用电表/权益到期/电表已安装/单位电）
 const COMPACT_NON_ADDRESS_TOKEN = /^(?:\d{1,2}\.\d{1,2}(?:-\d{1,2}\.\d{1,2})?|\d{1,2}月\d{1,2}日(?:[-~至]\d{1,2}月\d{1,2}日)?|预约.*|权益.*|安装权益.*|电表已安装|电表已申请|家用电表|单位电(?:表|源)?|电源性质.*|已装表|未装表)$/
 
-function cleanCompactAddress(raw: string): { address: string; region: string } {
-  // 1) token 级剔除：非地址 token / VIN(17位) / 手机号残留 不入地址
+/** P0-304：期望安装时间窗提炼——原样保留区间文本（如 12.25-12.26），一单多值取第一个命中；X月X日既有归一路径不动 */
+function extractExpectTime(text: string): string {
+  const m1 = text.match(/\d{1,2}\.\d{1,2}(?:\s*[-~]\s*\d{1,2}\.\d{1,2})?/)
+  if (m1) return m1[0].replace(/\s+/g, '')
+  const m2 = text.match(/权益到期时间[:：]?\s*(\d{4}[-/.]\d{1,2}[-/.]\d{1,2})/)
+  if (m2) return m2[1]
+  const m3 = text.match(/约?(\d{1,2})\s*周左右?/)
+  if (m3) return m3[0].replace(/\s+/g, '')
+  return ''
+}
+
+/** P0-304：地址整段原文特征（读不出：含空格长串/无省市县主体层级）——宁可多进隔离，不可污染正常单 */
+/** P0-304：地址整段原文特征（读不出：含空格/超长/偏长且无地址结构锚点）——宁可多进隔离，不可污染正常单 */
+export function isWholeParagraphAddress(address: string): boolean {
+  const a = (address || '').trim()
+  if (!a) return false
+  if (a.includes(' ')) return true
+  if (a.length >= 40) return true
+  // 偏长却无结构锚点（镇/乡/村/路/街/巷/楼/栋；锚点禁单/号/元/室——与"这单/单号/单元"等 prose 撞字）=整段原文
+  if (a.length >= 8 && !/[镇乡村路街巷楼栋楼]/.test(a)) return true
+  return false
+}
+
+/** P0-304：地址污染 token 判定（尾混工单号/渠道词）——compact 与 p0286 路径共享 */
+function isPollutionToken(tok: string): boolean {
+  return /^(?:CGN[A-Z0-9]+|ORA[A-Z0-9]+|BYD[A-Z0-9]{6,}|HW\d{16,20}|\d{12,})$/.test(tok)
+    || /^(?:等桩|商城订单|自动派单)$/.test(tok)
+}
+
+function cleanCompactAddress(raw: string): { address: string; region: string; removed: string[] } {
+  // 1) token 级剔除：非地址 token / VIN(17位) / 手机号残留 不入地址；P0-304：信息类被剔 token 进 removed（rawRemark 留痕+时间窗提炼），工单号/渠道词剔出地址
+  const removed: string[] = []
   const kept = raw.split(/\s+/).filter((tok) => {
     if (!tok) return false
-    if (COMPACT_NON_ADDRESS_TOKEN.test(tok)) return false
+    if (COMPACT_NON_ADDRESS_TOKEN.test(tok)) { removed.push(tok); return false }
+    if (/^(?:CGN[A-Z0-9]+|ORA[A-Z0-9]+|BYD[A-Z0-9]{6,}|HW\d{16,20}|\d{12,})$/.test(tok)) return false // P0-304：尾混工单号剔出地址
+    if (/^(?:等桩|商城订单|自动派单)$/.test(tok)) { removed.push(tok); return false } // P0-304：渠道词剔出地址
     if (/^[A-HJ-NPR-Z0-9]{17}$/i.test(tok)) return false // VIN
     if (/^1[3-9]\d{9}$/.test(tok)) return false // 手机号残留
     return true
@@ -276,14 +312,14 @@ function cleanCompactAddress(raw: string): { address: string; region: string } {
   let addr = kept.join('')
   // 2) 安庆区县短名归一 + 重复层级去重
   const hit = AQ_COUNTIES.find((c) => addr.includes(c))
-  if (!hit) return { address: addr, region: '' }
+  if (!hit) return { address: addr, region: '', removed }
   if (!addr.includes('安庆市')) addr = addr.replace(hit, `安徽省安庆市${hit}`)
   const norm = `安徽省安庆市${hit}`
   const start = addr.indexOf(norm)
   if (start > 0) addr = addr.slice(start) // 前缀裸县名去除：怀宁县安徽省安庆市怀宁县…→规范式开头
   const after = addr.indexOf(norm) + norm.length
   if (addr.slice(after, after + hit.length) === hit) addr = addr.slice(0, after) + addr.slice(after + hit.length) // 层级叠写去重
-  return { address: addr, region: '安庆' }
+  return { address: addr, region: '安庆', removed }
 }
 
 function parseCompactFlowBlock(block: string): ParsedOrderItem | null {
@@ -304,7 +340,17 @@ function parseCompactFlowBlock(block: string): ParsedOrderItem | null {
       const compactClean = cleanCompactAddress(addressAndRemark[1])
       item.address = compactClean.address
       if (compactClean.region) item.region = compactClean.region;
+      // P0-304：被剔信息 token（时间窗/电表/权益/渠道词）进 rawRemark 留痕——除地址外一字不丢
+      if (compactClean.removed.length) item.rawRemark = compactClean.removed.join('\n')
   item.remark = addressAndRemark[2].trim();
+  // P0-304：块头段（服务类型+被剥块头日期）追加 rawRemark 留痕；期望安装时间窗提炼（原样文本，多单取第一：先地址剔 token→块头→尾段）
+  {
+    const headSeg = text.slice(0, identity.index).trim()
+    if (headSeg) item.rawRemark = item.rawRemark ? item.rawRemark + '\n' + headSeg : headSeg
+    const winText = [compactClean.removed.join(' '), headSeg, item.remark].filter(Boolean).join(' ')
+    const win = extractExpectTime(winText)
+    if (win) { item.appointmentDate = win; item.appointmentDateSource = 'expect' }
+  }
   fillFallbacks(item, text);
   extractDuanKuanFromRemark(item)
   return item;
@@ -709,11 +755,11 @@ function p0286DedupAddress(addr: string): string {
 
 function p0286SplitByFeature(block: string): { orderNo: string; name: string; phone: string; address: string; remark: string } | null {
   const text = block.replace(/\s+/g, ' ').trim()
-  const phoneM = text.match(/1\d{10}/)
+  const phoneM = text.match(/(?<![A-Z0-9])1\d{10}/) // P0-304：左边界防长单号（ORA/BYDAH 内 1开头数字段）误判电话截断块
   if (!phoneM || phoneM.index === undefined) return null
   const before = text.slice(0, phoneM.index).trim()
   const after = text.slice(phoneM.index + 11).trim()
-  const onM = before.match(/(\d{6,})\s+(.+)/)
+  const onM = before.match(/(ORA[A-Z0-9]{8,}|CGN[A-Z0-9]{8,}|BYD[A-Z0-9]{8,}|HW\d{16,20}|\d{6,})\s+(.+)/) // P0-304：欧拉 ORA/CGN/BYDAH 系前缀单号提取
   if (!onM) return null
   const name = p0286CleanName(onM[2])
   if (!P0279_NAME_RE.test(name) && !/^[\u4e00-\u9fa5A-Za-z0-9]{2,12}$/.test(name)) return null
@@ -725,7 +771,8 @@ function p0286SplitByFeature(block: string): { orderNo: string; name: string; ph
   }
   const vinIdx = after.search(P0279_VIN_BOUNDED_RE)
   if (vinIdx >= 0 && vinIdx < cut) cut = vinIdx
-  const address = p0286DedupAddress(after.slice(0, cut))
+  // P0-304：地址污染 token 剔除（尾混工单号/渠道词/日期区间/电表/权益——剔空即返 null 回落 compact 正确路径），再进既有去重
+  const address = p0286DedupAddress(after.slice(0, cut).split(/\s+/).filter((tok) => !isPollutionToken(tok) && !COMPACT_NON_ADDRESS_TOKEN.test(tok)).join(''))
   if (!address || address.length < 6) return null
   const remark = after.slice(cut).replace(/\s+/g, ' ').trim()
   return { orderNo: onM[1], name, phone: phoneM[0], address, remark }
@@ -766,6 +813,12 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
     appointmentDate: '',
     region: '',
   }
+  item.rawRemark = remark // P0-304：tab 路径尾段原样留存（前四列=结构化字段，已在 orderNo/name/phone/address）
+  // P0-304：期望安装时间窗提炼（原样文本，一单多值取第一；既有 X月X日 归一在下方，优先不动）
+  if (!item.appointmentDate) {
+    const win = extractExpectTime(block)
+    if (win) { item.appointmentDate = win; item.appointmentDateSource = 'expect' }
+  }
   if (/壁挂/.test(remark)) item.installMode = '壁挂'
   else if (/地面/.test(remark)) item.installMode = '地面'
   if (/挚达/.test(remark)) item.platformName = '挚达'
@@ -794,11 +847,31 @@ function tryTabColumnParse(block: string): ParsedOrderItem | null {
   return item
 }
 
+/** P0-304：非 tab 全路径期望时间兜底提炼（只补缺；一单多值取第一） */
+function fillExpectTime(item: ParsedOrderItem, block: string): void {
+  if (item.appointmentDate) return
+  const win = extractExpectTime(block)
+  if (win) { item.appointmentDate = win; item.appointmentDateSource = 'expect' }
+}
+
+/** P0-304：地址待整理 sanity（宁可多进隔离，不可污染正常单） */
+// P0-304：人名命中地名（区县市省后缀）判定——REGIONS 为业务区域表不含区县名，地理命中走后缀正则
+const GEO_NAME_RE = /^[一-龥]{2,4}(区|县|市|省)$/
+
+function markAddressIsolate(item: ParsedOrderItem): void {
+  const name = (item.customerName || '').trim()
+  if (!item.orderNo || (name && ((REGIONS as readonly string[]).includes(name) || GEO_NAME_RE.test(name))) || isWholeParagraphAddress(item.address)) {
+    item._addressIsolate = true
+  }
+}
+
 export function parseBlock(block: string): ParsedOrderItem {
   // P0-279 新增，只增不改：tab 分列守卫优先（列语义校验严格，不过即落原路径）
   const tabbed = tryTabColumnParse(block)
-  if (tabbed) return tabbed
+  if (tabbed) { markAddressIsolate(tabbed); return tabbed } // P0-304：tab 路径同样过 sanity（BYDAH 长单号单实证）
   const existing = parseBlockLegacy(block)
+  markAddressIsolate(existing) // P0-304：sanity 前置——wanbang/sane 早退路径全覆盖
+  fillExpectTime(existing, block) // P0-304：期望时间兜底（sane/wanbang 早退前覆盖）
   applyWailianUnified(block, existing)
   applyKvNamePriority(block, existing)
   if (isSaneFlowResult(existing, block)) return existing
@@ -823,6 +896,8 @@ export function parseBlock(block: string): ParsedOrderItem {
     const addrM = block.match(/([\u4e00-\u9fa5]{2,8}(?:省|市|区|县)[\u4e00-\u9fa50-9]{2,30})/)
     if (addrM) existing.address = addrM[1].trim()
   }
+  markAddressIsolate(existing)
+  fillExpectTime(existing, block) // P0-304：三级兜底路径期望时间
   return existing
 }
 

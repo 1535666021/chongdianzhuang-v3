@@ -122,6 +122,7 @@ export function purgeLegacyAppointmentDates(): number {
   let count = 0
   legacy.forEach((o) => {
     if (!(o.rawText ?? '').trim()) return // 第一步：rawText 空的跳过
+    if (o.appointmentDateSource === 'expect') return // P0-304：解析提炼的期望安装时间豁免清洗（新旧口径互保，互不动）
     const note = o.notes ?? ''
     if (note.includes('原识别日期：')) return // 幂等：已留痕的不再处理
     const tracedNote = `原识别日期：${o.appointmentDate}${note ? '\n' + note : ''}` // 第二步：原值写备注首行，原文不换格式

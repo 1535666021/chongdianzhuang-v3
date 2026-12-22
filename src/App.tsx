@@ -6,6 +6,7 @@ import { purgeExpiredRecycleBin } from './features/order/utils/recycleBin'
 import { useOrderStore } from '@/stores/orderStore'
 import { runMeterMismatchFix } from '@/shared/dataFix/meterMismatchFix'
 import { runDuanKuanBackfillOnce } from '@/shared/dataFix/backfillDuanKuan'
+import { runExpectTimeBackfillOnce } from '@/shared/dataFix/backfillExpectTime' // P0-304：期望时间/原始备注存量回填（幂等，同链静默）
 import { companyHit } from '@/shared/utils/company' // P0-265-B
 import { runAddressReextract } from '@/shared/dataFix/anqingAddressFix'
 import { ROUTES } from '@/routes/route'
@@ -105,6 +106,11 @@ export default function App() {
     schedule(() => setTimeout(() => {
       const n3 = runDuanKuanBackfillOnce()
       if (n3 > 0) appToast?.success?.(`已补抽 ${n3} 单D款/品牌`)
+    }, 0))
+    // P0-304：期望安装时间+原始备注存量回填（MIGRATION_KEY 幂等；排在 P0-298-R1 后=时序在 purgeLegacyAppointmentDates 之后，expect 标记豁免清洗）
+    schedule(() => setTimeout(() => {
+      const n4 = runExpectTimeBackfillOnce()
+      if (n4 > 0) appToast?.success?.(`已回填 ${n4} 单期望时间/原始备注`)
     }, 0))
   }, [])
 

@@ -78,6 +78,9 @@ export function parsedItemsToOrders(items: ParsedOrderItem[]): Order[] {
     platformFee: 0,
     materials: [],
     rawText: it.rawText || '',
+    rawRemark: it.rawRemark || '', // P0-304：原始备注全文留存
+    addressIsolate: it._addressIsolate || false, // P0-304：地址待整理隔离标记
+    appointmentDateSource: it.appointmentDateSource, // P0-304：期望时间凭据（purge 豁免）
     /* ---- 必填字段默认值 ---- */
     platform: '其他' as Platform,
     region: (REGIONS.includes(it.region as Region) ? it.region : '其他') as Region,
