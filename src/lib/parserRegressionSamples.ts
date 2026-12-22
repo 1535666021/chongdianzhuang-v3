@@ -38,4 +38,8 @@ export const REGRESSION_SAMPLES: RegressionSample[] = [
   { name: '比亚迪默认均胜(P0-304-R1样例E)', input: '测丙\n13800002222 安徽省安庆市怀宁县某镇某村\n比亚迪 7KW', expect: { customerName: '测丙', brandName: '比亚迪' } }, // platformName=均胜 在 orders 入库层默认（对拍脚本 orders 层校验）
   { name: '超长数字单号单字名(P0-304-R1样例C·章单同款)', input: '12.20 1290854245297909760 章 13800003333 安徽省安庆市迎江区一号公园一栋 车位好5251 是 挚达比亚迪 自动派单', expect: { orderNo: '1290854245297909760', customerName: '章', address: '安徽省安庆市迎江区一号公园一栋车位好5251' } },
   { name: 'BYDAH字母长单号(P0-304-R1样例D·方兴春同款)', input: 'BYDAH109WCD20261214152356507146 测丁 13800004444 安徽省安庆市怀宁县洪铺镇金鸡村同丰组021 是 挚达长安 自动派单', expect: { orderNo: 'BYDAH109WCD20261214152356507146', customerName: '测丁', address: '安徽省安庆市怀宁县洪铺镇金鸡村同丰组021' } },
+
+  // ── P0-308 业务不变量脱敏样例（构建闸驱动，与 orderInvariants.ts 同源） ──
+  { name: '不变量I1·比亚迪导入全链(P0-308)', input: '测丙\n13800002222 安徽省安庆市怀宁县某镇某村\n比亚迪 7KW', expect: { customerName: '测丙', brandName: '比亚迪' } }, // orders 入库层 platformName='均胜' 由不变量 I1 全链断言（走 useBatchParser 预处理序）
+  { name: '不变量I2·识别值优先(P0-308)', input: '测丁\n13800003333 安徽省安庆市怀宁县某镇某村\n比亚迪 京东 7KW', expect: { customerName: '测丁', brandName: '比亚迪', platformName: '京东' } },
 ]
