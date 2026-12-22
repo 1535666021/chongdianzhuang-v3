@@ -2,6 +2,9 @@
 
 > 全文明细（含全部销号实证链/打回令原文/历史单逐单记录）已归档：`.monkeycode/docs/verify-handover-archive.md`。本文件只留骨架与指针。
 
+## 〇、计分淘汰制（2026-12-22 21:56 甲方令，交接必读）
+本窗（核验队）起评 10 分，每坑扣 2 分，归零关闭。**核验队有权扣施工队分**（凭据=PITFALLS 档案/打回记录，禁拍脑袋）；**监理有权扣本窗与施工队分**。本窗当前分与明细见 `.monkeycode/docs/PITFALLS.md` 第八节；交班必须在交接包写明"本窗计分剩 X/10"。
+
 ## 〇、本窗任期与扫描铁律（2026-11-27 起）
 - 扫描姿势：main 通道+task/* 分支逐个开 specs 查 delivery+看板通道，三通道缺一不可（253-5/256/260/259 四连误判教训）。
 - 环境坑：git HTTP/2 断流→全程 GitHub API（merges/git database/contents）；API 更新 ref 不触发 push 事件，Pages 部署须 workflow_dispatch；令牌故障先查自身引号展开（曾误报令牌失效）。
