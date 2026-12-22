@@ -175,9 +175,33 @@ export function isRangeAppointment(order: Order): boolean {
 }
 
 /** 倒计时徽章（P0-145 迁入）：按止日计算，每次渲染按当天动态算；未约单（无日期）与已完成单不显示 */
+/** P0-304-R1：倒计时日期解析——兼容 M.D / M.D-M.D（本年推算，区间取止日）；解析不出返回 null（不显 NaN） */
+function resolveCountdownDate(raw: string, year: number): string | null {
+  const s = (raw || '').trim()
+  if (!s) return null
+  const md = s.match(/^(\d{1,2})\.(\d{1,2})(?:[-\u2013\u2014/~](\d{1,2})\.(\d{1,2}))?$/)
+  if (md) {
+    const mm = Number(md[3] ? md[3] : md[1])
+    const dd = Number(md[4] ? md[4] : md[2])
+    const dt = new Date(year, mm - 1, dd)
+    if (dt.getFullYear() === year && dt.getMonth() === mm - 1 && dt.getDate() === dd) {
+      return `${year}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`
+    }
+    return null
+  }
+  const ts = Date.parse(s)
+  if (!Number.isNaN(ts)) {
+    const d = new Date(ts)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  return null
+}
+
 export function getAppointmentCountdown(order: Order, today: string = todayLocal()): CountdownBadge | null {
-  const date = readAppointment(order).to
-  if (!date || order.status === '已完成') return null
+  const raw = readAppointment(order).to
+  if (!raw || order.status === '已完成') return null
+  const date = resolveCountdownDate(raw, new Date().getFullYear())
+  if (!date) return null // P0-304-R1：解析不出不显示（原文行已显原值），禁显 NaN
   const diff = Math.round((new Date(date + 'T00:00:00').getTime() - new Date(today + 'T00:00:00').getTime()) / DAY_MS)
   if (diff < 0) return { text: `已过期${-diff}天`, tone: 'expired' }
   if (diff === 0) return { text: '今天装', tone: 'today' }
