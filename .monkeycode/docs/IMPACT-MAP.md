@@ -1,27 +1,148 @@
-# 影响半径地图（IMPACT-MAP · 监理立，2026-12-22 甲方令）
+# 影响半径地图（IMPACT-MAP · 监理立，2026-12-22 甲方令"动一发而牵其身，大纲必须全面"）
 
-> 用途：甲方令"动一发而牵其身——每次修改先查本图，某一个接口/字段通到哪里要心里有数，禁靠猜"。
-> 每单任务书的影响半径节从本图取数；新发现的消费点随时增补。全量 grep 于 main @1d1e873。
+> 用途：改任何字段/接口/函数前，先查本图确认"通到哪里"，禁靠猜。
+> 数据基准：main @1d1e873 全量 tar 本地逐行 grep（platformName 94 行/33 文件；platform 老字段 69 行/28 文件；platformFee 28 文件）。私有仓 code search 索引不全，**零命中不算证据，一律本地全量 grep**。
+> 维护纪律：每单任务书影响半径节从本图取数；单交付后发现新消费点=本图漏项，监理须当日增补。
 
-## 字段篇 1：platformName（平台，标签字段）+ platform（老轨遗留字段）
-读写出口：
-- 写-解析：lib/parser-engines.ts（词表行内匹配→platformCandidates）、parser.ts:77（组装默认：比亚迪→均胜）、lib/parser-stream.ts / parser-wanbang.ts（流式/万帮专用）
-- 写-导入预处理：features/batchParser/hooks/useBatchParser.ts（parse() 内 forEach：**空平台先填'其他'再进组装——304-R2 已改比亚迪感知**）
-- 写-回填：shared/dataFix/backfillBydJunsheng.ts（304-R1/304-R2）、policyFix/meterMismatchFix/tripFeeZeroFix/tripSubsidyGhostFix（修单器按单号找错单，平台值变化不触发误修）
-- 读-展示：OrderCardTags.tsx（平台槽=platformName||platform，'其他'视为缺槽）、OrderCard.tsx、OrderFilterBar（筛选/TagCloud）、constants/platforms.ts（标签映射，均胜已录:5）
-- 读-归属：shared/utils/company.ts（resolveCompany：京东→到每家/速家→未分/其余→本杨；不动 order.company 显式值）
-- 读-费用：shared/utils/orderCalc.ts（扣点按 platformFee 存值+吉利免扣，**不按平台名算费率**）
-- 读-价表：constants/addonPrice_zhida_ecommerce.ts / addonPrice_zhuling_wuling.ts（挚达电商/五菱品牌键，比亚迪不触发）
-- 读-业务：restock.ts（补桩）、useCompletion/useSurvey/useScript/useOrderList（页内逻辑）、appointment/repository.ts
-- 读-统计导出：PlatformBreakdown.tsx / ProfitDetailModal.tsx / ProfitTable.tsx / Statistics / exportExcel.ts / SalaryCalculator / CostDetail
-- 老轨 platform 字段另 20+ 消费方（finance/statistics/legacyMapper 等）：platformName 优先、platform 回退；改平台相关逻辑两字段必须同时考虑。
-- 关键教训（304-R2 根因）：**任何"默认值"注入点若在 parse→组装之间还有预处理，必须以预处理为唯一真相源核对全链**——parser.ts:77 的默认被 useBatchParser 预处理短路 12 天无人发现，因三证都只验了本环。
+## 字段篇 1：platformName（33 文件 94 行，全列如下）
 
-## 字段篇 2：排序维度（sortBy/sortOrder）
-- 默认值：OrderList.tsx（Tab 三元：已完成→completeDate/已预约→appointmentDate/首页→businessTime→**304-R2 改 appointmentDate**）；Tab 切换重置（防残留）
-- 比较器：useOrderList.ts sortOrders——completeDate 天级倒序+时刻（P0-302）；appointmentDate=P0-277-R1 写死升序语义（今天最顶/未来升序/过去沉底/无预约最尾/时段次序/区间次级），方向按钮对其无效；businessTime=预约>完工>创建混排
-- 读出口：features/appointment/repository.ts readAppointment/appointmentSortTs（区间止日锚点）
+### 写出口（改值必查这 6 处，互相之间存在"预处理短路"风险）
+- lib/parser-engines.ts:200（KV键值）/439-440（挚达五菱二维门槛）/494（P0195粘连流）/587-623（PLATFORM_HINT_WORDS 行内候选→platformCandidates[0]）
+- lib/parser-core.ts:117（PLATFORM_HINT_WORDS 词表=PLATFORM_NAMES 去'其他'按词长降序）/231-234（extractPlatformName 全文扫）/321-328（serviceType+remark 兜底+从备注剥词）
+- lib/parser-stream.ts / lib/parser-wanbang.ts（流式/万帮专用解析）
+- lib/parser.ts:77（组装默认：比亚迪→均胜，**304-R1 装上的默认**）
+- features/batchParser/hooks/useBatchParser.ts（parse() 内 forEach 预处理：**`!platformName→'其他'` 抢在组装前=304-R2 根因元凶**；归一化 getPlatformLabel+addKnownPlatform）
+- shared/dataFix/backfillBydJunsheng.ts（304-R1/304-R2 存量回填）
+- features/order/repository/legacyImporter.ts:65-67+113（老 v7 迁移：raw字段→rawText 兜底 extractPlatformName）+ legacyImporterUtils.ts:151-156
+- features/order/repair/repository.ts:192（错单修复时按 fresh 重刷 platformName）
+- stores/orderStore.ts:148（importOrders 标签保护：旧值||新值，库内优先——**回填直写 setOrders 不走此路**）
+
+### 读出口（展示/判定/统计，按语义分组全列）
+**A. 卡片与列表（展示+交互）**
+- features/order/components/OrderCardTags.tsx:163-168+PlatformTag（平台槽=platformName||platform；'其他'=缺槽红胶囊；点击→onEditPlatform 手改现成功能）
+- features/order/components/OrderCard.tsx:63（platformDisplay）/220（onEditPlatform 透传）
+- features/batchParser/pages/BatchParser.tsx:127（导入预览"平台: x | 品牌: y"回显）
+- features/order/components/OrderFilterBar/OrderFilterBar.tsx+useTagCounts.ts（平台筛选/标签云计数）
+
+**B. 价表路由（判定函数=平台词命中，均胜实测不触发任何一张）**
+- constants/addonPrice_zhida_ecommerce.ts:42-45（isZhidaEcommerceOrder：平台含'挚达'且0米）
+- constants/addonPrice_zhida_wuling.ts:47-51（isZhidaWulingOrder：'挚达'+'五菱'）
+- constants/brands.ts isWanbangGeelyOrder（'万帮'+吉利系）
+- shared/utils/company.ts:2-17（isDaomeiOrder/resolveCompany：京东→到每家/速家→未分/其余→本杨）
+- features/order/hooks/useCompletion.ts:29/41/259-262（完工核算价表路由+扣点）/useSurvey.ts:63/76-83（勘测价表路由+费率）/useScript.ts:43（话术 buildPlatformBrand）
+
+**C. 费用（不按平台名算，只读 platformFee 存值+吉利免扣）**
+- shared/utils/orderCalc.ts 全链（费率唯一来源 PLATFORM_FEE_RATE，platformRate() 已废平台差异）/OrderCard.tsx:55/59（卡片扣点展示）
+
+**D. 业务功能**
+- features/order/restock.ts:41/57-83（补桩清单分组键 platformNameOf→"均胜 比亚迪…"新行=合理）
+- features/appointment/repository.ts（预约模块内平台相关判定）
+- features/order/seed/seedOrders.ts（种子数据）
+
+**E. 统计/导出/财务（只读展示）**
+- features/statistics/components/PlatformBreakdown.tsx:24-31（平台分布聚合 getPlatformLabel）/ProfitDetailModal.tsx/ProfitTable.tsx/Statistics/monthDetail
+- features/statistics/components/LedgerReconcile/matchLedger.ts:28-30（对账匹配主键=rawText，非平台）
+- shared/utils/exportExcel.ts（导出平台列）/settings/SalaryCalculator.tsx/finance CostDetail+useFinance
+
+**F. 修单器（按单号找错单重算，平台值变化不触发误修）**
+- shared/dataFix/policyFix.ts/meterMismatchFix.ts/tripFeeZeroFix.ts/tripSubsidyGhostFix.ts/App.tsx（启动链编排）
+
+### 关联族（改 platformName 必须连带考虑）
+- platform（老字段，28 文件 69 行）：Platform 类型枚举 src/types/order.ts；消费=上面 B/C/E 全部"||platform"回退处+finance/statistics/legacyMapper 等；**两字段恒成对出现，改一必查二**
+- platformFee（28 文件）：金额字段，MONEY_KEYS（orderStore.ts:9）补全更新通道——回填禁碰
+- 词表链路：constants/platforms.ts PLATFORM_MAP（均胜已录:5）→ parser-core PLATFORM_HINT_WORDS（无均胜——词表外平台名本就识别不出，属已知口径）
+- 存储：shared/storage/platformStorage.ts（已知平台列表 addKnownPlatform——'均胜'会进筛选下拉，合理新项）
+
+## 字段篇 2：排序维度
+- 默认值：features/order/pages/OrderList.tsx（Tab 三元 53 行附近+initialSortBy 276 行附近；Tab 切换重置防残留）
+- 比较器：features/order/hooks/useOrderList.ts sortOrders——completeDate 天级倒序+时刻（P0-302）；appointmentDate=P0-277-R1 写死升序语义（今日置顶/未来升序/过去沉底/无预约最尾/时段次序/区间次级），方向按钮无效；businessTime=预约>完工>创建混排
+- 读出口：features/appointment/repository.ts readAppointment/appointmentSortTs（区间止日锚点；expect 提炼豁免清洗 125 行）
 - UI：SearchSortBar 下拉+方向按钮；SORT_OPTIONS 在 OrderFilterBar/utils.ts
-- 改排序只动默认值=低风险；动比较器=全 Tab 影响，必须先还原甲方工作流。
+- 分组：groupOrdersByTag（分组内排序生效；分组维度独立于排序维度）
+- 教训：改排序只动默认值=低风险；动比较器=P0-277 全 Tab 影响，必须先还原甲方工作流
 
-## 接口篇（待补：parser 入口/importOrders/setOrders/runStartupMaintenance……随单增补）
+## 304-R2 影响判定（施工照此走查，已逐点实证）
+| 消费点 | 比亚迪'其他'/''→'均胜'后 | 结论 |
+|---|---|---|
+| 卡片平台槽 | '均胜'非缺槽→显均胜胶囊 | ✓预期 |
+| 导入预览/筛选/统计/导出 | 显示均胜行 | ✓合理新值 |
+| 价表四路由（挚达电商/挚达五菱/万帮吉利/京东到美） | 判定要求挚达/万帮/京东，均胜全不命中 | ✓零触发 |
+| 费用扣点 | 按 platformFee 存值+吉利免扣，与平台名无关 | ✓零变化 |
+| 公司归属 | 均胜非京东/速家→本杨；回填不动 order.company | ✓归属不变 |
+| 补桩清单 | 新增"均胜 比亚迪"分组行 | ✓合理 |
+| 话术 buildPlatformBrand | "均胜 比亚迪"进话术文本 | ✓合理 |
+| importOrders 重导同单 | 148 行旧值优先，均胜不被刷掉 | ✓保护生效 |
+
+## 方法论（本图存在的原因）
+1. 304-R1 教训：**默认值注入点若在 parse→组装之间还有预处理，必须以预处理为唯一真相源核对全链**——parser.ts:77 被 useBatchParser 预处理短路 12 天，三证只验本环未发现。
+2. 凡改 X 字段：先本地全量 grep 出全部读写行→写出口逐环节核执行序→读出口按语义分组逐组判影响→任务书附判定表。
+3. 每轮改动交付后重跑 grep 对比差异清单，确认无漏网消费点。
+
+（行号全量清单附后，grep 基准 main@1d1e873）
+<details><summary>platformName 33 文件行号全量清单</summary>
+
+- src/App.tsx（2处）: 149:const platformName = order.platformName?.trim()；150:return platformName && platformName !== '其他' ? platform
+- src/constants/addonPrice_zhida_ecommerce.ts（2处）: 42:export function isZhidaEcommerceOrder(brand?: string, p；44:const p = (platformName || '').toLowerCase()
+- src/constants/addonPrice_zhida_wuling.ts（2处）: 47:export function isZhidaWulingOrder(brand?: string, plat；50:const p = (platformName || '').toLowerCase()
+- src/features/appointment/repository.ts（1处）: 145:&& /京东/.test(o.platformName || o.platform || '')
+- src/features/batchParser/hooks/useBatchParser.ts（4处）: 83:if (item.platformName && item.platformName !== '其他') {；84:item.platformName = getPlatformLabel(item.platformName)；85:addKnownPlatform(item.platformName)；87:if (!item.platformName) item.platformName = '其他'
+- src/features/batchParser/pages/BatchParser.tsx（1处）: 127:平台: {po.platformName || '其他'} | 品牌: {po.brandName || '未
+- src/features/order/components/OrderCard.tsx（1处）: 63:const platformDisplay = order.platformName || order.pla
+- src/features/order/components/OrderCardTags.tsx（3处）: 97:return isWanbangGeelyOrder(order.brandName, order.platf；111:const platform = isSlotFilled(order.platformName || ord；178:const platform = order.platformName || order.platform
+- src/features/order/hooks/useCompletion.ts（4处）: 29:const findAddonMaterialBrandKey = (order: any) => (isZh；41:const power = (order.powerKw || (isWanbangGeelyOrder(or；260:const canApplyWanbangTemplate = !isDaomei && isWanbangG；262:const isZhidaWuling = !isDaomei && isZhidaWulingOrder(o
+- src/features/order/hooks/useOrderList.ts（3处）: 20:if (filter?.platform && (order.platformName || order.pl；172:/** 平台选项：从 platformName/platform 动态提取，去重过滤空值与「其他」 */；176:const platform = order.platformName || order.platform
+- src/features/order/hooks/useScript.ts（1处）: 43:platformBrand: buildPlatformBrand(order.platformName ||
+- src/features/order/hooks/useSurvey.ts（7处）: 76:const wanbangHit = !daomeiHit && isWanbangGeelyOrder(or；81:: isZhidaEcommerceOrder(order.brandName, order.platform；83:: isZhidaWulingOrder(order.brandName, order.platformNam；88:}, [order.brandName, order.platformName, order.platform；125:const wanbangHit = !daomeiHit && isWanbangGeelyOrder(or；142:const zhidaHitNow = isZhidaWulingOrder(order.brandName,；156:}, [effectiveBrand, materialUsageCount, order.brandName
+- src/features/order/pages/OrderComplete.tsx（2处）: 112:value={getPlatformLabel(order.platformName || order.pla；305:zhidaEcommerce={isZhidaEcommerceOrder(undefined, order.
+- src/features/order/pages/OrderList.tsx（1处）: 380:onClick={() => { updateOrder(editPlatformOrder.id, { pl
+- src/features/order/repair/repository.ts（1处）: 192:['orderNo', fresh.orderNo], ['platformName', fresh.plat
+- src/features/order/repository/legacyImporter.ts（5处）: 65:let platformName = asStr(；66:raw.platformName || raw.operator || raw.运营商 || raw.plat；113:({ brandName, platformName, powerKw, packageMeters, ser；114:brandName, platformName, powerKw, packageMeters, servic；131:platformName,
+- src/features/order/repository/legacyImporterUtils.ts（2处）: 151:export function fillOrderTextFallbacks(rawText: string,；154:if (!next.platformName) next.platformName = extractPlat
+- src/features/order/restock.ts（4处）: 41:return order.powerKw || (isWanbangGeelyOrder(order.bran；57:export function platformNameOf(order: Order): string {；58:return (order.platformName || order.platform || '').tri；69:const key = [platformNameOf(order), order.brandName || 
+- src/features/order/seed/seedOrders.ts（1处）: 88:platformName: platform,
+- src/features/statistics/components/LedgerReconcile/matchLedger.ts（1处）: 29:return [order.customerName, order.phone, order.address,
+- src/features/statistics/components/PlatformBreakdown.tsx（1处）: 24:const platform = getPlatformLabel(o.platformName || o.p
+- src/features/statistics/components/ProfitDetailModal.tsx（1处）: 45:return <div key={order.id} className="grid grid-cols-[1
+- src/lib/parser-core.ts（7处）: 27:platformName: string;；136:platformName: ['运营商', '平台', '信息来源', '渠道', '来源', '工单来源']；194:platformName: '',；323:if (!item.platformName) {；324:item.platformName = extractPlatformName(item.serviceTyp；326:if (item.platformName && item.remark.includes(item.plat；327:item.remark = stripWordFromText(item.remark, item.platf
+- src/lib/parser-engines.ts（8处）: 200:item.platformName = pickKv(kv, KV_FIELD_KEYS.platformNa；440:if (/挚达五菱/.test(text)) { item.platformName = '挚达'; item；494:if (mPlat) item.platformName = mPlat[0]；623:if (platformCandidates.length > 0) item.platformName = ；812:platformName: '',；826:if (/挚达/.test(remark)) item.platformName = '挚达'；830:if (item.platformName === pw) break；831:if (remark.includes(pw)) { item.platformName = pw; brea
+- src/lib/parser-stream.ts（2处）: 196:item.platformName = platformMatch[1];；199:if (fb) item.platformName = fb[0];
+- src/lib/parser-wanbang.ts（7处）: 71:function parseFooter(block: string): { platformName: st；73:let platformName = '';；79:if (line.includes('万帮')) platformName = '万帮';；83:if (!platformName && /万帮/.test(block)) platformName = '；84:return { platformName, appointmentDate };；119:item.platformName = footer.platformName;；127:if (!item.platformName) item.platformName = footer.plat
+- src/lib/parser.ts（1处）: 77:platformName: it.platformName || (it.brandName === '比亚迪
+- src/lib/parserRegressionSamples.ts（8处）: 7:{ name: '万联变体1', input: 'D2026100101010001WL五菱缤果ProQ138；16:{ name: '微信包装(P0-132)', input: '「方中发💍189 5605 1764 16:4；18:expect: { orderNo: '6930661288138735200', serviceType: ；20:expect: { platformName: '速家', orderNo: 'HAVAL2026010100；22:expect: { customerName: '测三三', phone: '13900001111', or；26:{ name: 'P0-219 万联流路径回归（手机号变体）', input: 'D2026100101010；27:{ name: 'P0-219 流式路径回归（手机号变体）', input: '693066128813873；38:{ name: '比亚迪默认均胜(P0-304-R1样例E)', input: '测丙\n1380000222
+- src/shared/dataFix/backfillBydJunsheng.ts（5处）: 3:* 口径：brandName=比亚迪 且 platformName 为空 → 以 order.rawText ；22:if ((order.platformName || '').trim()) continue；26:parsedPlatform = parseOrderTextDetailed(raw).items[0]?.；37:/** 执行回填：仅补 platformName，其他字段一律不动（批量一次序列化） */；43:const patch = new Map(details.map((d) => [d.orderId, { 
+- src/shared/utils/company.ts（3处）: 2:export const isDaomeiOrder = (o: { platformName?: strin；15:export function resolveCompany(o: { platformName?: stri；17:const p = o.platformName || o.platform || ''
+- src/shared/utils/exportExcel.ts（1处）: 28:getPlatformLabel(order.platformName || order.platform),
+- src/stores/orderStore.ts（1处）: 148:platformName: oldOrder.platformName || (order as any).p
+- src/types/order.ts（1处）: 76:platformName?: string
+</details>
+<details><summary>platform 老字段 28 文件行号全量清单</summary>
+
+- src/App.tsx（1处）: 152:.filter((platform): platform is string => typeof platfo
+- src/constants/addonPrice_wanbang_geely.ts（2处）: 68:export function isWanbangGeelyOrder(brand?: string, pla；72:return /吉利|银河|极氪/.test(`${platform || ''} ${extra || ''
+- src/constants/parser.ts（1处）: 5:platform: /平台[：:]\s*(.+?)(?:\n|$)/,
+- src/features/order/components/OrderCardTags.tsx（6处）: 63:{slots.platform ? (；107:export function tagSlotStates(order: Order): { brand: b；113:return { brand, power, meters, platform, restock }；179:if (!platform) return null；180:const label = getPlatformLabel(platform)；181:return <span className="order-card__tag order-card__tag
+- src/features/order/components/OrderFilterBar/BrandPlatformSelect.tsx（4处）: 44:platform: string | null；46:onPlatformChange: (platform: string | null) => void；53:platform,；60:<SelectField title="选择平台" placeholder="全部平台" value={pla
+- src/features/order/components/OrderFilterBar/OrderFilterBar.tsx（2处）: 44:() => extractPlatformOptions(filterOrders(orders, { ...；66:platform={state.platform}
+- src/features/order/components/OrderFilterBar/useFilterState.ts（5处）: 10:platform: string | null；27:const [platform, setPlatform] = useState<string | null>；55:platform,；60:}), [statusFilter, selectedTag, installType, brand, pla；64:statusFilter, groupMode, selectedTag, installType, bran
+- src/features/order/components/OrderFilterBar/useTagCounts.ts（6处）: 12:platform: state.platform,；19:}, [orders, state.statusFilter, state.installType, stat；26:platform: state.platform,；30:}, [orders, state.statusFilter, state.installType, stat；36:platform: state.platform,；41:}, [orders, state.statusFilter, state.selectedTag, stat
+- src/features/order/hooks/useOrderForm.ts（3处）: 13:platform: Platform；36:platform: '其他',；69:platform: existingOrder.platform || '其他',
+- src/features/order/hooks/useOrderList.ts（1处）: 177:if (platform && platform !== '其他') set.add(platform)
+- src/features/order/pages/OrderDetail.tsx（1处）: 270:平台收取的服务费（{order.platform}）{tripSourceLabel(order) ? ` ·
+- src/features/order/pages/OrderForm.tsx（2处）: 135:value={form.platform}；136:onChange={(e) => updateField('platform', e.target.value
+- src/features/order/pages/OrderList.tsx（3处）: 376:{knownPlatforms.length ? knownPlatforms.map((platform) ；378:key={platform}；382:{platform}
+- src/features/order/repository/legacyImporter.ts（3处）: 38:const platform = mapPlatform(raw.platform)；45:platformFee = round2(customerPrice * platformRate(platf；130:platform,
+- src/features/order/repository/legacyImporterUtils.ts（2处）: 77:/** P0-204：费率唯一来源=PLATFORM_FEE_RATE（平台差异化费率与0.2兜底已废止）；p；78:export function platformRate(platform: Platform): numbe
+- src/features/order/restock.ts（6处）: 73:const [platform, brand, sub, power] = key.split('|')；74:return { platform, brand, sub, power, count }；75:}).sort((a, b) => `${a.platform}${a.brand}${a.sub}${a.p；77:// P0-298：D款行=subBrand 含"款"→「platform brand subBrand装 N；79:lines.push(`${row.platform} ${row.brand} ${row.sub}装 ${；82:const parts = [row.platform, row.brand]
+- src/features/order/seed/seedOrders.ts（2处）: 67:const platform = pick(PLATFORMS)；87:platform,
+- src/features/settings/components/SalaryCalculator.tsx（3处）: 22:const [platform, setPlatform] = useState<string>(PLATFO；49:}, [brand, packageMeters, actualMeters, platform, selec；128:value={platform}
+- src/features/settings/pages/SettingsPage.tsx（1处）: 67:| 'platform'
+- src/features/statistics/components/MonthDetailSections.tsx（2处）: 47:{nameOf(o)}{o.isBusinessTrip === true && <span classNam；103:{nameOf(o)} <span className="text-xs text-gray-400">{o.
+- src/features/statistics/hooks/useStatistics.ts（3处）: 21:platform: string；114:const p = o.platform || '其他'；117:platform: p,
+- src/lib/parser.ts（1处）: 95:platform: '其他' as Platform,
+- src/shared/storage/legacyMapper.ts（1处）: 36:platform: (legacy.platform || '其他') as Platform,
+- src/shared/storage/legacyReader.ts（1处）: 11:platform: string
+- src/shared/storage/platformStorage.ts（2处）: 20:export function addKnownPlatform(platform: string): voi；21:const value = platform.trim()
+- src/shared/utils/orderCalc.ts（2处）: 176:export function buildPlatformBrand(platform: string, br；177:return `${platform || ''} ${brandName || ''}`.trim()
+- src/stores/settingsStore.ts（1处）: 6:platform: string
+- src/types/order.ts（2处）: 21:platform: Platform；119:platform?: string | null
+</details>
