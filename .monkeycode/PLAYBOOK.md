@@ -5,6 +5,7 @@
 - 教训一·打错文件：从界面文案倒推文件，把弹窗活干到 SurveyForm.tsx（弹窗走 SurveyModal.tsx）白改。防法=改组件前先找渲染入口（谁 import、路由指谁）。
 - 教训二·漏行：区间跳读漏 124 行"米标刻度"行。防法=函数从头读到尾。
 - 教训三·空任务（2026-11-03 监理窗，历史教训）：向第三核验窗发上岗包，令不够死——没要求"先执行命令贴输出再下结论"。该窗首轮找本地文件、次轮没跑 curl 就声称"无网络"、把令牌纪律过度解读成拒收聊天投喂令牌，两轮全失败，核验书空转，甲方裁"空任务"。**事实：Kimi 窗口恒有 shell+网，"无网"是未执行的臆断**。防法=RULES §12：执行型上岗令+实证回执，不接受未执行声明；同一窗口两轮不按令=停手呈报，禁第三轮修补。
+- 教训四·"无网"臆断复发（2026-12-22 P0-307 新施工窗）：教训三重演——未跑任何实证即宣布"沙箱无网络、无法施工、请甲方二选一"，甲方确认其环境 100% 有网。**接单前置=30秒网络三级自证，逐级贴原始输出**：① `curl -s https://api.github.com/zen`（不需令牌）② `curl -s -H "Authorization: Bearer <令牌>" https://api.github.com/zen` ③ `curl -s -H "Authorization: Bearer <令牌>" https://api.github.com/repos/1535666021/chongdianzhuang-v3/contents/.monkeycode/WINDOW-SYNC.md`；哪级不通贴该级报错原文才算申辩，全过立即接单翻牌干活。git clone/push 直连失败（TLS 卡）≠无网，干活姿势=contents API 读写文件+建分支。
 
 ## 1. 拉码（勿 git clone）
 - curl -L -o main.tar.gz https://codeload.github.com/1535666021/chongdianzhuang-v3/tar.gz/refs/heads/main
