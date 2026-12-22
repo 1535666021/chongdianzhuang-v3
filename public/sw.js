@@ -16,6 +16,38 @@ function fetchWithTimeout(request, ms = FETCH_TIMEOUT_MS) {
   return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer))
 }
 
+// P0-307：从新 HTML 提取同源配套资源（/assets/* 的 JS/CSS chunk、manifest、图标），去重
+function extractPrecacheUrls(html) {
+  const urls = new Set()
+  const re = /(?:src|href)="(\/assets\/[^"]+|\/manifest\.json|\/icon-[^"]+)"/g
+  let m
+  while ((m = re.exec(html)) !== null) {
+    urls.add(new URL(m[1], self.location.origin).href)
+  }
+  return [...urls]
+}
+
+// P0-307：原子下载——逐个入缓存，全部成功才 resolve；任一失败/超时 throw，整体 60s 上限
+function downloadAssetsAtomically(cache, urls) {
+  return new Promise((resolve, reject) => {
+    const overall = setTimeout(() => reject(new Error('precache overall timeout')), 60000)
+    ;(async () => {
+      try {
+        for (const url of urls) {
+          const res = await fetchWithTimeout(url, 10000) // 单资源放宽至 10s——bundle 大，弱网 3s 不够
+          if (!res.ok) throw new Error(`precache failed: ${url} -> ${res.status}`)
+          await cache.put(url, res.clone())
+        }
+        resolve()
+      } catch (err) {
+        reject(err)
+      } finally {
+        clearTimeout(overall)
+      }
+    })()
+  })
+}
+
 // P0-294：离线兜底页（内联 HTML，零网络依赖）
 function offlineFallback() {
   return new Response('<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>充电桩订单助手</title></head><body style="margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#f9fafb;font-family:system-ui,sans-serif;"><p style="color:#1f2937;font-weight:700;">充电桩订单助手</p><p style="color:#6b7280;font-size:13px;">当前网络不可用，请稍后重试</p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
@@ -85,6 +117,10 @@ self.addEventListener('fetch', (event) => {
                 const newTag = res.headers.get('etag') || res.headers.get('last-modified') || ''
                 const oldTag = cached.headers.get('etag') || cached.headers.get('last-modified') || ''
                 if (newTag && newTag !== oldTag) {
+                  // P0-307 原子换版：先把新 HTML 引用的全部配套资源下载完并全部入缓存，
+                  // 全成才 put 新 HTML + 通知（L90 语义不变）；任一失败/超时→什么都不 put，旧版继续
+                  const html = await res.clone().text()
+                  await downloadAssetsAtomically(cache, extractPrecacheUrls(html))
                   await cache.put('./index.html', res.clone())
                   const all = await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })
                   all.forEach((c) => c.postMessage({ type: 'NEW_VERSION' }))
