@@ -59,7 +59,7 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   // P0-306：updatePhase 驱动横幅/操作卡；mount 自动查更（非家庭网内部零请求）
-  const { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase } = useVersionCheck()
+  const { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase, updateProgress } = useVersionCheck()
   // P0-306：横幅/操作卡可关闭（关闭不影响后台下载；新一次下载开始时自动复位）
   const [updateBannerClosed, setUpdateBannerClosed] = useState(false)
   const [updateCardClosed, setUpdateCardClosed] = useState(false)
@@ -159,7 +159,17 @@ export default function App() {
         <div className="fixed inset-x-0 top-0 z-[1000] px-3 pt-2 pointer-events-none">
           <div className="pointer-events-auto mx-auto max-w-md rounded-xl bg-blue-600 text-white px-4 py-3 shadow-lg flex items-center gap-2 text-sm">
             <span className="flex-1">
-              {updatePhase === 'downloading' ? `发现新版本 v${updateInfo.version}，后台下载中…` : '新版本下载失败，下次刷新自动重试'}
+              {updatePhase === 'downloading' ? (
+                updateProgress && updateProgress.total > 0 ? (
+                  <>
+                    <span>下载中 {Math.round((updateProgress.done / updateProgress.total) * 100)}% ({updateProgress.done}/{updateProgress.total})</span>
+                    {/* P0-306-R1：横幅内嵌 3px 细进度条，随 PRECACHE_PROGRESS 实时刷新 */}
+                    <span className="block mt-1 h-[3px] w-full rounded bg-white/30 overflow-hidden">
+                      <span className="block h-[3px] rounded bg-white transition-all" style={{ width: `${Math.round((updateProgress.done / updateProgress.total) * 100)}%` }} />
+                    </span>
+                  </>
+                ) : `发现新版本 v${updateInfo.version}，后台下载中…`
+              ) : '新版本下载失败，下次刷新自动重试'}
             </span>
             <button type="button" aria-label="关闭" className="opacity-80 px-1 text-lg leading-none" onClick={() => setUpdateBannerClosed(true)}>×</button>
           </div>
