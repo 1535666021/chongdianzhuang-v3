@@ -14,6 +14,7 @@ import SettingsPage from '@/features/settings/pages/SettingsPage' // P0-301 全�
 import MinePage from '@/features/settings/pages/MinePage' // P0-301 全量打包（甲方令：离线任何页面秒开）
 import DupCheckPage from '@/features/settings/pages/DupCheckPage' // P0-301 全量打包（甲方令：离线任何页面秒开）
 import DupQuarantinePage from '@/features/settings/pages/DupQuarantinePage' // P0-301 全量打包（甲方令：离线任何页面秒开）
+import ParseDiffPage from '@/features/settings/pages/ParseDiffPage' // P0-305 全量打包（与 P0-301 同口径）
 import FinancePage from '@/features/finance/pages/FinancePage' // P0-301 全量打包（甲方令：离线任何页面秒开）
 import OrderComplete from '@/features/order/pages/OrderComplete' // P0-301 全量打包（甲方令：离线任何页面秒开）
 import RecycleBinPage from '@/features/order/pages/RecycleBinPage' // P0-301 全量打包（甲方令：离线任何页面秒开）
@@ -90,6 +91,12 @@ export default function AppRoutes() {
               path="/settings/quarantine"
               element={
                   <DupQuarantinePage />
+              }
+            />
+            <Route
+              path="/settings/parse-diff"
+              element={
+                  <ParseDiffPage />
               }
             />
             <Route

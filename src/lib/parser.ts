@@ -7,6 +7,7 @@ import type { Order, Platform, OrderStatus, Region, InstallType } from '@/types'
 import type { ParsedOrderItem, ParseTextResult } from './parser-core';
 import { splitOrderBlocks } from './parser-core';
 import { parseBlock, hasAnyField } from './parser-engines';
+import { isDualTrackCompareOn, normalizeTrack2, computeParseDiff } from './parserNormalize'; // P0-305 双轨对拍闸
 import { REGIONS } from '@/constants/order';
 
 /* --------------------------------------------------------------
@@ -18,6 +19,13 @@ export function parseOrderTextDetailed(rawText: string): ParseTextResult {
   const items: ParsedOrderItem[] = [];
   for (const block of blocks) {
     const item = parseBlock(block);
+    // P0-305 双轨对拍闸：新轨 normalize 纯增量（老引擎输出零变化），开关关闭零开销；差异挂 _diff 供对拍视图
+    if (isDualTrackCompareOn()) {
+      const t2 = normalizeTrack2(block)
+      item._track2 = t2
+      const d = computeParseDiff(item, t2)
+      if (d.length) item._diff = d
+    }
     if (hasAnyField(item)) {
       item.rawText = block;
       items.push(item);
@@ -79,6 +87,8 @@ export function parsedItemsToOrders(items: ParsedOrderItem[]): Order[] {
     materials: [],
     rawText: it.rawText || '',
     rawRemark: it.rawRemark || '', // P0-304：原始备注全文留存
+    parseDiff: it._diff || [], // P0-305：双轨对拍差异
+    track2: it._track2, // P0-305：新轨结果袋
     addressIsolate: it._addressIsolate || false, // P0-304：地址待整理隔离标记
     appointmentDateSource: it.appointmentDateSource, // P0-304：期望时间凭据（purge 豁免）
     /* ---- 必填字段默认值 ---- */
