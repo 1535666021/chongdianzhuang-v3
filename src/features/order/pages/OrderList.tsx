@@ -8,6 +8,7 @@ import DeleteUndoBar from '../components/DeleteUndoBar'
 import AppointmentExpiryBanner from '../components/AppointmentExpiryBanner'
 import SkeletonList from '@/shared/components/SkeletonList'
 import { hapticVibrate } from '@/shared/utils/haptics'
+import { needsAddressIsolate } from '@/shared/utils/addressIsolate' // P0-304：地址待整理隔离分拣
 import { useVirtualRows, VIRTUAL_THRESHOLD } from '../hooks/useVirtualRows'
 import type { VirtualFlatRow } from '../hooks/useVirtualRows'
 import SurveyModal from '../components/SurveyModal'
@@ -134,12 +135,21 @@ export default function OrderList({ fixedStatus }: Props) {
   // P0-261：虚拟模式判定提前——虚拟滚动启用时全量直出，禁 showCount 截断（DOM 仍受窗口约束）
   const virtualEnabled = orders.length > VIRTUAL_THRESHOLD && !showSkeleton
   // P0-222：仅完成页追加 companyHit 公司过滤（唯一出口）；待办/已预约/全部 Tab 走原样零改动
+  // P0-304：地址待整理隔离——已完成页不隔离；隔离单剥出正常流，顶部独立分组展示（修复后自动回正常区）
+  const isolateOrders = useMemo(
+    () => (fixedStatus === '已完成' ? [] : orders.filter(needsAddressIsolate)),
+    [orders, fixedStatus],
+  )
+  const normalOrders = useMemo(
+    () => (isolateOrders.length ? orders.filter((o) => !needsAddressIsolate(o)) : orders),
+    [orders, isolateOrders],
+  )
   const displayOrders = useMemo(
     () => {
-      const filtered = orders.filter((o) => companyHit(o, currentCompany) && matchRegionPath(o, regionPath))
+      const filtered = normalOrders.filter((o) => companyHit(o, currentCompany) && matchRegionPath(o, regionPath))
       return virtualEnabled ? filtered : filtered.slice(0, showCount)
     },
-    [orders, showCount, fixedStatus, currentCompany, virtualEnabled, regionPath],
+    [normalOrders, showCount, fixedStatus, currentCompany, virtualEnabled, regionPath],
   )
   const groupMode = filter.groupMode ?? 'region'
   // P0-167：已完成Tab分组键=实际完工日（与统计按天明细口径一致）；其余Tab维持原键
@@ -304,6 +314,13 @@ export default function OrderList({ fixedStatus }: Props) {
           )
         ) : (
           <>
+            {/* P0-304：地址待整理独立分组——与正常单隔离，修复后可回正常区 */}
+            {isolateOrders.length > 0 && (
+              <section className="order-list__group">
+                <h2 className="order-list__group-title">地址待整理 ({isolateOrders.length})</h2>
+                {isolateOrders.map(renderOrderCard)}
+              </section>
+            )}
             {virtualEnabled ? (
               // P0-146：窗口化渲染——只挂视口内±缓冲的行，视口外零 DOM
               <div ref={virtual.containerRef} className="order-list__virtual" style={{ height: virtual.totalHeight }}>

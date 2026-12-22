@@ -38,6 +38,12 @@ export interface ParsedOrderItem {
   rawText?: string;
   /** P0-218 任务4：无字段块待补标记（parsedItemsToOrders 转 status='待补'） */
   _pending?: boolean;
+  /** P0-304：原始备注全文留存（解析全程除地址外信息段一个字不丢；含被守卫误杀行回补） */
+  rawRemark?: string;
+  /** P0-304：地址待整理隔离标记（parsedItemsToOrders 转 Order.addressIsolate） */
+  _addressIsolate?: boolean;
+  /** P0-304：appointmentDate=解析提炼的期望安装时间（P0-229-R2 存量清洗豁免凭据；X月X日归一路径不置此标） */
+  appointmentDateSource?: 'expect';
 }
 
 /** 批量解析详细结果 */
@@ -167,6 +173,7 @@ export function emptyItem(): ParsedOrderItem {
     installType: '',
     appointmentDate: '',
     region: '',
+    rawRemark: '',
   };
 }
 

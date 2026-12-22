@@ -37,6 +37,12 @@ export interface Order extends BaseEntity {
   completeDate?: string
   /** P0-302：点完工时刻（本地时区 YYYY-MM-DD HH:mm），已完成页按天+时分倒序用 */
   completionDateTime?: string
+  /** P0-304：原始备注全文留存（解析留痕，一字不丢；不上卡片展示） */
+  rawRemark?: string
+  /** P0-304：地址待整理隔离标记（rawText 缺失的存量单靠此标；其余派生判定自修复） */
+  addressIsolate?: boolean
+  /** P0-304：appointmentDate 来源=解析提炼的期望安装时间（P0-229-R2 存量清洗对此豁免，互保幂等） */
+  appointmentDateSource?: 'expect'
   actualInstallDate?: string
   customerPrice?: number
   serviceFee?: number
