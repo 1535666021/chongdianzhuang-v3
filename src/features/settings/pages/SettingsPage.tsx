@@ -23,6 +23,7 @@ import {
   Wrench,
   ShieldCheck,
   Inbox,
+  GitCompare,
   Link2,
   Tag,
   KeyRound,
@@ -74,7 +75,7 @@ type SettingSection =
   | 'scripts'
   | 'map'
   | 'salary' | 'areaHints'
-  | 'subbrandfix' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile'
+  | 'subbrandfix' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack'
   | null
 
 // P0-299 小区区划：只读展示系统学到的映射 + 纠错（纠错权高于学习；不要求录入）
@@ -124,6 +125,8 @@ function AreaHintsPanel() {
 export default function SettingsPage() {
   // P0-199-R1：隔离箱角标=箱内条数
   const qCount = useOrderStore((s) => s.orders).filter((o) => o.dupQuarantine).length
+  // P0-305：对拍差异角标=有差异单数
+  const dCount = useOrderStore((s) => s.orders).filter((o) => (o.parseDiff ?? []).length > 0).length
   const [activeSection, setActiveSection] = useState<SettingSection>(null)
   const [isChecking, setIsChecking] = useState(false)
   const navigate = useNavigate()
@@ -136,6 +139,7 @@ export default function SettingsPage() {
     { id: 'dupcheck' as const, label: '订单查重', icon: ShieldCheck, desc: '铁重/疑重扫描与自动清理（数据全程本地）' },
     { id: 'subbrandfix' as const, label: '子品牌价格修正', icon: Wrench, desc: '子品牌价格批量修正（数据全程本地）' },
     { id: 'quarantine' as const, label: `重复隔离箱${qCount > 0 ? `（${qCount}）` : ''}`, icon: Inbox, desc: '录入时静默隔离的重复单（主页零污染）' },
+    { id: 'dualtrack' as const, label: `对拍差异${dCount > 0 ? `（${dCount}）` : ''}`, icon: GitCompare, desc: '新轨解析 vs 老轨逐字段对拍（业务永远用老轨值）' },
     { id: 'map' as const, label: '地图配置', icon: MapPin, desc: '高德Key、缩放级别' },
     { id: 'cost' as const, label: '成本表管理', icon: DollarSign, desc: '编辑20项辅材成本价' },
     { id: 'addon' as const, label: '增项表管理', icon: Package, desc: '编辑572项增项材料价格' },
@@ -174,6 +178,11 @@ export default function SettingsPage() {
     }
     if (id === 'quarantine') {
       navigate('/settings/quarantine')
+      return
+    }
+    // P0-305：双轨对拍差异独立页
+    if (id === 'dualtrack') {
+      navigate('/settings/parse-diff')
       return
     }
     if (id === activeSection) {

@@ -44,6 +44,29 @@ export interface ParsedOrderItem {
   _addressIsolate?: boolean;
   /** P0-304：appointmentDate=解析提炼的期望安装时间（P0-229-R2 存量清洗豁免凭据；X月X日归一路径不置此标） */
   appointmentDateSource?: 'expect';
+  /** P0-305 双轨：新轨 normalize 结果袋（纯增量；字段语义见 specs/2026-12-22-feature-field-spec.md） */
+  _track2?: Track2Fields;
+  /** P0-305 双轨对拍差异（字段名/老值/新值/原因）；空数组/缺省=两轨一致 */
+  _diff?: ParseDiffEntry[];
+}
+
+/** P0-305：新轨字段袋（normalize 独立计算，禁读老轨结果以保持对拍意义） */
+export interface Track2Fields {
+  orderNo?: string
+  meterStatus?: string
+  vin?: string
+  contacts?: Array<{ relation: string; name: string; phone: string }>
+  rawRemark?: string
+  appointmentDate?: string
+  addressIsolate?: boolean
+}
+
+/** P0-305：对拍差异条目 */
+export interface ParseDiffEntry {
+  field: string
+  oldValue: string
+  newValue: string
+  reason: string
 }
 
 /** 批量解析详细结果 */

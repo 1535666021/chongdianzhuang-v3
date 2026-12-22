@@ -43,6 +43,10 @@ export interface Order extends BaseEntity {
   addressIsolate?: boolean
   /** P0-304：appointmentDate 来源=解析提炼的期望安装时间（P0-229-R2 存量清洗对此豁免，互保幂等） */
   appointmentDateSource?: 'expect'
+  /** P0-305 双轨对拍差异（字段名/老值/新值/原因）；业务永远用老轨值 */
+  parseDiff?: Array<{ field: string; oldValue: string; newValue: string; reason: string }>
+  /** P0-305 新轨 normalize 结果袋（纯增量） */
+  track2?: import('../lib/parser-core').Track2Fields
   actualInstallDate?: string
   customerPrice?: number
   serviceFee?: number
