@@ -84,7 +84,7 @@ export function useBatchParser() {
           item.platformName = getPlatformLabel(item.platformName)
           addKnownPlatform(item.platformName)
         }
-        if (!item.platformName) item.platformName = '其他'
+        if (!item.platformName) item.platformName = item.brandName === '比亚迪' ? '均胜' : '其他' // P0-304-R2：比亚迪感知（与 parser.ts:77 同口径：识别值优先、缺省均胜）
       })
 
       // 单条解析异常跳过不阻塞整体：整体转换失败时逐条降级
