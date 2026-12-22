@@ -4,6 +4,31 @@
 > 数据基准：main @1d1e873 全量 tar 本地逐行 grep（platformName 94 行/33 文件；platform 老字段 69 行/28 文件；platformFee 28 文件）。私有仓 code search 索引不全，**零命中不算证据，一律本地全量 grep**。
 > 维护纪律：每单任务书影响半径节从本图取数；单交付后发现新消费点=本图漏项，监理须当日增补。
 
+## 架构篇 0：模块全景与唯一出口索引（查"某功能入口出口/是否模块化"查本节，秒答）
+
+> 一行一模块：入口 → 出口 → 铁律/文件。基准 main@1d1e873。
+
+| 功能 | 入口 | 出口（唯一性） | 铁律/文件 |
+|---|---|---|---|
+| 订单展示/操作 | OrderList/OrderDetail/OrderForm/OrderComplete/OrderSurvey 5 页面 | 写回唯一 orderStore.updateOrder/setOrders/importOrders（禁直改 localStorage） | stores/orderStore.ts |
+| 自动识别导入 | BatchParser 页→useBatchParser.parse() | 解析 lib/parser.ts（入口禁改）→组装 parsedItemsToOrders→importOrders；**预处理 forEach 是组装前最后一环（304-R2 根因位）** | features/batchParser/ |
+| 解析引擎 | splitOrderBlocks→parseBlock | 多引擎：parser-core（词表/类型）/parser-engines（主流）/parser-stream（流式）/parser-wanbang（万帮）/parserNormalize（305 新轨对拍） | lib/ |
+| 计算 | 展示层禁自算 | **金额/数量/费率唯一出口 orderCalc.ts**（安装费/扣点/漏保矩阵/利润/出差/补助） | shared/utils/orderCalc.ts |
+| 预约 | AppointmentModal/日历/BatchAppointment | **唯一读写层 appointment/repository.ts**（readAppointment 区间锚点/appointmentSortTs/purge 清洗） | features/appointment/ |
+| 完工 | completeOrder（完成页提交） | 唯一落库 serviceFee/platformFee/reconciliationProfit/actualProfit/materialCost/laborCost/tripSubsidy | useCompletion.ts |
+| 统计 | Statistics 页 | 聚合唯一 getCompletedOrderFinancials（禁反推）；月报/平台分布/总计 | features/statistics/ |
+| 材料库存 | 入库三源/手动领用 | **唯一出口 adjustStock**（组件禁直写/禁负/幂等批次哈希） | features/material/ |
+| 数据修复 | App.tsx runStartupMaintenance（phase 编排，首屏后 requestIdleCallback） | dataFix 15 修复器各自幂等（RUN_AT_KEY/MIGRATION_KEY）；repair/repository 错单重刷 | shared/dataFix/ |
+| 存储 | zustand stores 7 个 | shared/storage 14 个 localStorage 适配器 | stores/+shared/storage/ |
+| 数据常量 | 价表/品牌/平台/政策 | constants/ 64 文件外置；费率唯一 PLATFORM_FEE_RATE；成本唯一 findCostPrice；归属唯一 company.ts；补桩别管米数别管 | constants/ |
+| 路由/外壳 | routes/ + App.tsx | 底部 5 Tab；启动链/骨架屏/学习映射挂 App | routes/+App.tsx |
+
+**双轨过渡带（唯一没做到"一门"的已知债，V4 收敛）**：
+- platformName↔platform（老 28 文件）、appointmentFrom/To↔appointmentDate（legacy 锚点）——读出口全为"|| 回退"；
+- P0-305 对拍闸 normalizeTrack2 新轨旁路验证，老轨保底；304-R2 教训=双轨间任何预处理都可能短路默认值。
+
+**查法**：问"X 功能入口/出口"→查本篇定位域→细节查字段篇行号清单。
+
 ## 字段篇 1：platformName（33 文件 94 行，全列如下）
 
 ### 写出口（改值必查这 6 处，互相之间存在"预处理短路"风险）
