@@ -14,7 +14,7 @@
 > ⑥ 时间戳铁律（12-21 甲方令，三方同规）：状态列=`状态词@MM-DD HH:MM`——监理发书带「已发书@时点」、施工接单/交付、核验启动/销号，每次翻牌即更新——监理 12-21 把老早完成的 P0-300 误报待验的教训
 | 单号 | 现在该谁 | 要干什么 | 东西在哪 | 状态 |
 | P0-304 | 施工队 | 期望安装时间提炼+原始备注存留+地址污染隔离区+存量回填（12单实跑7类问题实证在书） | specs/2026-12-22-P0-304/TASK.md ｜ 分支 task/2026-12-22-P0-304-time-remark-isolate@2bf83fd ｜ delivery:specs/2026-12-22-P0-304/delivery.md | 已交付待验@12-22 18:20 |
-| P0-305 | 施工队 | 特征字段规范落仓+新轨字段补齐（电表/双联系人/VIN/单号前缀）+双轨对拍闸（老轨保底永不替换） | specs/2026-12-22-P0-305/TASK.md，分支 task/2026-12-22-P0-305-feature-spec-dualtrack | 已发书@12-22 18:00 |
+| P0-305 | 施工队 | 特征字段规范落仓+新轨字段补齐（电表/双联系人/VIN/单号前缀）+双轨对拍闸（老轨保底永不替换） | specs/2026-12-22-P0-305/TASK.md，分支 task/2026-12-22-P0-305-feature-spec-dualtrack | 施工中@12-22 18:32 |
 | P0-303 | 施工队 | SW install 恢复最小兜底缓存（index.html/manifest/图标），修 12-21 真机死页回归（P0-301 过度禁预载） | specs/2026-12-21-P0-303/TASK.md ｜ 分支 task/2026-12-21-P0-303-sw-min-precache@2f9dce2 ｜ delivery:specs/2026-12-21-P0-303/delivery.md | 已交付待验@12-22 00:06 |
 | P0-302 | 施工队 | 完工时刻记录（完工时刻+按天倒序：completeOrder记completionDateTime/completeDate分支天级+HH:mm倒序/卡片月-日时分优先回退MM-DD；静态逐字全过+修真bug①②已含；合并409解冲突取main版releaseNotes@51c85ec；部署run 50831631918 success；version.json对拍51c85ec）| specs/2026-12-21-P0-302/TASK.md ｜ 分支 task/2026-12-21-P0-302-completion-datetime@7f14c47 ｜ delivery:specs/2026-12-21-P0-302/delivery.md | ✅销号@12-21 23:18|
 | P0-301 | 施工队 | 全量打包+手动更新（任务书三笔增补 17:00-17:03） | specs/2026-12-21-P0-301/TASK.md ｜ 分支 task/2026-12-21-P0-301-fullpack-manual-update@4890c3a ｜ delivery:specs/2026-12-21-P0-301/delivery.md | 已交付 4890c3a 待验（含17:00-17:04四笔增补） |
