@@ -52,7 +52,8 @@ export async function isAllowedNetwork(): Promise<boolean> {
 /** P0-306：下载主体（原 handleUpdate 的 backup→update()→等 installed→PRECACHE_NOW→DONE/FAIL 全链）。
  *  纯模块级函数，只依赖注入的相位回调；返回 true=资源全量落库（可切通道），false=失败（旧版原地继续用）。
  *  铁律：本函数绝不 SKIP_WAITING / 绝不 reload——切通道只在用户点「立即更新」后发生。 */
-async function runSilentDownloadBody(): Promise<boolean> {
+/** P0-306-R1：onProgress 逐资源进度回调（SW PRECACHE_PROGRESS 消息驱动）；导出供 stub 单测直接断言 */
+export async function runSilentDownloadBody(onProgress?: (done: number, total: number) => void): Promise<boolean> {
   backupLocalData()
   localStorage.removeItem(CHECK_DATE_KEY)
   if (!('serviceWorker' in navigator)) return false
@@ -77,9 +78,14 @@ async function runSilentDownloadBody(): Promise<boolean> {
       target.addEventListener('statechange', onState)
       onState()
     })
+    // P0-306-R1：等待段新增 PRECACHE_PROGRESS 监听——逐资源进度实时上报页面进度条（done 单调递增由 SW 保证）
     const precacheOk = await new Promise<boolean>((resolve) => {
       const onMsg = (e: MessageEvent) => {
-        const type = (e.data as { type?: string } | undefined)?.type
+        const data = e.data as { type?: string; done?: number; total?: number } | undefined
+        const type = data?.type
+        if (type === 'PRECACHE_PROGRESS' && typeof data?.done === 'number' && typeof data?.total === 'number') {
+          onProgress?.(data.done, data.total)
+        }
         if (type === 'PRECACHE_DONE') { navigator.serviceWorker.removeEventListener('message', onMsg); resolve(true) }
         if (type === 'PRECACHE_FAIL') { navigator.serviceWorker.removeEventListener('message', onMsg); resolve(false) }
       }
@@ -107,6 +113,8 @@ export function useVersionCheck() {
   const [updateInfo, setUpdateInfo] = useState<{ version: string; notes: string[] } | null>(null)
   // P0-306：下载相位（横幅/操作卡渲染唯一依据；failed 状态下 handleUpdate 不得切通道）
   const [updatePhase, setUpdatePhase] = useState<UpdatePhase>('idle')
+  // P0-306-R1：下载进度（SW PRECACHE_PROGRESS 驱动；横幅进度条数据源）
+  const [updateProgress, setUpdateProgress] = useState<{ done: number; total: number } | null>(null)
   const phaseRef = useRef<UpdatePhase>('idle')
   const checkingRef = useRef(false)
 
@@ -119,7 +127,8 @@ export function useVersionCheck() {
     if (phaseRef.current === 'downloading') return
     phaseRef.current = 'downloading'
     setUpdatePhase('downloading')
-    const ok = await runSilentDownloadBody()
+    setUpdateProgress(null)
+    const ok = await runSilentDownloadBody((done, total) => setUpdateProgress({ done, total }))
     phaseRef.current = ok ? 'ready' : 'failed'
     setUpdatePhase(ok ? 'ready' : 'failed')
     if (!ok) useUIStore.getState().showToast('新版本下载失败，下次刷新自动重试', 'error')
@@ -172,5 +181,5 @@ export function useVersionCheck() {
     void startSilentDownload()
   }, [startSilentDownload])
 
-  return { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase }
+  return { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase, updateProgress }
 }

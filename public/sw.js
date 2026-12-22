@@ -82,13 +82,43 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') { self.skipWaiting(); return }
-  // P0-301：手动更新令——全套资源下载（新 SW 自己 CACHE_NAME；失败回 PRECACHE_FAIL，重试幂等续传）
+  // P0-301+P0-306-R1（甲方 20:07 令）：手动更新令——全套资源下载（新 SW 自己 CACHE_NAME；失败回 PRECACHE_FAIL 带 failedUrls，重试幂等续传）
+  // addAll 黑盒改手动并发：6 路并行、单资源 10s 超时、整体 60s 上限（与 P0-307 原子下载同口径）；每完成一个资源 postMessage PROGRESS 进度
   if (event.data?.type === 'PRECACHE_NOW') {
     event.waitUntil(
       caches.open(CACHE_NAME)
-        .then((c) => c.addAll([...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]))
+        .then(async (cache) => {
+          const urls = [...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]
+          const total = urls.length
+          let done = 0
+          let timedOut = false
+          const failedUrls = []
+          const attempted = new Set()
+          const overall = setTimeout(() => { timedOut = true }, 60000) // 整体 60s：超时后不再发新请求，在途由单资源 10s 自行收尾
+          const report = () => event.source?.postMessage({ type: 'PRECACHE_PROGRESS', done, total })
+          let cursor = 0
+          const worker = async () => {
+            while (cursor < urls.length && !timedOut) {
+              const url = urls[cursor++]
+              attempted.add(url)
+              try {
+                const res = await fetchWithTimeout(url, 10000) // 单资源 10s——bundle 大，弱网 3s 不够（307 同口径）
+                if (!res.ok) throw new Error(`${res.status}`)
+                await cache.put(url, res.clone())
+              } catch {
+                failedUrls.push(url)
+              }
+              done++
+              report()
+            }
+          }
+          await Promise.all(Array.from({ length: Math.min(6, urls.length) }, worker))
+          clearTimeout(overall)
+          for (const url of urls) if (!attempted.has(url)) failedUrls.push(url) // 超时未尝试的计失败
+          if (failedUrls.length > 0) throw { failedUrls }
+        })
         .then(() => event.source?.postMessage({ type: 'PRECACHE_DONE' }))
-        .catch(() => event.source?.postMessage({ type: 'PRECACHE_FAIL' }))
+        .catch((err) => event.source?.postMessage({ type: 'PRECACHE_FAIL', failedUrls: Array.isArray(err?.failedUrls) ? err.failedUrls : [] }))
     )
   }
 })
