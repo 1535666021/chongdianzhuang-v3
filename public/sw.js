@@ -48,6 +48,39 @@ function downloadAssetsAtomically(cache, urls) {
   })
 }
 
+// P0-307-R1：SW 层自保底（鸡生蛋死锁根治，不依赖 App 挂载）——
+// ① inFlightFull=进行中的全套原子下载 Promise（重复请求 join 同一 Promise，不重复下载）
+// ② lastServedHtmlUrls=本次导航所服务 HTML 引用的资源集合（静态未命中判定"本次导航引用它"用）
+let inFlightFull = null
+const RESCUE_TIMEOUT_MS = 90000 // 挂起等待上限：90s 仍不成才 504（弱网 5-37KB/s 下 1.4MB 主包约 40-60s，留足余量）
+let lastServedHtmlUrls = new Set()
+
+/** P0-307-R1：全套原子下载幂等入口——已在下则 join 同一 Promise；失败静默（旧版可用），完成后自动清引用 */
+function ensureFullDownload(cache) {
+  if (!inFlightFull) {
+    inFlightFull = (async () => {
+      const urls = [...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]
+      await downloadAssetsAtomically(cache, urls) // 复用 307 原子函数，禁复制第二份
+    })().catch(() => { /* 失败静默：下次导航/刷新再补，绝不 put 半个资源 */ }).finally(() => { inFlightFull = null })
+  }
+  return inFlightFull
+}
+
+/** P0-307-R1：导航服务后主动补——所服务 HTML 引用的 /assets/* 缓存缺失→立刻后台全套原子下载（不阻塞导航） */
+async function checkAndBackfill(served) {
+  try {
+    if (!served || !served.ok) return
+    const html = await served.clone().text()
+    const urls = extractPrecacheUrls(html)
+    lastServedHtmlUrls = new Set(urls)
+    if (!urls.length) return
+    const cache = await caches.open(CACHE_NAME)
+    const missing = []
+    for (const u of urls) if (!(await cache.match(u))) missing.push(u)
+    if (missing.length) await ensureFullDownload(cache)
+  } catch { /* 校验失败静默：导航已服务，不影响页面 */ }
+}
+
 // P0-294：离线兜底页（内联 HTML，零网络依赖）
 function offlineFallback() {
   return new Response('<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>充电桩订单助手</title></head><body style="margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#f9fafb;font-family:system-ui,sans-serif;"><p style="color:#1f2937;font-weight:700;">充电桩订单助手</p><p style="color:#6b7280;font-size:13px;">当前网络不可用，请稍后重试</p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
@@ -135,8 +168,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     // P0-223：导航改缓存优先（stale-while-revalidate）——命中即返不等待网络；
     // 后台 fetch 比对 HTML，不一致→更新缓存+通知 clients；后台失败静默
-    event.respondWith(
-      caches.match('./index.html').then((cached) => {
+    const servedPromise = caches.match('./index.html').then((cached) => {
         if (cached) {
           // 命中即返（缓存优先）；后台 fetch 比对 HTML，不一致→更新缓存+通知 clients
           const checkUpdate = fetch(event.request)
@@ -167,13 +199,27 @@ self.addEventListener('fetch', (event) => {
           return res
         }).catch(() => caches.match('./index.html').then((c) => c || offlineFallback()))
       })
-    )
+    // P0-307-R1：导航服务后主动补（waitUntil 同步注册进事件生命周期：校验 HTML 引用资源，缺则后台全套原子下载）
+    event.waitUntil(servedPromise.then((served) => checkAndBackfill(served)))
+    event.respondWith(servedPromise)
     return
   }
 
   // P0-217 G2b：静态资源 stale-while-revalidate——立即返回缓存，后台静默更新；未命中才等网络
   event.respondWith(
     caches.match(event.request).then((cached) => {
+      // P0-307-R1：未命中且"全套下载进行中"或"本次导航 HTML 引用它"→不立即 504、也不发并行网络请求：join 进行中的原子下载（不重复下载），完成→从缓存服务；90s 仍不成→才 504
+      if (!cached && (inFlightFull || lastServedHtmlUrls.has(event.request.url))) {
+        return (async () => {
+          const cache = await caches.open(CACHE_NAME)
+          await Promise.race([
+            ensureFullDownload(cache),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('rescue timeout')), RESCUE_TIMEOUT_MS)),
+          ]).catch(() => { /* 超时/失败：落 504 */ })
+          const hit = await cache.match(event.request)
+          return hit || new Response(null, { status: 504, statusText: 'Gateway Timeout' })
+        })()
+      }
       const refresh = fetchWithTimeout(event.request).then((res) => {
         if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(event.request, res.clone())))
         return res
