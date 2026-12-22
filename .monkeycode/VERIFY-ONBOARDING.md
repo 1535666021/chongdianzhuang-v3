@@ -15,6 +15,8 @@ curl -s "https://api.github.com/repos/1535666021/chongdianzhuang-v3/contents/.mo
 curl -sL "https://codeload.github.com/1535666021/chongdianzhuang-v3/tar.gz/refs/heads/main" -H "Authorization: Bearer $GH_TOKEN" -o main.tar.gz && tar xzf main.tar.gz && ls chongdianzhuang-v3-main/.monkeycode
 ```
 
+**【2026-12-22 新三件套铁律，与三读同级】** ①上岗另读 `.monkeycode/docs/ONBOARDING-CARD.md`（一页纸 0.5KB 省 token）；②**先查图后核验（禁靠猜）**：`.monkeycode/docs/IMPACT-MAP.md` 字段/模块通哪里全有，已进图秒查、未进图现扫增补；**开局三查：分支名/SHA 只从 WINDOW-SYNC 面板"东西在哪"列原文或 TASK 书取，禁凭命名规律猜**（12-22 首案：自猜分支名 404 被扣 2 分）；③窗口计分淘汰制：本窗 10 分起评每坑-2 归零辞退，本窗有权扣施工队、监理有权扣本窗，好单+1 满 20 兑 2 免做，台账=PITFALLS 第八节。
+
 顺序：1. 读本文件全文（用上面命令）；2. 读 .monkeycode/SUPERVISOR-HANDOVER.md 全文——当前在途单号/基线 HEAD/甲方口径全在里面，每次核验前先重读第〇节；3. 读在途单核验书 verify-task.md + task.md（delivery.md 若不存在=施工队未交付，按 verify-task 状态栏**待命**；待命=不轮询仓库、不主动查 commits、零动作，收到监理转派才开工）。
 
 ## 一、职责边界（三权分立）
