@@ -20,6 +20,13 @@
 3. 挂构建：package.json build 串在 build-check 后/tsc 后（姿势自选最简，保持 build 三连语义：build-check→tsc→invariants→vite→build-check）。
 4. 每个回归脱敏样例同步追加 lib/parserRegressionSamples.ts（旧样例禁删禁改期望）。
 
+## 增补（2026-12-22 22:36 甲方令"你来补"——外部预置坑吸收，监理补两条断言）
+
+### 件4（增补）：外部预置坑断言（来源 PITFALLS 第九节）
+- **P1 缓存配额降级断言**：模拟 caches.open/put 抛 QuotaExceeded（mock），SW 缓存层不得静默崩——catch 后降级不缓存+console 告警（纯函数级 mock，不需真 SW 环境）；
+- **P2 存储写入 try/catch 面断言**：localStorage.setItem 抛错场景（隐私模式 mock），启动链 runStartupMaintenance 各 phase 不得中断（现有逐 phase try/catch 覆盖断言：任一 phase 存储抛错→该 phase 跳过+后续照跑）。
+- 两条挂进 orderInvariants.ts 清单（I6/I7），check-invariants 同步扩。
+
 ## 红线
 不碰 304-R2 载荷两文件；不碰 src 其他既有逻辑（纯增量）；真实订单数据禁入；单轮交付三件套缺一=未交付。
 
