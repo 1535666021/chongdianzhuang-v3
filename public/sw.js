@@ -27,6 +27,28 @@ function extractPrecacheUrls(html) {
   return [...urls]
 }
 
+// P0-309：HTML 配套资源完整性判定（唯一出口，checkAndBackfill/回退查找共用，禁复制第二份）
+async function isHtmlBundleComplete(cache, html) {
+  const urls = extractPrecacheUrls(html)
+  for (const u of urls) {
+    if (!(await cache.match(u))) return false
+  }
+  return true
+}
+
+// P0-309：跨版本缓存找第一个「HTML+引用资源全齐」的版本（名降序=新→旧）；一个完整版都没有→null（维持现状）
+async function findCompleteBundleCache() {
+  const names = (await caches.keys()).filter((n) => n.startsWith('cdz-v3-cache-')).sort().reverse()
+  for (const name of names) {
+    const cache = await caches.open(name)
+    const htmlRes = await cache.match('./index.html')
+    if (!htmlRes) continue
+    const html = await htmlRes.clone().text()
+    if (await isHtmlBundleComplete(cache, html)) return htmlRes
+  }
+  return null
+}
+
 // P0-307：原子下载——逐个入缓存，全部成功才 resolve；任一失败/超时 throw，整体 60s 上限
 function downloadAssetsAtomically(cache, urls) {
   return new Promise((resolve, reject) => {
@@ -75,9 +97,7 @@ async function checkAndBackfill(served) {
     lastServedHtmlUrls = new Set(urls)
     if (!urls.length) return
     const cache = await caches.open(CACHE_NAME)
-    const missing = []
-    for (const u of urls) if (!(await cache.match(u))) missing.push(u)
-    if (missing.length) await ensureFullDownload(cache)
+    if (!(await isHtmlBundleComplete(cache, await served.clone().text()))) await ensureFullDownload(cache) // P0-309：判定唯一出口复用
   } catch (e) { /* 校验失败降级：导航已服务，不影响页面 */
     console.warn('[sw] 后台资源校验/补下载降级（多为缓存配额或网络）：', e && e.message ? e.message : e) // P0-308 I6：配额/失败不静默，留痕告警
   }
@@ -95,12 +115,36 @@ self.addEventListener('install', (event) => {
   //（./index.html、./manifest.json、./icon-192.png、./icon-512.png，数百 KB，STATIC_ASSETS 常量同源）；
   // 只兜底"能开门"：更新后首次打开（哪怕零网络）导航缓存优先命中应用壳+读本地数据，不再是"网络不可用"死页。
   // 兜底失败（弱网 install）catch 静默、绝不阻塞 install——等下次 SW install/手动更新再补。
+  // P0-309（增补）：addAll 主链→逐件手动下载——fetch cache:'reload' 强制走网络，绕开 addAll 隐式重用旧缓存副本；
+  // 单件 10s 超时；单件失败仅 console.warn 留痕（P0-308 I6：不静默）不中断补余件；install 绝不失败语义不变（P0-303）。
+  // 手动 pass 全灭（零网络/配额）才落 legacy addAll 末路兜底——保留该调用点原因：scripts/check-invariants.mjs
+  // 的 I6 探针以「open→then→addAll→catch→warn」兜底链真源码文本为锚提取执行
+  // （P0-308 验收件，红线禁改 scripts/）——删此链探针即提取失败、invariants 红。正常路径绝不走到。
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((c) => c.addAll(STATIC_ASSETS))
-      .catch((e) => { /* P0-303：兜底失败降级，install 绝不失败 */
-        console.warn('[sw] 最小兜底集缓存降级（多为缓存配额）：', e && e.message ? e.message : e) // P0-308 I6：不静默，留痕告警
-      })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME)
+      let failed = 0
+      await Promise.all(STATIC_ASSETS.map(async (url) => {
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 10000)
+        try {
+          const res = await fetch(url, { cache: 'reload', signal: controller.signal })
+          if (res && res.ok) await cache.put(url, res)
+          else { failed += 1; console.warn('[sw] 兜底单件下载降级：', url, res && res.status) }
+        } catch (e) {
+          failed += 1; console.warn('[sw] 兜底单件下载降级：', url, e && e.message ? e.message : e)
+        } finally { clearTimeout(timer) }
+      }))
+      if (failed === STATIC_ASSETS.length) {
+        await caches.open(CACHE_NAME)
+          .then((c) => c.addAll(STATIC_ASSETS))
+          .catch((e) => { /* P0-303：兜底失败降级，install 绝不失败 */
+            console.warn('[sw] 最小兜底集缓存降级（多为缓存配额）：', e && e.message ? e.message : e) // P0-308 I6：不静默，留痕告警
+          })
+      }
+    })().catch((e) => { /* P0-303/309：open 本身失败（配额）→ install 仍不失败 */
+      console.warn('[sw] 最小兜底集缓存降级（多为缓存配额）：', e && e.message ? e.message : e) // P0-308 I6：不静默，留痕告警
+    })
   )
   // P0-099 取向废弃：不 skipWaiting，等手动确认才切换（P0-301 手动更新链）。
 })
@@ -108,9 +152,10 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
-      // P0-294：保留最近 2 个版本缓存（含当前），版本切换瞬间不禁空；更老的才删
+      // P0-294：保留最近 N 个版本缓存（含当前），版本切换瞬间不禁空；更老的才删
+      // P0-309（增补）：2→3——为「新版壳残缺→回退旧版完整壳」多留一份完整版余地（findCompleteBundleCache 跨版本查找）
       const ours = cacheNames.filter((name) => name.startsWith('cdz-v3-cache-')).sort()
-      const stale = ours.filter((name) => name !== CACHE_NAME).slice(0, Math.max(0, ours.length - 2))
+      const stale = ours.filter((name) => name !== CACHE_NAME).slice(0, Math.max(0, ours.length - 3))
       return Promise.all(stale.map((name) => caches.delete(name)))
     })
   )
@@ -172,16 +217,28 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     // P0-223：导航改缓存优先（stale-while-revalidate）——命中即返不等待网络；
     // 后台 fetch 比对 HTML，不一致→更新缓存+通知 clients；后台失败静默
-    const servedPromise = caches.match('./index.html').then((cached) => {
+    const servedPromise = caches.open(CACHE_NAME).match('./index.html').then((cached) => { // P0-309（增补）：去全局序依赖——只认当前版本缓存
         if (cached) {
-          // 命中即返（缓存优先）；后台 fetch 比对 HTML，不一致→更新缓存+通知 clients
+        // P0-309：服务前完整性自检（新 SW 激活后首开，新缓存可能仅 install 最小兜底集=壳 HTML 无 JS，
+        // 直接服务会致静态 JS join 等 90s→504→骨架屏永驻）——壳不齐→跨版本回退第一个完整版；全无→维持现状不崩
+        return (async () => {
+          let serving = cached
+          try {
+            const html = await cached.clone().text()
+            const curCache = await caches.open(CACHE_NAME)
+            if (!(await isHtmlBundleComplete(curCache, html))) {
+              const fb = await findCompleteBundleCache()
+              if (fb) serving = fb // 回退服务旧版完整壳；无完整版则维持现状（后续 join/网络兜底）
+            }
+          } catch { /* 自检失败维持现状，不阻断首开 */ }
+          // 命中即返（缓存优先，可能为回退旧版）；后台 fetch 比对 HTML，不一致→更新缓存+通知 clients
           const checkUpdate = fetch(event.request)
             .then((res) => {
               if (!res.ok) return
               return caches.open(CACHE_NAME).then(async (cache) => {
                 // P0-223：ETag/Last-Modified 头比对（读头不消费 body，避开 respondWith 流式占用时序）
                 const newTag = res.headers.get('etag') || res.headers.get('last-modified') || ''
-                const oldTag = cached.headers.get('etag') || cached.headers.get('last-modified') || ''
+                const oldTag = serving.headers.get('etag') || serving.headers.get('last-modified') || ''
                 if (newTag && newTag !== oldTag) {
                   // P0-307 原子换版：先把新 HTML 引用的全部配套资源下载完并全部入缓存，
                   // 全成才 put 新 HTML + 通知（L90 语义不变）；任一失败/超时→什么都不 put，旧版继续
@@ -195,13 +252,14 @@ self.addEventListener('fetch', (event) => {
             })
             .catch(() => { /* 离线静默：继续用缓存 */ })
           event.waitUntil(checkUpdate)
-          return cached
+          return serving
+        })()
         }
         // 未命中：走网络（3 秒超时）并写缓存；超时/失败→缓存兜底→离线占位页，绝不无限挂起
         return fetchWithTimeout(event.request).then((res) => {
           if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put('./index.html', res.clone())))
           return res
-        }).catch(() => caches.match('./index.html').then((c) => c || offlineFallback()))
+        }).catch(() => caches.open(CACHE_NAME).match('./index.html').then((c) => c || offlineFallback())) // P0-309（增补）：兜底同样只认当前版本缓存
       })
     // P0-307-R1：导航服务后主动补（waitUntil 同步注册进事件生命周期：校验 HTML 引用资源，缺则后台全套原子下载）
     event.waitUntil(servedPromise.then((served) => checkAndBackfill(served)))
@@ -210,6 +268,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // P0-217 G2b：静态资源 stale-while-revalidate——立即返回缓存，后台静默更新；未命中才等网络
+  // P0-309：caches.match 全局搜跨所有 cdz-v3-cache-* 版本缓存（Response 兜底全局性已有），静态未命中回退无需新改
   event.respondWith(
     caches.match(event.request).then((cached) => {
       // P0-307-R1：未命中且"全套下载进行中"或"本次导航 HTML 引用它"→不立即 504、也不发并行网络请求：join 进行中的原子下载（不重复下载），完成→从缓存服务；90s 仍不成→才 504

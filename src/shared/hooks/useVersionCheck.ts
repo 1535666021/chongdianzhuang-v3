@@ -128,7 +128,13 @@ export function useVersionCheck() {
     phaseRef.current = 'downloading'
     setUpdatePhase('downloading')
     setUpdateProgress(null)
-    const ok = await runSilentDownloadBody((done, total) => setUpdateProgress({ done, total }))
+    let ok = false
+    try {
+      ok = await runSilentDownloadBody((done, total) => setUpdateProgress({ done, total }))
+    } catch {
+      // P0-309（增补六①）：下载链异常兜底——异常（如下载中 storage 配额错误未被内层捕获）落 failed 相位走既有失败提示
+      ok = false
+    }
     phaseRef.current = ok ? 'ready' : 'failed'
     setUpdatePhase(ok ? 'ready' : 'failed')
     if (!ok) useUIStore.getState().showToast('新版本下载失败，下次刷新自动重试', 'error')
