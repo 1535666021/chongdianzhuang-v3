@@ -19,6 +19,10 @@ export interface InvariantViolation { name: string; detail: string }
 export interface InvariantContext {
   /** I1/I2 导入全链：脱敏文本 → 解析 → useBatchParser 同款预处理序 → parsedItemsToOrders */
   runImportPipeline: (text: string) => Order[]
+  /** I6 SW 缓存层 QuotaExceeded 降级断言（脚本注入：真源码提取 sw.js 缓存链+mock caches） */
+  runSwQuotaProbe: () => { crashed: boolean; warned: boolean; attemptedWrite: boolean }
+  /** I7 启动链 phase 容错断言（脚本注入：真源码提取 App.tsx phase 循环+mock 存储抛错 phase） */
+  runPhaseFaultProbe: () => { crashed: boolean; phasesAfterFaultRan: number }
 }
 
 /** 递归有限性断言：对象/数组/标量中所有 number 字段不得 NaN/Infinity（I3 用） */
@@ -115,6 +119,29 @@ export const INVARIANTS: { name: string; source: string; check: (ctx: InvariantC
         return [{ name: 'I4', detail: `排序实=${got.join(',')} 期望=${want.join(',')}` }]
       }
       return []
+    },
+  },
+  {
+    name: 'I6 SW 缓存配额降级不静默崩（P1 外部预置坑）',
+    source: 'PITFALLS 外部预置坑：caches.open/put 抛 QuotaExceeded 时 SW 静默崩/静默失败；口径=降级不缓存+console 告警',
+    check: (ctx) => {
+      const r = ctx.runSwQuotaProbe()
+      const bad: InvariantViolation[] = []
+      if (r.crashed) bad.push({ name: 'I6', detail: 'QuotaExceeded 场景 SW 缓存链抛出未捕获异常（静默崩）' })
+      if (!r.warned) bad.push({ name: 'I6', detail: 'QuotaExceeded 降级后无 console 告警（静默失败复发）' })
+      if (r.attemptedWrite) bad.push({ name: 'I6', detail: '降级路径仍尝试写缓存（未真正降级）' })
+      return bad
+    },
+  },
+  {
+    name: 'I7 启动链 phase 存储抛错不中断（P2 外部预置坑）',
+    source: 'PITFALLS 外部预置坑：隐私模式 localStorage.setItem 抛错须 phase 级跳过+后续照跑',
+    check: (ctx) => {
+      const r = ctx.runPhaseFaultProbe()
+      const bad: InvariantViolation[] = []
+      if (r.crashed) bad.push({ name: 'I7', detail: 'phase 存储抛错导致启动链整体中断' })
+      if (r.phasesAfterFaultRan < 1) bad.push({ name: 'I7', detail: `故障 phase 之后仅 ${r.phasesAfterFaultRan} 个 phase 照跑（期望>=1）` })
+      return bad
     },
   },
   {

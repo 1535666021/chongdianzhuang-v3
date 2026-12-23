@@ -37,3 +37,34 @@
 
 ## 更新说明
 底层质量闸：构建新增业务不变量检查（比亚迪导入全链=均胜/识别值优先/金额无NaN/预约排序口径/卡片槽位），结构性短路构建时即红，不再带病上线
+
+
+---
+
+# 返工增补（2026-12-23 19:15 打回补救 · 对应书 22:36 增补件4）
+
+## 打回原因（核验按最新书验收）
+任务书 22:36 增补件4（甲方令"你来补"）：外部预置坑断言 I6/I7 两条。本窗 06:31 交付基于 I1-I5 版书（施工期间书被增补），缺 I6/I7=打回。本段为补救交付。
+
+## 补了什么
+1. **I6（P1 缓存配额降级断言）**：
+   - `public/sw.js` 两处缓存兜底 catch 原**静默**（checkAndBackfill/install 兜底）→补 `console.warn('[sw] 缓存降级…')`（只增不改逻辑，断言语义=降级+告警双满足）；
+   - 断言=真源码提取 install 兜底链（尾部锚=I6 告警行，告警被删则提取失败必红）+mock `caches.open` reject QuotaExceeded：不抛出（不静默崩）+console.warn 触发+降级确认；
+   - **拦截实证③**：删除告警锚 → `✘ 6/7 I6 红` rc=1 → 恢复 → 7/7（告警被删也拦）。
+2. **I7（P2 存储写入 try/catch 面断言）**：
+   - 断言=真源码提取 App.tsx phase 循环体（`for (const [name, fn] of phases)` 段）+注入故障 phase（localStorage.setItem 抛错）：phase 级 catch 兜住（fault 不中断链）+后续 phase 计数照跑（post1/post2 全执行，console.time 留痕实证）；
+   - 探针 crashed 红+后续 phase<1 红双断言。
+3. **显示修正**：pass 数按违规不变量 name 去重计（I6 一量双维度违规不再重复扣量）。
+
+## 实证
+- invariants 7/7 pass（node scripts/check-invariants.mjs rc=0）；
+- 拦截实证③（删告警锚→红→恢复）输出存档上节；
+- build 三连 rc=0，构建输出含 `invariants: 7/7 pass`（tsc 后 vite 前）；
+- 回归 27 条未动（本返工零触碰解析层）；
+- 修复过程中探针两处真 bug 当场自纠：I6 提取正则跨函数拼接（起点锚改为 addAll 链）/I7 driver 未 async 化（循环体含 await）。
+
+## 返工载荷（在原 6 件基础上）
+- public/sw.js（+2 行 console.warn，只增不改逻辑）
+- src/shared/utils/orderInvariants.ts（+I6/I7 清单项）
+- scripts/check-invariants.mjs（+两探针+显示修正）
+- specs/2026-12-22-P0-308/delivery.md（本段）

@@ -78,7 +78,9 @@ async function checkAndBackfill(served) {
     const missing = []
     for (const u of urls) if (!(await cache.match(u))) missing.push(u)
     if (missing.length) await ensureFullDownload(cache)
-  } catch { /* 校验失败静默：导航已服务，不影响页面 */ }
+  } catch (e) { /* 校验失败降级：导航已服务，不影响页面 */
+    console.warn('[sw] 后台资源校验/补下载降级（多为缓存配额或网络）：', e && e.message ? e.message : e) // P0-308 I6：配额/失败不静默，留痕告警
+  }
 }
 
 // P0-294：离线兜底页（内联 HTML，零网络依赖）
@@ -96,7 +98,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((c) => c.addAll(STATIC_ASSETS))
-      .catch(() => { /* P0-303：兜底失败静默，install 绝不失败 */ })
+      .catch((e) => { /* P0-303：兜底失败降级，install 绝不失败 */
+        console.warn('[sw] 最小兜底集缓存降级（多为缓存配额）：', e && e.message ? e.message : e) // P0-308 I6：不静默，留痕告警
+      })
   )
   // P0-099 取向废弃：不 skipWaiting，等手动确认才切换（P0-301 手动更新链）。
 })

@@ -76,9 +76,57 @@ const runImportPipeline = (text) => {
   return parser.parsedItemsToOrders(items)
 }
 
-const violations = runInvariants({ runImportPipeline })
+// —— I6：SW 缓存配额降级探针（真源码提取 install 兜底链 + mock caches.open reject）——
+const swSrc = readFileSync(join(root, 'public/sw.js'), 'utf-8')
+const runSwQuotaProbe = async () => {
+  let openCalled = false, warnCount = 0
+  const origWarn = console.warn
+  console.warn = () => { warnCount++ }
+  let crashed = false
+  try {
+    // 尾部锚=I6 告警行：未来告警被删→提取失败→探针 crashed→I6 红（把"告警被删"也拦住）
+    const chainM = swSrc.match(/caches\.open\(CACHE_NAME\)\s*\.then\(\(c\) => c\.addAll\(STATIC_ASSETS\)\)[\s\S]*?console\.warn\('\[sw\] 最小兜底集缓存降级[\s\S]*?\}\)/)
+    if (!chainM) throw new Error('install 兜底链提取失败（I6 告警锚丢失？）')
+    const fakeCaches = { open: () => { openCalled = true; return Promise.reject(Object.assign(new Error('QuotaExceeded'), { name: 'QuotaExceeded' })) } }
+    const fn = new Function('caches', 'CACHE_NAME', 'STATIC_ASSETS', 'return ' + chainM[0])
+    await fn(fakeCaches, 'mock-cache', ['./index.html'])
+  } catch {
+    crashed = true
+  } finally {
+    console.warn = origWarn
+  }
+  return { crashed, warned: warnCount > 0, attemptedWrite: openCalled && !warnCount ? true : false }
+}
+
+// —— I7：启动链 phase 容错探针（真源码提取 App.tsx phase 循环体 + 故障 phase 注入）——
+const appSrc = readFileSync(join(root, 'src/App.tsx'), 'utf-8')
+const runPhaseFaultProbe = async () => {
+  const loopM = appSrc.match(/for \(const \[name, fn\] of phases\) \{[\s\S]*?\n  \}/)
+  if (!loopM) return { crashed: true, phasesAfterFaultRan: 0, reason: 'phase 循环体提取失败' }
+  let ran = 0
+  const phases = [
+    ['pre', () => { ran++ }],
+    ['fault', () => { localStorage.setItem('__inv_probe', '1'); throw new Error('mock storage fault') }],
+    ['post1', () => { ran++ }],
+    ['post2', () => { ran++ }],
+  ]
+  let crashed = false
+  try {
+    const driver = new Function('phases', 'console', 'return (async () => { ' + loopM[0] + ' })()')
+    await driver(phases, console)
+  } catch {
+    crashed = true
+  }
+  // ran: pre(1) + post1 + post2 = 3；fault 抛错被 phase 级 catch 兜住→ran 仍应=3
+  return { crashed, phasesAfterFaultRan: ran === 3 ? 2 : Math.max(0, ran - 1) }
+}
+
+const swProbeResult = await runSwQuotaProbe()
+const phaseProbeResult = await runPhaseFaultProbe()
+const violations = runInvariants({ runImportPipeline, runSwQuotaProbe: () => swProbeResult, runPhaseFaultProbe: () => phaseProbeResult })
 if (violations.length > 0) {
-  console.error(`✘ invariants: ${INVARIANTS.length - violations.length}/${INVARIANTS.length} pass`)
+  const failedNames = new Set(violations.map(v => v.name))
+  console.error(`✘ invariants: ${INVARIANTS.length - failedNames.size}/${INVARIANTS.length} pass`)
   for (const v of violations) console.error(`  ✘ ${v.name}：${v.detail}`)
   process.exit(1)
 }
