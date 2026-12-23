@@ -23,6 +23,7 @@
 | 存储 | zustand stores 7 个 | shared/storage 14 个 localStorage 适配器 | stores/+shared/storage/ |
 | 数据常量 | 价表/品牌/平台/政策 | constants/ 64 文件外置；费率唯一 PLATFORM_FEE_RATE；成本唯一 findCostPrice；归属唯一 company.ts；补桩别管米数别管 | constants/ |
 | 路由/外壳 | routes/ + App.tsx | 底部 5 Tab；启动链/骨架屏/学习映射挂 App | routes/+App.tsx |
+| 更新链/网络门 | App.tsx:76-79 mount 自动查更；ready 卡 App.tsx:199 handleUpdate | **查更+下载唯一门 isAllowedNetwork 双门**（useVersionCheck.ts:40-58=isWifiNow:28-37 蜂窝拒+网关探测；checkVersion 第一门 :119-121 零请求零提示；startSilentDownload 再过门 :97-101）；SW PRECACHE 仅响应页面 PRECACHE_NOW（sw.js:120-124）；SW NEW_VERSION 不触发自动检查（App.tsx:136）；**已知口子：SW 导航后台 ETag 比对无网络门（sw.js:163-196），线上发新版时蜂窝/非家庭网亦自动全套下载（P0-307 原子换版触发，待立项堵）** | useVersionCheck.ts+sw.js+App.tsx |
 
 **双轨过渡带（唯一没做到"一门"的已知债，V4 收敛）**：
 - platformName↔platform（老 28 文件）、appointmentFrom/To↔appointmentDate（legacy 锚点）——读出口全为"|| 回退"；
