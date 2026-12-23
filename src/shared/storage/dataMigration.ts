@@ -20,7 +20,12 @@ export function backupLocalData(): void {
       if (value !== null) backup[key] = value
     }
   }
-  sessionStorage.setItem(UPDATE_BACKUP_KEY, JSON.stringify(backup))
+  try {
+    sessionStorage.setItem(UPDATE_BACKUP_KEY, JSON.stringify(backup))
+  } catch (error) {
+    // P0-309（增补六②）：备份失败（如 5MB 配额）绝不阻塞更新链，仅告警留痕
+    console.warn('backupLocalData 降级（sessionStorage 配额）：', error)
+  }
 }
 
 export function migrateData(): void {
