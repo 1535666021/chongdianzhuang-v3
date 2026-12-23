@@ -18,6 +18,7 @@
 6. **下载链兜底 catch（src 微改许可以下三文件为限）**：①useVersionCheck.ts startSilentDownload 的 `await runSilentDownloadBody(...)` 包 try/catch——catch 走 phase='failed'+toast 既有失败路径（依据：dataMigration.ts backupLocalData 全量备份进 sessionStorage 有 5MB 上限，订单量大时 QuotaExceededError→下载 UI 永久卡 downloading 相位死锁）；②dataMigration.ts backupLocalData 的 sessionStorage.setItem 包 try/catch（备份失败不阻断下载，console.warn 留痕）。
 7. **持久存储申请**：main.tsx SW 注册后 fire-and-forget 调 navigator.storage?.persist()?.catch(()=>{})——防 Android 磁盘压力 LRU 驱逐 localStorage 订单数据；禁 await 阻塞启动。
 8. **updateViaCache:'none'**：main.tsx register('./sw.js', { updateViaCache: 'none' })——GitHub Pages 无法配 no-cache 头的平台限制对策，SW 字节比对绕过 HTTP 缓存，新版发现不再延迟约 10 分钟。
+9. **install 兜底集 addAll→手动下载（cache:'reload'）**：sw.js install 段把 caches.addAll(STATIC_ASSETS) 改手动逐条 fetch(url,{cache:'reload',signal})+cache.put（与 P0-306-R1 手动并发同精神，可抽共用下载器；单资源超时 10s、失败静默不阻塞 install 语义不变）。依据：progressivewebapps.com 官方级对照「use cache:'reload' for unhashed URLs so a stale HTTP-cache copy never gets precached」——无 hash 文件（index.html/图标）被 GitHub Pages ~10min HTTP 缓存污染 precache 的隐患（web_search:58#1）。
 
 ## 红线
 src/ 仅许 useVersionCheck.ts/main.tsx/dataMigration.ts 三文件防御性微改（限第6/7/8条范围），其余照旧禁碰；不碰 304-R2 载荷两文件；不改 307-R1 join/307 原子换版/306 下载链语义（只加回退层）；install 兜底集语义不动（install addAll 失败静默不阻塞照旧）；单轮交付三件套缺一=未交付。
@@ -32,6 +33,7 @@ src/ 仅许 useVersionCheck.ts/main.tsx/dataMigration.ts 三文件防御性微�
 - persist()：fire-and-forget（无 await）+catch 静默；
 - updateViaCache：register 第二参数静态对拍；
 - diff 范围扩为 public/sw.js + src/main.tsx + src/shared/hooks/useVersionCheck.ts + src/shared/storage/dataMigration.ts 四文件（releaseNotes 1 行可选）。
+- install 手动下载：静态对拍无 addAll 残留+cache:'reload' 逐条+失败静默语义保持+build 三连过。
 
 ## 交付
 分支 task/2026-12-24-P0-309-sw-fallback（基于 main 最新建）+ specs/2026-12-24-P0-309-sw-fallback/delivery.md（附举证清单）+ 面板翻牌「已交付待验」。
@@ -43,3 +45,4 @@ main @8c1a3bfab7（发书 12-24 05:31 对拍 HEAD 无推进）
 2026-12-24 监理签发（甲方 05:30「修」令；根因实证=线上 sw.js 注入清单 7 项即单包全资产不缺件，洞=激活后首开无旧版回退）。
 增补（12-24 05:35 监理全网对照+全量复核后）：遍历顺序以当前版本优先（SHA 序无时间语义）；兜底路径同过完整性校验；activate 保留 -2→-3。依据：社区独立项目同款「不完整新缓存永不激活」模式与 vite-PWA 生态文章对拍。
 增补二（12-24 05:45 甲方令「必须抓出所有问题，重复抓」全量+全网穷尽复核后）：并入下载链 catch 死锁（sessionStorage 5MB 实锤）/navigator.storage.persist()（Android 磁盘压力 LRU 实证 web_search:54#6）/updateViaCache:'none'（GitHub Pages 无头可配的平台对策 web_search:54#17 旁证）。
+增补三（12-24 05:52 甲方令「国外也需对比」后）：install 兜底集改手动 cache:'reload' 下载（国外官方级对照新差距 1 项）。国外对照其余结论=架构决策全部对齐（不skipWaiting/SWR+ETag/版本化缓存名/activate清理），workbox navigateFallback 与无revision-precache 两个著名坑我们路线天然规避；增量precache(revision diff)为优化项不并入本单。
