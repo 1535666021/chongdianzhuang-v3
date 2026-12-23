@@ -20,7 +20,8 @@
 8. **updateViaCache:'none'**：main.tsx register('./sw.js', { updateViaCache: 'none' })——GitHub Pages 无法配 no-cache 头的平台限制对策，SW 字节比对绕过 HTTP 缓存，新版发现不再延迟约 10 分钟。
 9. **install 兜底集 addAll→手动下载（cache:'reload'）**
 10. **导航缓存匹配去全局序依赖（跨浏览器隐蔽 bug，sw.js:162/205）**：`caches.match('./index.html')` 改 `caches.open(CACHE_NAME).match('./index.html')`（未命中兜底同步改：先查当前 CACHE_NAME，再全局兜底）——依据：CacheStorage.keys() 顺序规范未定义，Chrome 实现=MRU（当前版恰排最前所以没炸），Firefox/Safari 若按创建序=导航永远服务最老版本 HTML（用户困在旧版）。静态资源分支的全局 match 保留（跨版本同 URL 资源兜底需要）。
-11. **persist() 加 persisted() 预检（细化增补二第7条）**：先 navigator.storage.persisted() 为 false 才 persist()，每会话至多一次显式申请（web_search:62#8 验收标准同款姿势）。：sw.js install 段把 caches.addAll(STATIC_ASSETS) 改手动逐条 fetch(url,{cache:'reload',signal})+cache.put（与 P0-306-R1 手动并发同精神，可抽共用下载器；单资源超时 10s、失败静默不阻塞 install 语义不变）。依据：progressivewebapps.com 官方级对照「use cache:'reload' for unhashed URLs so a stale HTTP-cache copy never gets precached」——无 hash 文件（index.html/图标）被 GitHub Pages ~10min HTTP 缓存污染 precache 的隐患（web_search:58#1）。
+11. **persist() 加 persisted() 预检（细化增补二第7条）**：先 navigator.storage.persisted() 为 false 才 persist()，每会话至多一次显式申请（web_search:62#8 验收标准同款姿势）。
+12. **persist() 拒绝时降级提示（甲方 05:55 规范对照表行5吸收）**：persist() resolve false 时 toast 提示「存储未持久化，手机空间不足时数据可能被清理」（每会话至多一次，sessionStorage 标记防重）；persisted() 已为 true 则跳过不提示。：sw.js install 段把 caches.addAll(STATIC_ASSETS) 改手动逐条 fetch(url,{cache:'reload',signal})+cache.put（与 P0-306-R1 手动并发同精神，可抽共用下载器；单资源超时 10s、失败静默不阻塞 install 语义不变）。依据：progressivewebapps.com 官方级对照「use cache:'reload' for unhashed URLs so a stale HTTP-cache copy never gets precached」——无 hash 文件（index.html/图标）被 GitHub Pages ~10min HTTP 缓存污染 precache 的隐患（web_search:58#1）。
 
 ## 红线
 src/ 仅许 useVersionCheck.ts/main.tsx/dataMigration.ts 三文件防御性微改（限第6/7/8条范围），其余照旧禁碰；不碰 304-R2 载荷两文件；不改 307-R1 join/307 原子换版/306 下载链语义（只加回退层）；install 兜底集语义不动（install addAll 失败静默不阻塞照旧）；单轮交付三件套缺一=未交付。
@@ -49,3 +50,4 @@ main @8c1a3bfab7（发书 12-24 05:31 对拍 HEAD 无推进）
 增补二（12-24 05:45 甲方令「必须抓出所有问题，重复抓」全量+全网穷尽复核后）：并入下载链 catch 死锁（sessionStorage 5MB 实锤）/navigator.storage.persist()（Android 磁盘压力 LRU 实证 web_search:54#6）/updateViaCache:'none'（GitHub Pages 无头可配的平台对策 web_search:54#17 旁证）。
 增补三（12-24 05:52 甲方令「国外也需对比」后）：install 兜底集改手动 cache:'reload' 下载（国外官方级对照新差距 1 项）。国外对照其余结论=架构决策全部对齐（不skipWaiting/SWR+ETag/版本化缓存名/activate清理），workbox navigateFallback 与无revision-precache 两个著名坑我们路线天然规避；增量precache(revision diff)为优化项不并入本单。
 增补四（12-24 05:58 甲方令「重复10遍」后）：全局 match 顺序依赖（规范未定义序，跨浏览器隐蔽 bug，改显式 CACHE_NAME）+persist() persisted() 预检。十遍扫描其余结论=已有防御全部正确或平台限制，见监理报告。
+增补五（12-24 05:58 甲方规范对照表核对后）：6 行规范对照全部一致；吸收 persist-false 降级提示为第12条（每会话一次 toast+sessionStorage 防重）。
