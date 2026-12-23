@@ -10,10 +10,11 @@
 - 纯增量只改 public/sw.js；禁碰 304-R2 载荷两文件（useBatchParser.ts/backfillBydJunsheng.ts）；禁碰 src/ 任何文件；真实数据禁入。
 
 ## 干什么
-1. **导航层前置完整性校验**：fetch handler navigate 分支服务缓存 HTML 前，对该 HTML extractPrecacheUrls→逐个 cache.match 自检；缺失→不服务新 HTML，改从 cdz-v3-cache-* 各版本缓存（按版本名新→旧）找第一个「HTML+其引用资源全齐」的版本服务（旧版回退）；一个完整版都没有→维持现状（join 等待/网络兜底），不崩即可。
+1. **导航层前置完整性校验**：fetch handler navigate 分支服务缓存 HTML 前，对该 HTML extractPrecacheUrls→逐个 cache.match 自检；缺失→不服务新 HTML，改从 cdz-v3-cache-* 各版本缓存找第一个「HTML+其引用资源全齐」的版本服务（旧版回退）**——校验顺序：当前 CACHE_NAME 优先，其余任意顺序；版本名=git SHA，字符串序无时间语义，禁当新旧依据**；一个完整版都没有→维持现状（join 等待/网络兜底），不崩即可。**导航未命中兜底（sw.js:205 caches.match('./index.html')）同样必须过本完整性校验——凡服务给页面的 HTML（命中服务+兜底两条路径）必须是完整版**。
 2. 后台补下载照旧：回退服务旧版的同时，checkAndBackfill/ensureFullDownload 照跑（语义不动）。
 3. 静态资源分支 join 失败 504 前的 caches.match(event.request) 本就全局跨缓存搜——保持现状，代码注释写明即可，无需新改。
-4. 完整性判定抽小函数与 checkAndBackfill 复用（禁复制第二份判定逻辑）；版本缓存遍历 caches.keys() 过滤 cdz-v3-cache- 前缀按名降序。
+4. 完整性判定抽小函数与 checkAndBackfill 复用（禁复制第二份判定逻辑）；版本缓存遍历 caches.keys() 过滤 cdz-v3-cache- 前缀。
+5. **activate 旧缓存保留数 ours.length-2→-3**（监理复核增补：缓存名=SHA 字符串序≠时间序，多留一个回退源，防误删较新可用版）。
 
 ## 红线
 不碰 src/；不碰 304-R2 载荷两文件；不改 307-R1 join/307 原子换版/306 下载链语义（只加回退层）；install 兜底集语义不动（install addAll 失败静默不阻塞照旧）；单轮交付三件套缺一=未交付。
@@ -33,3 +34,4 @@ main @8c1a3bfab7（发书 12-24 05:31 对拍 HEAD 无推进）
 
 ## 记录
 2026-12-24 监理签发（甲方 05:30「修」令；根因实证=线上 sw.js 注入清单 7 项即单包全资产不缺件，洞=激活后首开无旧版回退）。
+增补（12-24 05:35 监理全网对照+全量复核后）：遍历顺序以当前版本优先（SHA 序无时间语义）；兜底路径同过完整性校验；activate 保留 -2→-3。依据：社区独立项目同款「不完整新缓存永不激活」模式与 vite-PWA 生态文章对拍。
