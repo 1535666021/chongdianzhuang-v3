@@ -158,6 +158,7 @@ export interface OrderLike {
   brandName?: string
   orderNo?: string
   completeDate?: string
+  customCompleteTime?: string // P0-311：手改完成时间以改后为准
   actualInstallDate?: string
   createdAt?: number | string
 }
@@ -165,7 +166,8 @@ export interface OrderLike {
 export function ordersToSysRecords(orders: OrderLike[], month?: string): SysRecord[] {
   const out: SysRecord[] = []
   for (const o of orders) {
-    const tsRaw = o.completeDate || o.actualInstallDate || ''
+    // P0-311：手改完成时间以改后为准（customCompleteTime 日期段优先，对账归月跟改后）
+    const tsRaw = (o.customCompleteTime || '').slice(0, 10) || o.completeDate || o.actualInstallDate || ''
     const date = tsRaw
       ? excelDateToISO(tsRaw)
       : typeof o.createdAt === 'number'

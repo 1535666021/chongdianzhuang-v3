@@ -3,7 +3,7 @@ import { useOrderStore } from '@/stores/orderStore'
 import type { InstallType, Order, OrderFilter } from '@/types'
 import { extractAreaTag, extractTimeTag, extractAreaChain, matchAreaChain } from '@/shared/utils/groupTags'
 import { appointmentSortTs, isRangeAppointment, readAppointment } from '@/features/appointment/repository'
-import { resolveDoneDate } from '@/shared/utils/orderCalc'
+import { resolveDoneDate, resolveCompleteTime } from '@/shared/utils/orderCalc'
 import { todayLocal } from '@/constants/availableWindow' // P0-228
 
 export type TagMode = 'region' | 'time'
@@ -74,14 +74,15 @@ export function sortOrders(orders: Order[], filter?: OrderFilter): Order[] {
   const today = todayLocal() // P0-228：本地时区（预约排序今日置顶判定，比较逻辑不动）
 
   return [...orders].sort((a, b) => {
-    // P0-302：已完成页完工排序——天级倒序（今天在上）；同天按完工时刻（completionDateTime 本地 HH:mm）倒序（晚的在上）；
+    // P0-302+P0-311：已完成页完工排序——天级倒序（今天在上，天级键=resolveDoneDate 已含手改口径）；同天按完工时刻（resolveCompleteTime 唯一出口，本地 HH:mm）倒序（晚的在上）；
     // 无时刻字段→同天回退原口径（返回0维持稳定排序）；resolveDoneDate 链与统计/对账口径零触碰
     if (sortBy === 'completeDate') {
       const aDay = (resolveDoneDate(a) || '').slice(0, 10)
       const bDay = (resolveDoneDate(b) || '').slice(0, 10)
       if (aDay !== bDay) return aDay < bDay ? -direction : direction // desc：天晚在前
-      const aTime = (a.completionDateTime || '').slice(11, 16)
-      const bTime = (b.completionDateTime || '').slice(11, 16)
+      // P0-311：同天时刻键走唯一出口（手改以改后时刻为准）
+      const aTime = (resolveCompleteTime(a) || '').slice(11, 16)
+      const bTime = (resolveCompleteTime(b) || '').slice(11, 16)
       if (aTime && bTime && aTime !== bTime) return aTime < bTime ? -direction : direction // desc：同天晚完工在前
       return 0
     }

@@ -74,10 +74,11 @@ export default function AppointmentModal({ order, onClose }: Props) {
 
           <div>
             <label className="text-xs mb-1 block" style={{ color: 'var(--color-text-secondary)' }}>预约日期（起 ~ 止，区间内任选一天）</label>
+            {/* P0-311增补一：删两处 min——支持过去日期补录（甲方19:01令）；默认日期=当天逻辑不动（initDate 现状）；过去单"已过期N天"属预期 */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input type="date" value={from} min={getTodayLocal()} onChange={(e) => setFrom(e.target.value)} className="modal-input" style={{ flex: 1 }} />
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="modal-input" style={{ flex: 1 }} />
               <span style={{ color: 'var(--color-text-secondary)', flexShrink: 0 }}>~</span>
-              <input type="date" value={to} min={from || getTodayLocal()} onChange={(e) => setTo(e.target.value)} className="modal-input" style={{ flex: 1 }} />
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="modal-input" style={{ flex: 1 }} />
             </div>
             <p style={{ fontSize: 12, color: 'var(--color-text-aux)', marginTop: 4 }}>止日留空=与开始同日（单日预约）</p>
             {from && to && to >= from && (

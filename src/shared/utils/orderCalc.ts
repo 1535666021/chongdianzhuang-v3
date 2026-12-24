@@ -128,6 +128,7 @@ type OrderFinancialSource = {
   actualInstallDate?: string
   appointmentDate?: string
   completeDate?: string
+  customCompleteTime?: string // P0-311：手改完成时间（天级口径归月对账联动用）
   createdAt: number
   customerPrice?: number
   materialCost?: number
@@ -140,7 +141,7 @@ type OrderFinancialSource = {
 }
 
 /** P0-182：完工口径归一——本函数与 resolveDoneDate 同链（actualInstallDate→completeDate→createdAt），内部直调，禁再引入 appointmentDate */
-export function getOrderBusinessDate(order: Pick<OrderFinancialSource, 'actualInstallDate' | 'completeDate' | 'createdAt'>) {
+export function getOrderBusinessDate(order: Pick<OrderFinancialSource, 'actualInstallDate' | 'completeDate' | 'createdAt' | 'customCompleteTime'>) {
   return resolveDoneDate(order)
 }
 
@@ -427,10 +428,19 @@ export function calcInstallFee(packageMeters: number): number {
 }
 
 /**
+ * P0-311：完成时间唯一出口——手改优先（customCompleteTime），未改沿用系统完工时刻（completionDateTime）；禁散点直读旧字段
+ */
+export function resolveCompleteTime(order: { customCompleteTime?: string; completionDateTime?: string }): string {
+  return order.customCompleteTime || order.completionDateTime || ''
+}
+
+/**
  * P0-167：已完成域统一日期口径——实际完工日优先
  * 回退链 actualInstallDate → completeDate → createdAt（不沉底），一处定义多处用
+ * P0-311：手改完成时间以改后为准——customCompleteTime 日期段置顶，天级口径（分组/排序/月报归月/对账）全跟改后
  */
-export function resolveDoneDate(order: { actualInstallDate?: string; completeDate?: string; createdAt?: number }): string {
+export function resolveDoneDate(order: { actualInstallDate?: string; completeDate?: string; createdAt?: number; customCompleteTime?: string }): string {
+  if (order.customCompleteTime) return order.customCompleteTime.slice(0, 10)
   if (order.actualInstallDate) return order.actualInstallDate
   if (order.completeDate) return order.completeDate
   if (order.createdAt) {

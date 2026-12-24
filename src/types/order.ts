@@ -37,6 +37,8 @@ export interface Order extends BaseEntity {
   completeDate?: string
   /** P0-302：点完工时刻（本地时区 YYYY-MM-DD HH:mm），已完成页按天+时分倒序用 */
   completionDateTime?: string
+  /** P0-311：手改完成时间（本地时区 YYYY-MM-DD HH:mm），空=未改沿用 completionDateTime；改过以改后为准，全库消费走 resolveCompleteTime 唯一出口 */
+  customCompleteTime?: string
   /** P0-304：原始备注全文留存（解析留痕，一字不丢；不上卡片展示） */
   rawRemark?: string
   /** P0-304：地址待整理隔离标记（rawText 缺失的存量单靠此标；其余派生判定自修复） */
