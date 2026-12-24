@@ -38,6 +38,8 @@
 
 | P0-309 SW激活后首开卡死根治（导航完整性校验+旧版缓存回退） | 67944f3（合并分支@b88635fd093a，API直过） | 复验全过（05:21真机复发卡骨架屏·甲方05:30令「修」——14:24弱网卡启动类正式立项）：①diff恰4文件=验收口径（sw.js+main.tsx+useVersionCheck.ts+dataMigration.ts）②回退层面核：isHtmlBundleComplete全文件1定义唯一出口[与checkAndBackfill共用]/findCompleteBundleCache跨版本查首个完整壳全无返回null维持现状/activate保留-3/导航两处caches.open(CACHE_NAME).match去全局序/install主链改手动cache:reload逐件+legacy addAll仅I6锚1处③src三微改grep实证：useVersionCheck try包runSilentDownloadBody走failed相位/dataMigration备份try/catch+warn[5MB配额不阻断]/main.tsx updateViaCache:none+persisted(）预检+cdz_persist_warned守门+fire-and-forget无await④三连0错+闸7/7（legacy链对308 I6探针回归实证=兼证308闸对新SW存活）；stub四场景采信施工存档（未自跑，披露）；观察记监理：㈠findCompleteBundleCache注释"按名降序新→旧"措辞误导——SHA字符串序无时间语义[书禁当依据]，功能无害任一早版完整壳皆可服务，建议下轮顺手修注释㈡legacy addAll末路链为保I6探针锚保留[红线禁碰scripts/]，施工已自请：监理更新探针锚后下轮可删；合并67944f349d5f API直过；部署run 51455594119 success；version.json对拍67944f3（构建06:42:01+08）|
 
+| P0-310 SW更新网络门（流量零更新零后台流量） | 复验中@18:40（已部署230b339，待甲方真机走查=书载核心验收项） | 复验全过（16:43已预约页弱5G 1-8KB/s刷新卡死6次·甲方17:20令「今晚必须解决」）：①diff恰2文件=验收口径（sw.js+App.tsx，useVersionCheck零改复用isAllowedNetwork）②门机制面核：updateGate默认closed(L76)/SET_UPDATE_GATE监听(L174)/门控四路[补下载L104/后台ETag比对+307原子换版L179,249/SWR刷新L301]/PRECACHE_NOW双保险L180带failedReason/App挂载postMessage(L88)+visibilitychange重同步(L93-4)③不过门原则=缓存优先本地服务照常用（甲方复制/点击恢复前提）④三连0错+闸7/7；**施工披露并修复309已销号码真bug**：caches.open(CACHE_NAME).match漏Promise过渡→TypeError使导航缓存优先全废裸走网络（=甲方12-24晨蜂窝刷新转圈半个根因），310内最小diff修2处[.then(c=>c.match)]，处置得当采信；**核验窗自报漏检**：309复验grep到锚未验链路可执行性漏此bug，按计分制属本窗坑待监理扣；stub四场景采信施工存档（vm沙箱全真源码驱动，未自跑，披露）；合并230b339952 API直过；部署run 51566459129 success；version.json对拍230b339；待甲方飞行模式走查：飞行模式开App秒开本地+蜂窝刷新不转圈→绿翻✅ |
+
 
 ### 待办
 - P0-247 v4/249：甲方裁暂停（不提示不重提）；P0-248 待施工；V4 优化单挂起等甲方补图。
