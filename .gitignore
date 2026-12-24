@@ -1,3 +1,10 @@
 node_modules/
 dist/
 .git/
+
+# P0-319：Capacitor 壳工程构建产物/机器相关（不入库）
+android/build/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/.idea/

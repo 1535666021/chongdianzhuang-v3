@@ -9,12 +9,13 @@ const appVersion = process.env.GITHUB_SHA?.slice(0, 7)
   || Date.now().toString()
 
 // P0-099：构建时间注入（"我的"页版本区块 + 启动日志）
-const appBuildTime = new Date().toLocaleString('zh-CN')
+const appBuildTime = process.env.VITE_APP_BUILD_TIME || new Date().toLocaleString('zh-CN') // P0-319：可复现构建覆盖（env 缺省=原行为）
 
 export default defineConfig({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
+    __APP_SHELL__: JSON.stringify(process.env.VITE_APP_SHELL === 'true'), // P0-319：APK壳构建标记（env 缺省=false）
     __APP_BUILD_TIME__: JSON.stringify(appBuildTime),
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
     'import.meta.env.VITE_APP_BUILD_TIME': JSON.stringify(appBuildTime),
