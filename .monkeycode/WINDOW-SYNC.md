@@ -16,7 +16,6 @@
 
 | 单号 | 现在该谁 | 要干什么 | 东西在哪 | 状态 |
 | P0-311-R1 | 第二施工队（自由接单自标） | 完成时间行内编辑器加宽（甲方19:50令+截图实证：tag-input 写死 width:52px 切数字）——新专用类日期框≥9.5em/时刻框≥5.5em/字号14px+容器可换行；禁动原 tag-input 类（全站共用）；仅 CardCompleteTimeRow 编辑态 | TASK.md+delivery: specs/2026-12-24-P0-311-R1-ct-editor-width/delivery.md ｜ 分支 task/2026-12-24-P0-311-R1-ct-editor-width@7687aabcfa60 | 已交付待验@12-24 19:58 |
-| P0-312 | 第二施工队（自由接单自标） | 订单搜索全方位化（甲方19:39/19:42令「随便怎么搜都必须跳出对应单，数字哪怕一位，全方面」）：filterOrders 唯一出口扩展全字段匹配（姓名/手机/地址/单号/VIN/品牌/平台/师傅/全备注类/rawText 兜底）+contacts 联系人数组展开；保持 includes 子串禁最小长度；单字/后四位必命中 | TASK.md+delivery: specs/2026-12-24-P0-312-universal-search/delivery.md ｜ 分支 task/2026-12-24-P0-312-universal-search@138b9c9ba4d6 | 复验中@12-24 19:53 |
 |---|---|---|---|---|
 
 
