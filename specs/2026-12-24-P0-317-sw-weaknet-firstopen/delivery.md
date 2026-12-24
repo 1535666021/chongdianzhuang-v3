@@ -29,3 +29,23 @@ index.html / assets/vendor-Bd0OyY4x.js / assets/index-DxAl6vGY.css / assets/inde
 
 ## 纪律自报
 单 commit 含书号；scripts/ 零触碰；禁部署/未动 main/未合并，等核验+甲方口令。**建议核验含甲方真机弱网/离线首开走查**（本书本体即真机事故驱动）。
+
+
+---
+
+# 增补交付（监理第六/七节，22:00 并入）
+
+## 第六节A·activate 精确 allow-list（替代原"2 完整旧版"策略）
+`computeCacheEviction` 重构：保留集=当前版+版本历史表最近 3 版（禁 keys() slice/SHA 字符串序）；删前逐桶 verify；**最新完整版即使超编也禁删**（唯一完整版防误删=回退链生命线）。
+node 实证（抽 dist 真源码 4/4）：①keep=当前+v4+v5+v6 恰=当前+历史最近 3 版，完整版 v5 禁删、更老完整版 v1 删 ②当前完整只保 4 版 ③不足 3 编零删 ④8 版全不完整删最老 4 个。
+
+## 第六节C·chunk-load 自愈 guard（社区标准件，最后一道网）
+- `index.html` 内联捕获阶段 error 监听（SCRIPT/LINK 404→自动 reload 一次；资源 error 不冒泡只能捕获拦；事件级 TTL 防循环——初版缺陷已修：TTL 判断在事件级而非注册级）。
+- `main.tsx` 注册阶段 guard：`vite:preloadError`（vite 动态 import）+ ChunkLoadError（error/unhandledrejection 双通道），与内联同 sessionStorage KEY 互通（30s TTL）。
+- 抽 index.html **真源码**仿真 4/4：404→救 1 次 / 事件级防循环 / 非资源 error 不触发 / TTL 过期可再救。
+
+## 第七节·install 兜底下载门控（甲方"无 WiFi 双禁"）
+install 内 `if (!updateGate)` 拦截兜底四件下载：默认 closed/蜂窝**零下载零流量**；install 仍成功语义不变（照常 waiting 不接管，WiFi 门开后经 PRECACHE_NOW 全套补齐）；console 留痕可审计。
+
+## 增补验证
+build 三连 exit=0（invariants 7/7 仍全绿，I6 探针锚链未破坏）；guard 4/4 + eviction 4/4 全过；diff=3 文件（sw.js/index.html/main.tsx），useVersionCheck.ts 本轮零改动；双断言 sha256 全过。
