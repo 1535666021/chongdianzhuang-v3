@@ -268,10 +268,17 @@ const AQ_COUNTIES = ['怀宁县', '迎江区', '大观区', '宜秀区', '潜山
 // 非地址 token：进地址即污染（甲方实证样例：11.22-11.23/家用电表/权益到期/电表已安装/单位电）
 const COMPACT_NON_ADDRESS_TOKEN = /^(?:\d{1,2}\.\d{1,2}(?:-\d{1,2}\.\d{1,2})?|\d{1,2}月\d{1,2}日(?:[-~至]\d{1,2}月\d{1,2}日)?|预约.*|权益.*|安装权益.*|电表已安装|电表已申请|家用电表|单位电(?:表|源)?|电源性质.*|已装表|未装表)$/
 
-/** P0-304：期望安装时间窗提炼——原样保留区间文本（如 12.25-12.26），一单多值取第一个命中；X月X日既有归一路径不动 */
+/** P0-304：期望安装时间窗提炼——原样保留区间文本（如 12.25-12.26），一单多值取第一个命中；X月X日既有归一路径不动
+ * P0-315：X.Y 命中后紧跟功率单位（KW/kW/K/千瓦/W/瓦，大小写不敏感）即跳过该命中继续找下一合法命中——
+ * 功率值不当预约日期（甲方 20:26 实证：3.5KW→3.5→过期 294 天）；一单可能同时有功率和真日期，禁直接放弃 */
+const EXPECT_POWER_UNIT_AFTER = /^\s*(?:kw|千瓦|k|w|瓦)/i
 function extractExpectTime(text: string): string {
-  const m1 = text.match(/\d{1,2}\.\d{1,2}(?:\s*[-~]\s*\d{1,2}\.\d{1,2})?/)
-  if (m1) return m1[0].replace(/\s+/g, '')
+  const M1 = /\d{1,2}\.\d{1,2}(?:\s*[-~]\s*\d{1,2}\.\d{1,2})?/g
+  let m1: RegExpExecArray | null
+  while ((m1 = M1.exec(text)) !== null) {
+    if (EXPECT_POWER_UNIT_AFTER.test(text.slice(m1.index + m1[0].length))) continue // P0-315：功率后缀排除，重搜不直接放弃
+    return m1[0].replace(/\s+/g, '')
+  }
   const m2 = text.match(/权益到期时间[:：]?\s*(\d{4}[-/.]\d{1,2}[-/.]\d{1,2})/)
   if (m2) return m2[1]
   const m3 = text.match(/约?(\d{1,2})\s*周左右?/)

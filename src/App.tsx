@@ -16,7 +16,7 @@ import { useVersionCheck, isAllowedNetwork } from '@/shared/hooks/useVersionChec
 import { useOfflineStatus } from '@/shared/hooks/useOfflineStatus'
 import { OfflineIndicator } from '@/shared/components/OfflineIndicator'
 import { useToast, ToastContainer, toast } from '@/shared/hooks/useToast'
-import { backfillCompanyByDoneDate, healMissingAppointments, purgeLegacyAppointmentDates } from '@/features/appointment/repository'
+import { backfillCompanyByDoneDate, cleanExpectPowerPollution, healMissingAppointments, purgeLegacyAppointmentDates } from '@/features/appointment/repository'
 import { addKnownPlatform, getKnownPlatforms } from '@/shared/storage/platformStorage'
 import { migrateData, migratePowerKw } from '@/shared/storage/dataMigration'
 import { runBrandBackfillOnce } from '@/shared/dataFix/backfillBrand'
@@ -37,6 +37,7 @@ async function runStartupMaintenance() {
     ['migrateData', () => { migrateData() }],
     ['migratePowerKw', () => { const m = migratePowerKw(); if (m) useOrderStore.getState().setOrders(m) }],
     ['purgeLegacyAppointmentDates', () => { purgeLegacyAppointmentDates() }], // P0-229-R1 存量清洗：旧解析器遗留非空 appointmentDate 一律清空（须在 P0-160 自愈之前，先清日期再降级）
+    ['cleanExpectPowerPollution', () => { const r = cleanExpectPowerPollution(); if (r.hits.length) console.log(`[启动修复] P0-315 清除 ${r.hits.length} 条功率假预约`, r.hits) }], // P0-315：expect 功率假预约清洗（紧随 R1 清洗段；幂等）
     ['backfillCompanyByDoneDate', () => { backfillCompanyByDoneDate() }], // P0-230-R2 重做：京东平台存量单按完工日三段回填（10/1-11/2→到每家、<10/1→本杨、≥11/3 不动），挂于清洗之后
     ['healMissingAppointments', () => healMissingAppointments()], // P0-160 存量自愈（原 main.tsx 顶层，并入统一入口）
     ['runBrandBackfillOnce', () => runBrandBackfillOnce()], // P0-102

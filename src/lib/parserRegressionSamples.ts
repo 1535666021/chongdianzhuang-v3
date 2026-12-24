@@ -42,4 +42,11 @@ export const REGRESSION_SAMPLES: RegressionSample[] = [
   // ── P0-308 业务不变量脱敏样例（构建闸驱动，与 orderInvariants.ts 同源） ──
   { name: '不变量I1·比亚迪导入全链(P0-308)', input: '测丙\n13800002222 安徽省安庆市怀宁县某镇某村\n比亚迪 7KW', expect: { customerName: '测丙', brandName: '比亚迪' } }, // orders 入库层 platformName='均胜' 由不变量 I1 全链断言（走 useBatchParser 预处理序）
   { name: '不变量I2·识别值优先(P0-308)', input: '测丁\n13800003333 安徽省安庆市怀宁县某镇某村\n比亚迪 京东 7KW', expect: { customerName: '测丁', brandName: '比亚迪', platformName: '京东' } },
+
+  // ── P0-315 功率后缀排除（脱敏，甲方 20:26 实证链） ──
+  { name: 'P0-315 功率值不当预约日期（3.5KW→空，书载复现样例）', input: 'D2026FAKE0001WL\t测试客户\t13800000000\t安徽省安庆市迎江区测试小区\tFAKEVIN000\t3.5KW充电桩（五菱）\t地面 壁挂 电表已安装 挚达五菱', expect: { appointmentDate: '' } },
+  { name: 'P0-315 功率+真日期并存（跳功率取真日期区间）', input: '测戊 13800001111 安徽省安庆市迎江区某路某号 7.5KW充电桩 12.25-12.26装挚达', expect: { appointmentDate: '12.25-12.26' } },
+  { name: 'P0-315 功率写法变体（千瓦/kW/瓦均排除）', input: '测己 13800002222 安徽省安庆市某区某路 3.5千瓦充电桩 挚达', expect: { appointmentDate: '' } },
+  { name: 'P0-315 权益到期回归（m2 零改动）', input: '测庚 13800003333 安徽省安庆市某镇 权益到期时间：2026-12-30 7KW', expect: { appointmentDate: '2026-12-30' } },
+  { name: 'P0-315 周数回归（m3 零改动，含约字原样返回）', input: '测辛 13800004444 安徽省安庆市某村 约3周左右装 7KW', expect: { appointmentDate: '约3周左右' } },
 ]

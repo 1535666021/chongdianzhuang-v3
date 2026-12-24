@@ -213,3 +213,26 @@ export function getAppointmentCountdown(order: Order, today: string = todayLocal
 export function formatAppointmentRange(order: Order): string {
   return readAppointment(order).displayText
 }
+
+/** P0-315：存量清洗——expect 来源功率假预约（甲方 20:26 实证链：3.5KW→appointmentDate='3.5'→按本年读→过期 294 天）
+ * 命中=appointmentDateSource==='expect' 且值匹配 ^\d{1,2}\.\d{1,2}$ 且 rawText 含「同值+功率单位(KW/kW/K/千瓦/W/瓦)」；
+ * 清 appointmentDate/from/to/source（rawRemark 留痕不动）；手约/非 expect 来源一律不动（与 P0-229-R1 豁免链互补零误伤）；
+ * 幂等=清后 source 置空不再命中；dryRun 只列清单不写 */
+export function cleanExpectPowerPollution(dryRun = false): { scanned: number; hits: string[] } {
+  const store = useOrderStore.getState()
+  const hits: string[] = []
+  const patched = store.orders.map((o) => {
+    if (o.appointmentDateSource !== 'expect') return o
+    const v = (o.appointmentDate || '').trim()
+    if (!/^\d{1,2}\.\d{1,2}$/.test(v)) return o
+    const raw = o.rawText || ''
+    if (!raw.includes(v)) return o
+    const powerRe = new RegExp(`${v.replace('.', '\\.')}\s*(?:kw|千瓦|k|w|瓦)`, 'i')
+    if (!powerRe.test(raw)) return o
+    hits.push(`${o.orderNo || o.id}｜expect '${v}'（rawText 含 ${v}+功率单位）`)
+    if (dryRun) return o
+    return { ...o, appointmentDate: '', appointmentFrom: undefined, appointmentTo: undefined, appointmentDateSource: undefined }
+  })
+  if (!dryRun && hits.length) store.setOrders(patched)
+  return { scanned: store.orders.length, hits }
+}
