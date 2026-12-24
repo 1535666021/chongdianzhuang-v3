@@ -8,6 +8,22 @@ import './index.css'
 // P0-099：启动日志输出版本号 + 构建时间
 console.log(`[充电桩订单助手] 版本 ${__APP_VERSION__} · 构建时间 ${__APP_BUILD_TIME__}`)
 
+// P0-317 第六节C：chunk-load 自愈 guard——vite 动态 import 预载失败（vite:preloadError）/ChunkLoadError → 自动 reload 一次（sessionStorage 防循环，与 index.html 内联 guard 同 KEY 互通）
+const CHUNK_RELOAD_KEY = 'cdz_chunk_reload_guard'
+const CHUNK_RELOAD_TTL = 30000
+function tryReloadOnce(reason: string) {
+  try {
+    const t = parseInt(sessionStorage.getItem(CHUNK_RELOAD_KEY) || '0', 10)
+    if (t && Date.now() - t < CHUNK_RELOAD_TTL) return // 防循环：TTL 内只救一次
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()))
+    console.warn(`[P0-317] ${reason}，自动重载一次`)
+    setTimeout(() => window.location.reload(), 300)
+  } catch { /* 防循环优先，静默 */ }
+}
+window.addEventListener('vite:preloadError', () => tryReloadOnce('资源预载失败(vite:preloadError)'))
+window.addEventListener('error', (e) => { if ((e as ErrorEvent)?.error?.name === 'ChunkLoadError') tryReloadOnce('ChunkLoadError') })
+window.addEventListener('unhandledrejection', (e) => { if ((e as PromiseRejectionEvent)?.reason?.name === 'ChunkLoadError') tryReloadOnce('ChunkLoadError(async)') })
+
 // 注册 Service Worker（PWA离线支持）
 // 注意：必须用相对路径 './sw.js'，GitHub Pages子目录部署下根路径'/sw.js'会404
 if ('serviceWorker' in navigator) {

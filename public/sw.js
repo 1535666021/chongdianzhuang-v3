@@ -55,19 +55,17 @@ async function isNamedCacheComplete(name) {
     return isHtmlBundleComplete(cache, await htmlRes.text())
   } catch { return false }
 }
-// P0-317：保留集计算（纯逻辑）——当前版+最近 2 个完整性通过的旧版；逐个先 verify 再删，防删到唯一完整版
+// P0-317+第六节A：activate 清理=精确 allow-list（当前版+版本历史表最近 3 版），禁 keys() slice/SHA 字符串序；
+// 逐个先 verify 完整性再删；最新完整版即使超编也禁删（唯一完整版防误删——回退链生命线）
 async function computeCacheEviction(orderedOldToNew, currentName, isComplete) {
-  const staleDesc = orderedOldToNew.filter((n) => n !== currentName).reverse() // 新→旧
-  const keep = new Set([currentName])
-  const del = []
-  let keptOldComplete = 0
-  for (const name of staleDesc) {
-    if (await isComplete(name)) {
-      if (keptOldComplete < 2) { keep.add(name); keptOldComplete++; continue } // P0-309 语义延续：为回退多留完整版余地
-    }
-    del.push(name)
-  }
-  return { keep, del }
+  const desc = orderedOldToNew.slice().reverse() // 新→旧
+  const allowList = new Set([currentName, ...desc.filter((n) => n !== currentName).slice(0, 3)]) // 当前+历史最近3版
+  // 完整性保护：最新完整版若不在 allow-list 内则追加保留（唯一完整版禁删）
+  let newestComplete = ''
+  for (const name of desc) { if (await isComplete(name)) { newestComplete = name; break } }
+  if (newestComplete && !allowList.has(newestComplete)) allowList.add(newestComplete)
+  const del = desc.filter((n) => !allowList.has(n))
+  return { keep: allowList, del }
 }
 // P0-309+P0-317：跨版本找第一个「HTML+引用资源全齐」的缓存（逐个开验，顺序无关）；全无→null（维持现状）
 // 返回连带所属缓存名——回退服务必须连其所属缓存一起可服务（洞B：Pages 整站替换下旧 hash 资源只在旧缓存里）
@@ -174,6 +172,11 @@ self.addEventListener('install', (event) => {
   // （P0-308 验收件，红线禁改 scripts/）——删此链探针即提取失败、invariants 红。正常路径绝不走到。
   event.waitUntil(
     (async () => {
+      // P0-317 第七节（甲方双禁令）：install 兜底下载受更新门控——closed（默认/蜂窝）零下载零流量；install 仍成功语义不变（照常 waiting 不接管，WiFi 门开后经 PRECACHE_NOW 全套补齐）
+      if (!updateGate) {
+        console.log('[sw] install 兜底下载被更新门拦截（零流量）')
+        return
+      }
       const cache = await caches.open(CACHE_NAME)
       let failed = 0
       await Promise.all(STATIC_ASSETS.map(async (url) => {
