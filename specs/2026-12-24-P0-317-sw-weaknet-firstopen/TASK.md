@@ -29,3 +29,18 @@
 - 本地 build 通过
 
 —— 监理窗口 · 签发完毕
+
+## 六、全网取证与根治方案（2026-12-24 21:45 甲方令·监理增补，施工必读）
+**本现象=PWA 社区已知经典"更新陷阱"组合，非孤例。** 国内外权威定案交叉验证：
+1. skipWaiting 天然缺陷：新 SW 接管后旧 chunk 在新缓存规则外→404 白屏（火山引擎 A 级实证，与本案洞B一致）
+2. "skipWaiting() breaking lazy-loaded chunks"：worker 激活那一刻旧页面即失去旧 chunk；对策=旧 hash 资产服务端至少保留一版（progressivewebapps.com Pitfalls A 级）
+3. PWA Update Trap 检查单：清理留上一完整版/离线兜底读 active release/旧资产留一版（dev.to）
+4. **社区标准自愈件（本案缺失，必须补）**：chunk-load 失败 guard——捕获 ChunkLoadError/资源加载失败→自动 reload 一次（带 sessionStorage 防循环标记）；vite 动态 import 走 `vite:preloadError` 事件，index.html 内联捕获阶段 error 监听兜静态主包 404（splash 卡死直接救）。这是"旧壳引旧文件被 404"场景的最后一道自愈网，与 309 回退层互补。
+5. caches.keys() 桶序规范未定义，社区惯例=精确 allow-list 删除，"按序 slice 保留"为孤例反模式（本案洞A实锤）
+
+**根治三件套（在第三节四件套基础上强化为最终形态）**：
+A. 旧缓存桶=旧资产的唯一载体（Pages 全量部署物理删旧文件，替代"服务端留旧版"）：activate 清理改**精确 allow-list**（当前版+版本历史表最近 3 版），禁 keys() slice；删前逐桶 verify 完整性，唯一完整版禁删
+B. 换版闸双保险+回退链语义（原四件套 2/3 不变）
+C. **新增 chunk-load 自愈 guard**（index.html 内联+主包内 vite:preloadError）：任何资源 404/504 致加载失败→自动 reload 一次，防循环；与 A/B 形成"防-拦-自愈"三层
+D. 回归含：simulate 旧文件 404+弱网→断言 guard 触发一次 reload 且不循环
+—— 监理窗口 · 增补完毕
