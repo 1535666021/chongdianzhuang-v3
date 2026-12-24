@@ -3,83 +3,83 @@
 ## 历史流水（已销号归档区）
 
 ### 已销号任务流水
-| 单 | 施工队状态 | 核验窗状态 | 下一步 |
+| 单号 | 摘要 | 凭证（销号SHA/部署号） |
 |---|---|---|---|
-| P0-270 | 已交付 fd4ad2d 待验 | ✅销号 @1bd2f90（复验通过：diff面恰5文件零混笔+A/C逐字吻合+B/D点位实证+甲方确认0米结算费80；部署 run 47223654100 success，version.json 对拍 1bd2f90） | 无（R1 已销号 @dbc17d5）口 4ea0ed52 |
-| P0-270-R1 | 已交付 10a3eda 待验 | ✅销号 @dbc17d5（复验通过：diff恰3文件零混笔+commit判定n<=0→n<0逐字吻合+未碰样式分支+releaseNotes头插；合并版build三连过+部署run 47226457004 success+version.json对拍dbc17d5） | 无 |
-| P0-271 | 已交付 d0850f3 待验 | ✅销号 @dbc17d5（复验通过：diff恰3文件零混笔+isZero三分支逐字吻合'0'/'0.0'红底白字其余值不变+未碰commit判定+releaseNotes头插；合并版build三连过+部署run 47226457004 success+version.json对拍dbc17d5） | 无 |
-| P0-272 | 已交付 f0f7d49 待验 | ✅销号 @89b46e2（复验通过：A出口三分支逐字吻合+B三包调用+C锁定disabled/title；写回链逐环实证L220/L377/L359/OrderComplete L78；runner 8断言全过；build三连过；部署run 47897701554 success，version.json对拍89b46e2） | 无 |
-| P0-273 | 已交付 80d8ea3 待验 | ✅销号 @89b46e2（复验通过：两行双色结构与任务书A逐字吻合fontSize13/完工#16a34a+600条件渲染/导入#6b7280恒渲染/日期口径零改动；恰1文件+6/-4零越界；TASK.md被80d8ea3事故笔误删已恢复@2bf9fef；build三连过；部署run 47897701554 success，version.json对拍89b46e2） | 无 |
-| P0-274 | 已交付 c165996 待验 | ✅销号 @ec5c31b（三层兜底随 275-R1 @4d90b8d 恢复，HEAD 逐字核验 write/legacy含focus/400ms重试/toast.error/haptic 全在；build三连过；部署run 48175752306 success；version.json对拍ec5c31b） | 无 |
-| P0-275 | 已交付 5b76df5 待验 | ❌打回 R1 @21d5999（越界回滚274兜底）→ R1 @4d90b8d ✅销号 @ec5c31b（三修复并立：三层兜底恢复逐字吻合 c165996 + nameText 三调用点 L183/L185/L191 + 空姓名退化 identityText 守 P0-101；部署run 48175752306 success；version.json对拍ec5c31b） | 无 |
-| P0-275-R1 | 已交付 4d90b8d 待验 | ✅销号 @ec5c31b（复验通过：diff面6文件零混笔=OrderCard+24/-14/OrderCardTags+4/-3/releaseNotes+1+文书3；打回返工要求A/B/C全落实，双修复同文件并立实证；build三连过；部署run 48175752306 success） | 无 |
-| P0-276 | 已交付 f9114db 待验 | ✅销号 @ec5c31b（复验通过：hideBrand prop L26+品牌槽位含缺品牌提示整段!hideBrand条件渲染L41+调用点hideBrand={isCompleted} L216逐字吻合任务书两文件三行；其它槽位/编辑入口零改动；build三连过；部署run 48175752306 success） | 无 |
-| P0-277 | 已交付 e7e5533+2f15a4e(R1) 待验 | ✅销号 @fef300a（复验通过：载荷恰useOrderList.ts两笔+17/-13零混笔；A分支SLOT_ORDER上午0/中午1/下午2/晚上3+未识别=9+过去异侧沉底+to升序+区间单在后的全return结构逐字吻合任务书①②③④；R1空串归沉底组key护栏=无预约沉底守P0-106；appointmentSortTs/useAppointment/卡片/其它分支零触碰；build三连过；部署run 48392763521 success；version.json对拍fef300a。交付缺delivery监理代记） | 无 |
-| P0-278 | 已交付 a2d1b62 待验 | ✅销号 @31eeae7（复验通过：diff面9文件（6载荷+3文书）与delivery清单逐字吻合；lunarDate.ts双函数全护栏try/catch+空串+闰月前缀+d.ts最小声明；OrderCard预约日期行displayText后追加同span+countdown原位+日期待补/未预约分支零动；useAppointment/displayText红线零触碰；runner 10断言全过含delivery三组样例精确对拍+除夕/闰月护栏；build三连过lunar-javascript进bundle；部署run 48395280548 success；version.json对拍31eeae7） | 无 |
-| P0-277-R1 | 已交付 2f15a4e 待验 | ✅销号 @fef300a（复验通过：R1空串沉底key护栏=无预约沉底守P0-106+随P0-277同批销号；部署run 48392763521 success；version.json对拍fef300a） | 无 |
-| P0-279 | 已交付 b4da8d4 待验 | ❌打回 R1 @69c4e1c（C①识别层VIN边界缺件）→ R1 @eb03347 ✅销号 @f86ccff（C①前后边界逐字落实+runner六场景全过含同框实证+部署run 48502559361 success+version.json对拍f86ccff） | 无 |
-| P0-279-R1 | 已交付 eb03347 待验 | ✅销号 @f86ccff（打回返工全落实：C① VIN_SEARCH_RE前后边界逐字吻合任务书；runner六场景全过——S5纯17位真VIN仍命中/S6同框20位工单号+真VIN→vin=真VIN不再误收/S1-S2守卫样本零漂移；diff恰parser-core.ts一行；build三连过；部署run 48502559361 success；version.json对拍f86ccff）；**增强补验@0c694f0**（销号后施工队追加：守卫补功率抓取POWER_RE+BRAND_MAP全品牌词扫描替硬编码，runner八场景全过含五菱/7KW/20KW/双品牌键序裁决+五回归零漂移+build三连过；部署run 48508305480 success；version.json对拍575a775。**流程提醒：销号后增强应开新单，本次内容属实补验放行**） | 无 |
-| P0-279-R2 | 已交付 5be530d 待验 | ✅销号 @f44acbe（甲方17:10口令部署=口径确认：挚达=平台+D款归桩型号；runner七场景全过——S1陈尚节新口径plat=挚达/pile=D款、S10李友来场景逐字段吻合delivery、S11挚达无D款边界合理、五回归零漂移含苏宁白名单兜底未误伤；build三连过；部署run 48511839661 success；version.json对拍f44acbe。存量李友来/陈尚节单需手动补平台=挚达） | 无 |
-| P0-251/252/255/253-1/253-2/253-3/253-4/248 | 已交付 | ✅已销号+已部署 | 无 |
-| P0-253-5 | 整改交付 6570523+送达实证 873273d | ✅复验全过销号 e66e729；部署 run 待确认回填 | 核验窗补部署写回即全闭环 |
-| P0-253-6 | 已交付 9e5988b | ✅销号（复验 15/15+回归/build 三连），部署 run 另报 | 核验窗补部署写回 |
-| P0-260 | 整改分支已交付 | ✅销号 @26db418（复验 10/10+部署对拍全同） | 无 |
-| P0-256 | 整改分支已合并 | ✅销号 @16da254（复验 7/7+部署对拍全同） | 无 |
-| P0-254 | 已由监理热修 workflow 并标记 | ✅无施工必要，关闭 | 无 |
-| P0-257 | 已交付 8491cbc0（branch） | ✅已销号@8bca8068（合并部署待甲方口令） | 甲方口令部署 |
-| P0-256-R1 | 实证交付 65d77d33 | ✅销号（复验 10/10 零代码） | 无 |
-| P0-257-R1 | 已交付 c40d3bf2 | ✅销号 @956448e（复验 12/12+部署对拍） | 无 |
-| P0-265 | 分支已交付 a99c3565 | ✅销号 @bc49b28（复验 15/15+部署对拍） | 无 |
-| P0-268 | 分支已交付 316b5a1b | ✅销号 @ae045cb（复验 9/9+部署对拍） | 无 |
-| P0-269 | 分支已交付 d5477ddb | ✅销号 @6763597（复验全过+部署对拍） | 无 |
-| P0-247 v4/249 | 甲方裁暂停 | 暂停（不提示不重提） | 甲方口令恢复 |
-| P0-257-R1 增补 | 已交付 31944187 | ✅销号 @dc3651cb（复验 runner 20/20+UI 四声明+build 全过；冲突三文件已解合并） | 部署 success（run 45995229427），version.json 对拍见交接书 |
-| P0-261 | 已交付 ef618806 | ✅销号 @82d40d0e（复验三补丁逐字吻合+diff 面无混笔+build 全过，已合并 main） | 部署 success（run 45995229427） |
-| P0-265 | 分支已交付 a99c3565 | ✅销号 @bc49b28（复验 15/15+部署对拍） | 无 |
-| P0-281 | 已交付 c4d500b 待验 | ✅销号 @3d01807（复验通过：diff恰useVirtualRows.ts+23/-1零混笔；任务书A三步逐字吻合——measure变化前捕获视口第一可视行+rowsRef快照+useLayoutEffect delta>0.5才scrollTo防微抖；锚点行消失合理降级；触发器/滑动窗口/合成flat/渲染循环/调用方零触碰；build三连过；部署run 48665527093 success；version.json对拍3d01807） | 无 |
-| P0-283 | 已交付 d536793 待验 | ✅销号 @ab8d85e（复验通过：diff恰3文件（RawTextModal.tsx+1/-0恰onClose()一行追加在toast.success后+delivery+8+看板翻牌）；任务书A逐字吻合——成功路径toast.success后追加onClose()、catch/toast.error失败路径不关窗、onClick冒泡与遮罩零触碰；build三连过；部署run 48680339090 success；version.json对拍ab8d85e） | 无 |
-| P0-284 | 已交付 df8ecf6 待验 | ❌打回 R1 @9fa17a1（双表键名漏兼容，核心场景不修复）→ R1 @306f141 ✅销号 @4e375f7（sp加`?? addon?.customerPrice`兼容链与打回书逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350核心场景修复/表价=快照无diff/首完[]/无匹配保留快照/勘测单表价预填（裁定A）×2→700；build三连过；部署run 48829803256 success；version.json对拍4e375f7） | 无 |
-| P0-284-R1 | 已交付 306f141 待验 | ✅销号 @4e375f7（复验通过：diff恰useCompletion.ts+2/-1与return-R1要求A逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/五菱保护箱60→350核心场景修复/表价=快照无diff/首完[]/无匹配保留快照/勘测单表价预填×2→700（裁定A）；build三连过；部署run 48829803256 success；version.json对拍4e375f7） | 无 |
-| P0-285 | 已交付 9e69380 待验 | ✅销号 @4958a6b（复验通过：**监理兼施工单如实标注**——甲方00:34点头口径；diff恰OrderCard.tsx+1/-1删hideBrand传参prop接口保留；build三连过+线上build兜底；部署run 48826953636 success；version.json对拍4958a6b） | 无 |
-| P0-286 | 已交付 388926b 待验 | ✅销号 @d709771（复验通过：diff恰3文件（engines+83/-25/delivery/看板）；双模入口tab走原逻辑无tab走特征切列；样本A金先生全字段对——6位短单号放宽/[8225]清洗/地址去重无尾缀/挚达/0米/壁挂/电表已安装；样本B范志浩全字段对——地址止于41-1不吃长城坦克/短键优先brand=长城/车型坦克/VIN带边界/苏宁/预排12-11→2026-12-11；S1/S2/S3/S10四旧样本零退化；build三连过；部署run 48952036505 success；version.json对拍d709771） | 无 |
-| P0-287 | 已交付 12769e1 待验 | ✅销号 @66b45dd（复验通过：diff恰7文件（4载荷+delivery+看板+交接书蒸馏）；isChangchengOrder(欧拉/坦克/长城)四文件接线与P0-113挚达模式同构；runner实证——brand=长城候选23项settlementPrice全有值/欧拉单找防护箱→长城项sp350/坦克单找单相电表→sp100品牌定向链生效；build三连过；部署run 49087993612 success；version.json对拍66b45dd。**知会：候选实测23项≠任务书图一21项（brand=长城23+西安领充21=44总表），23项全展示，若甲方要精确21项说一声即裁**） | 无 |
-| P0-288 | 已交付 a22c7ed8 待验 | ✅销号 @4ba3e22（复验通过：**监理兼施工单如实标注**（甲方16:46口径确认：价格表=宋连宇单）；diff恰useSurvey.ts+4/-1——import isChangchengOrder+定向分支加一档（ZHIDA后默认IIFE前，京东/万帮/挚达/默认零触碰）；build三连过+线上build兜底；部署run 49089158378 success；version.json对拍4ba3e22） | 无 |
-| P0-289 | 已交付 64c5f49 待验 | ✅销号 @82ae8f5（原撞号P0-288改号289——本号已属监理兼施工勘测页单并销号@4ba3e22；复验通过：diff恰7文件（新表+69/四文件接线/delivery/看板）；isZhidaEcommerceOrder平台挚达+0米判定runner实证（+0米true/+30米false/比亚迪false）不误抢；电商表29项价同源freeQuota全0；金先生单线缆3*6→电商表sp30；五菱保护箱仍zw表350既有链零影响；**29项costPrice全null=成本待甲方补**；build三连过；部署run 49090168407 success；version.json对拍82ae8f5） | 无 |
-| P0-290 | 已交付 f30f7f8b 待验 | ✅销号 @270f241（复验通过：**监理兼施工单如实标注**（甲方17:03提醒勘测页）；diff恰useSurvey.ts+5/-2——import+电商档置于ZW档前（顺序敏感：平台「挚达电商」先命中ZW则错出ZW表，实测档位第3优先京东/万帮之后）；金先生单勘测候选=29项电商表/普通挚达（非0米）仍ZW表/欧拉坦克仍长城表；build三连过+线上build兜底；部署run 49090725791 success；version.json对拍270f241） | 无 |
-| P0-291 | 已交付 aeeac45f 待验 | ✅销号 @8027926（复验通过：**监理兼施工单如实标注**（甲方18:07令修）；diff恰useSurvey.ts+20/-12——addonSource定向选表唯一出口（京东/万帮/电商/ZW/长城五档一次算定），计费catalog与候选强制同源；runner三场景——金先生catalog线缆sp30→13×30=390（原520）/宋连宇欧拉=长城23项/比亚迪全集619项零变化；build三连过+线上build兜底；部署run 49100058580 success；version.json对拍8027926） | 无 |
-| P0-292 | 监理已发书→甲方口令暂停→甲方确认施工窗未施工 | ⏸关闭（不再续作） | 无 |
-| P0-293 | 已交付 5e820cd 待验 | ✅销号 @330c053（复验全过：task分支三件套合并（--no-ff@330c053）；diff 8文件与任务书逐字吻合——parseLedger（中文月提取/表头认列/姓名为空跳过=合计行剔除/销售明细表停止/全角转半角去*/电话去.0）+matchLedger（宽身份电话集合原文11位/姓名子串验证/地址剥行政区划/✔🟠🔴🟡四级/仅🔴触发回查/零金额）；runner 12断言独立复核全过+本地build三连过；部署run 49959417366 success；version.json对拍330c053） | 无 ｜ 增补@d1f7c8c5文书→增补载荷落码@本笔（L104加status==='已完成'过滤，甲方12-17令『别的不用管』） |
-| P0-294 | 已交付 a2248bb 待验 | ✅销号 @0aed38a（复验全过：task分支三件套合并（API409→本地合并解看板冲突,push@0aed38a86f）；diff恰5文件——index.html骨架屏内联0依赖/App.tsx稳定id移除/sw.js五处手术逐字（fetchWithTimeout AbortController 3000ms/离线fallback/保留2版缓存/sw.js自身排除/导航+静态分支闭合不挂起）；零越界293载荷/version.json/NEW_VERSION未动；build三连过+dist三自查复核；部署run 49960028632 success） | 无 |
-| P0-293-R1 | 已交付@568ee89 待验（分支 task/2026-12-17-P0-293-R1-xlsx-static；翻牌曾落分支未进main，监理代记） | ✅销号 @dd401cb（部署 run 49989259342 success；核验窗复验通过：diff 5文件与任务书逐字——A xlsx静态打包（顶部import+删动态import）/B alignPairedRows配对并排+双沉底原序+badFieldsOf精确短语修误标+AlignedRowView双栏grid-cols-2四态标红占位；比对引擎零触碰；build三连过+dist双实证（主chunk awaitimport残留0/sw precache含xlsx）；新发现引擎地址清洗不对称bug（293原版既有）已上报P0-295候选） | 无 |
+| P0-270 |  | 已交付 fd4ad2d 待验 ｜ ✅销号 @1bd2f90（复验通过：diff面恰5文件零混笔+A/C逐字吻合+B/D点位实证+甲方确认0米结算费80；部署 run 47223654100 success，version… |
+| P0-270-R1 |  | 已交付 10a3eda 待验 ｜ ✅销号 @dbc17d5（复验通过：diff恰3文件零混笔+commit判定n<=0→n<0逐字吻合+未碰样式分支+releaseNotes头插；合并版build三连过+部署run 47… |
+| P0-271 |  | 已交付 d0850f3 待验 ｜ ✅销号 @dbc17d5（复验通过：diff恰3文件零混笔+isZero三分支逐字吻合'0'/'0.0'红底白字其余值不变+未碰commit判定+releaseNotes头插；合并版bu… |
+| P0-272 |  | 已交付 f0f7d49 待验 ｜ ✅销号 @89b46e2（复验通过：A出口三分支逐字吻合+B三包调用+C锁定disabled/title；写回链逐环实证L220/L377/L359/OrderComplete L78；… |
+| P0-273 |  | 已交付 80d8ea3 待验 ｜ ✅销号 @89b46e2（复验通过：两行双色结构与任务书A逐字吻合fontSize13/完工#16a34a+600条件渲染/导入#6b7280恒渲染/日期口径零改动；恰1文件+6/-4零… |
+| P0-274 |  | 已交付 c165996 待验 ｜ ✅销号 @ec5c31b（三层兜底随 275-R1 @4d90b8d 恢复，HEAD 逐字核验 write/legacy含focus/400ms重试/toast.error/haptic… |
+| P0-275 |  | 已交付 5b76df5 待验 ｜ ❌打回 R1 @21d5999（越界回滚274兜底）→ R1 @4d90b8d ✅销号 @ec5c31b（三修复并立：三层兜底恢复逐字吻合 c165996 + nameText 三调用点… |
+| P0-275-R1 |  | 已交付 4d90b8d 待验 ｜ ✅销号 @ec5c31b（复验通过：diff面6文件零混笔=OrderCard+24/-14/OrderCardTags+4/-3/releaseNotes+1+文书3；打回返工要求A/… |
+| P0-276 |  | 已交付 f9114db 待验 ｜ ✅销号 @ec5c31b（复验通过：hideBrand prop L26+品牌槽位含缺品牌提示整段!hideBrand条件渲染L41+调用点hideBrand={isCompleted}… |
+| P0-277 |  | 已交付 e7e5533+2f15a4e(R1) 待验 ｜ ✅销号 @fef300a（复验通过：载荷恰useOrderList.ts两笔+17/-13零混笔；A分支SLOT_ORDER上午0/中午1/下午2/晚上3+未识别… |
+| P0-278 |  | 已交付 a2d1b62 待验 ｜ ✅销号 @31eeae7（复验通过：diff面9文件（6载荷+3文书）与delivery清单逐字吻合；lunarDate.ts双函数全护栏try/catch+空串+闰月前缀+d.ts最小… |
+| P0-277-R1 |  | 已交付 2f15a4e 待验 ｜ ✅销号 @fef300a（复验通过：R1空串沉底key护栏=无预约沉底守P0-106+随P0-277同批销号；部署run 48392763521 success；version.json… |
+| P0-279 |  | 已交付 b4da8d4 待验 ｜ ❌打回 R1 @69c4e1c（C①识别层VIN边界缺件）→ R1 @eb03347 ✅销号 @f86ccff（C①前后边界逐字落实+runner六场景全过含同框实证+部署run 485… |
+| P0-279-R1 |  | 已交付 eb03347 待验 ｜ ✅销号 @f86ccff（打回返工全落实：C① VIN_SEARCH_RE前后边界逐字吻合任务书；runner六场景全过——S5纯17位真VIN仍命中/S6同框20位工单号+真VIN→v… |
+| P0-279-R2 |  | 已交付 5be530d 待验 ｜ ✅销号 @f44acbe（甲方17:10口令部署=口径确认：挚达=平台+D款归桩型号；runner七场景全过——S1陈尚节新口径plat=挚达/pile=D款、S10李友来场景逐字段吻合… |
+| P0-251/252/255/253-1/253-2/253-3/253-4/248 |  | 已交付 ｜ ✅已销号+已部署 |
+| P0-253-5 |  | 整改交付 6570523+送达实证 873273d ｜ ✅复验全过销号 e66e729；部署 run 待确认回填 |
+| P0-253-6 |  | 已交付 9e5988b ｜ ✅销号（复验 15/15+回归/build 三连），部署 run 另报 |
+| P0-260 |  | 整改分支已交付 ｜ ✅销号 @26db418（复验 10/10+部署对拍全同） |
+| P0-256 |  | 整改分支已合并 ｜ ✅销号 @16da254（复验 7/7+部署对拍全同） |
+| P0-254 |  | 已由监理热修 workflow 并标记 ｜ ✅无施工必要，关闭 |
+| P0-257 |  | 已交付 8491cbc0（branch） ｜ ✅已销号@8bca8068（合并部署待甲方口令） |
+| P0-256-R1 |  | 实证交付 65d77d33 ｜ ✅销号（复验 10/10 零代码） |
+| P0-257-R1 |  | 已交付 c40d3bf2 ｜ ✅销号 @956448e（复验 12/12+部署对拍） |
+| P0-265 |  | 分支已交付 a99c3565 ｜ ✅销号 @bc49b28（复验 15/15+部署对拍） |
+| P0-268 |  | 分支已交付 316b5a1b ｜ ✅销号 @ae045cb（复验 9/9+部署对拍） |
+| P0-269 |  | 分支已交付 d5477ddb ｜ ✅销号 @6763597（复验全过+部署对拍） |
+| P0-247 v4/249 |  | 甲方裁暂停 ｜ 暂停（不提示不重提） |
+| P0-257-R1 增补 |  | 已交付 31944187 ｜ ✅销号 @dc3651cb（复验 runner 20/20+UI 四声明+build 全过；冲突三文件已解合并） |
+| P0-261 |  | 已交付 ef618806 ｜ ✅销号 @82d40d0e（复验三补丁逐字吻合+diff 面无混笔+build 全过，已合并 main） |
+| P0-265 |  | 分支已交付 a99c3565 ｜ ✅销号 @bc49b28（复验 15/15+部署对拍） |
+| P0-281 |  | 已交付 c4d500b 待验 ｜ ✅销号 @3d01807（复验通过：diff恰useVirtualRows.ts+23/-1零混笔；任务书A三步逐字吻合——measure变化前捕获视口第一可视行+rowsRef快照+u… |
+| P0-283 |  | 已交付 d536793 待验 ｜ ✅销号 @ab8d85e（复验通过：diff恰3文件（RawTextModal.tsx+1/-0恰onClose()一行追加在toast.success后+delivery+8+看板翻牌… |
+| P0-284 |  | 已交付 df8ecf6 待验 ｜ ❌打回 R1 @9fa17a1（双表键名漏兼容，核心场景不修复）→ R1 @306f141 ✅销号 @4e375f7（sp加`?? addon?.customerPrice`兼容链与打回… |
+| P0-284-R1 |  | 已交付 306f141 待验 ｜ ✅销号 @4e375f7（复验通过：diff恰useCompletion.ts+2/-1与return-R1要求A逐字吻合；runner真实增项名六回归全过——比亚迪专业开孔60→80/… |
+| P0-285 |  | 已交付 9e69380 待验 ｜ ✅销号 @4958a6b（复验通过：监理兼施工单如实标注——甲方00:34点头口径；diff恰OrderCard.tsx+1/-1删hideBrand传参prop接口保留；build三连… |
+| P0-286 |  | 已交付 388926b 待验 ｜ ✅销号 @d709771（复验通过：diff恰3文件（engines+83/-25/delivery/看板）；双模入口tab走原逻辑无tab走特征切列；样本A金先生全字段对——6位短单号… |
+| P0-287 |  | 已交付 12769e1 待验 ｜ ✅销号 @66b45dd（复验通过：diff恰7文件（4载荷+delivery+看板+交接书蒸馏）；isChangchengOrder(欧拉/坦克/长城)四文件接线与P0-113挚达模式… |
+| P0-288 |  | 已交付 a22c7ed8 待验 ｜ ✅销号 @4ba3e22（复验通过：监理兼施工单如实标注（甲方16:46口径确认：价格表=宋连宇单）；diff恰useSurvey.ts+4/-1——import isChangche… |
+| P0-289 |  | 已交付 64c5f49 待验 ｜ ✅销号 @82ae8f5（原撞号P0-288改号289——本号已属监理兼施工勘测页单并销号@4ba3e22；复验通过：diff恰7文件（新表+69/四文件接线/delivery/看板）；… |
+| P0-290 |  | 已交付 f30f7f8b 待验 ｜ ✅销号 @270f241（复验通过：监理兼施工单如实标注（甲方17:03提醒勘测页）；diff恰useSurvey.ts+5/-2——import+电商档置于ZW档前（顺序敏感：平台「… |
+| P0-291 |  | 已交付 aeeac45f 待验 ｜ ✅销号 @8027926（复验通过：监理兼施工单如实标注（甲方18:07令修）；diff恰useSurvey.ts+20/-12——addonSource定向选表唯一出口（京东/万帮/… |
+| P0-292 |  | 监理已发书→甲方口令暂停→甲方确认施工窗未施工 ｜ ⏸关闭（不再续作） |
+| P0-293 |  | 已交付 5e820cd 待验 ｜ ✅销号 @330c053（复验全过：task分支三件套合并（--no-ff@330c053）；diff 8文件与任务书逐字吻合——parseLedger（中文月提取/表头认列/姓名为空跳… |
+| P0-294 |  | 已交付 a2248bb 待验 ｜ ✅销号 @0aed38a（复验全过：task分支三件套合并（API409→本地合并解看板冲突,push@0aed38a86f）；diff恰5文件——index.html骨架屏内联0依赖/… |
+| P0-293-R1 |  | 已交付@568ee89 待验（分支 task/2026-12-17-P0-293-R1-xlsx-static；翻牌曾落分支未进main，监理代记） ｜ ✅销号 @dd401cb（部署 run 49989259342 s… |
 
 ---
 
 **归档@2026-12-24 19:28（核验二队销号，从主面板移入）**
 
-| P0-311 | 第二施工队（甲方19:03指定，第一队禁动） | 已完成订单完成时间可手改（甲方18:45令「改过以改后为准，不改用默认」，四点默认经催办授权：①卡片点时间行即改②日期+时刻可改③四口径全跟=排序/卡片/月报归月/对账④手改留痕「改」标）；新字段customCompleteTime+口径唯一出口resolveCompleteTime全库grep零残留；与310文件不相交可并行；**增补一（19:01甲方令）**：预约日期支持过去时间——删 AppointmentModal 两处 min=getTodayLocal（写入口L50只拦止早于起不拦过去，已实证无连锁）；交付须回执「增补一已并入」（PITFALLS 17条纪律）；**核验归属=核验二队（甲方19:16令，待交付后启动）** | TASK.md+delivery: specs/2026-12-24-P0-311-editable-complete-time/delivery.md ｜ 分支 task/2026-12-24-P0-311-editable-complete-time-sg2@79cb83ef373a（二队交付）｜一队分支@657cbb7f56ef原样保留待裁决 | ✅销号已部署@12-24 19:28（核验二队销号：merge e65ec037810/run 51575339607 success/**线上版本号 e65ec03 实测对拍**/验收=手改四口径全跟+恢复默认全回/增补一两处min清零+默认=当天未动/grep completionDateTime零直读残留/build三连过/交付回执齐） |
+| P0-311 | 已完成订单完成时间可手改（甲方18:45令「改过以改后为准，不改用默认」，四点默认经催办授权：①卡片点时… | ✅销号已部署@12-24 19:28（核验二队销号：merge e65ec037810/run 51575339607 success/线上版本号 e65ec03 实测对拍/验收=手改四口径全跟+恢复默认全回/增补一两处… |
 
 
 ## 2026-12-24 蒸馏批 · 在途清零（监理 19:30 维护：主面板 23 行归档 22+311 已在归档；P0-301 按甲方令补销号）
 
-| P0-310 | 施工队 | SW更新网络门（12-24 16:43已预约页刷新卡死二次复发，弱5G 1-8KB/s，甲方17:20令「今晚必须解决：流量状态禁止刷新/升级」）：SW内存更新门默认closed+App启动isAllowedNetwork判定后经postMessage同步门值；门控四处更新动作（导航ETag比对/原子换版/自动补下载/SWR后台刷新），门closed全跳零后台流量；**不过门=缓存优先本地服务任何网络照常用**（甲方复制/点击恢复前提）；排309后立即开工（同sw.js） | TASK.md+delivery: specs/2026-12-24-P0-310-sw-update-gate/ ｜ 分支 task/2026-12-24-P0-310-sw-update-gate@a44a8ca54eca | ✅销号已部署@12-24 19:17（真机走查=甲方19:17「核验310」口令收尾·同304-R2「有了均胜」判据先例；核验复验全绿已部署230b339：diff恰2文件[sw.js+App.tsx]/309链接bug修复2处实证[.then(c=>c.match)]/门默认closed+四路门控+SET_UPDATE_GATE+PRECACHE双保险/本地服务不过门/三连0错闸7/7；部署run 51566459129 success对拍230b339；**书载甲方核心验收项=蜂窝/飞行模式真机走查待甲方：飞行模式开App秒开本地+蜂窝刷新不转圈，绿即翻✅销号**；**核验归属=核验一队（甲方19:16令）** |
-| P0-309 | 施工队 | SW激活后首开卡死根治（12-24 05:21真机复发卡骨架屏，甲方05:30令「修」，插队豁免同308先例）：导航服务HTML前置完整性自检，缺资源→回退最近完整旧版缓存HTML（旧版秒开），后台补下载照旧；307-R1 join/原子换版语义不动只加回退层；禁碰304-R2载荷两文件；src仅许useVersionCheck/main/dataMigration三文件防御性微改（增补二@05:45：+下载链catch死锁/persist/updateViaCache三修复/install改cache:reload手动下载四修复/全局match显式CACHE_NAME+persist预检六修复，以TASK.md最新版为准） | TASK.md+delivery: specs/2026-12-24-P0-309-sw-fallback/｜分支 task/2026-12-24-P0-309-sw-fallback@b88635fd093a | ✅销号已部署@12-24 06:42（复验全过：diff恰4文件=验收口径；回退层面核[isHtmlBundleComplete唯一出口/findCompleteBundleCache跨版本查完整壳/activate留-3/导航去全局序×2/legacy addAll仅I6锚1处]；src三微改grep实证[uvc catch/dm备份catch/main.tsx四件套]；三连0错+闸7/7[legacy链对I6探针回归实证]；stub四场景采信施工存档[披露]；观察2条记交接书[降序注释误导/legacy链待监理定锚后删]；合并67944f349d5f；部署run 51455594119 success；version.json对拍67944f3） |
-| P0-308 | 施工队 | 业务不变量断言（甲方22:08令"我听你的"+监理提议②）：新建 orderInvariants.ts 五不变量（I1比亚迪导入全链含预处理→均胜/I2识别值优先/I3金额无NaN/I4排序口径/I5卡片槽位）+check-invariants挂build，把结构性短路从运行时炸变构建时拦；**排队纪律：304-R2复验绿前禁写码**；禁碰304-R2载荷两文件 | 分支 task/2026-12-22-P0-308-business-invariants@35993d7f224c｜delivery: specs/2026-12-22-P0-308/delivery.md（含I6/I7返工增补段） | ✅销号已部署@12-23 19:31（打回@19:05缺I6/I7→返工@19:19→复验绿：闸7/7+三连0错+diff8文件[sw.js两处catch补告警只增]；I1根因拦截亲手实证+I6锚实证采信[已披露]；合并74164d2f087b；部署run 51321252286 success；version.json对拍74164d2） |
-| P0-304-R2 | 施工队 | 比亚迪均胜真机根治：导入预处理比亚迪感知（空平台+比亚迪→均胜）+存量回填'其他'纳入；根因=useBatchParser预处理`!platformName→'其他'`短路parser.ts:77默认与回填链（甲方删单重导实证锁定）；+首页默认排序改按预约时间（P0-277-R1完整口径已实现，只改默认值两处）；影响半径见书+IMPACT-MAP | 分支 task/2026-12-22-P0-304-R2-byd-default-home-sort@788e3faae505｜delivery: specs/2026-12-22-P0-304-R2/delivery.md | ✅销号已部署@12-22 22:41（根因=useBatchParser预处理'其他'短路parser.ts:77默认与回填链（双实证）；三修：导入预处理比亚迪感知+存量回填'其他'纳入+首页默认预约排序；全链runner三样例绿+build三连过+合并后复跑0错（API409本地解双头插@80b51bf）；部署run 51082226610 success；version.json对拍80b51bf；**真机走查强制项绿（甲方22:40「有了均胜」）+22:15核验误报「已部署」实际未合并已更正**|
-| P0-307-R1 | 施工队 | SW层自保底：资源未命中且新版本下载中→请求join等待从缓存服务；导航后主动校验HTML引用资源并后台补下载（根治20:18鸡生蛋死锁，不依赖App挂载） | 分支 task/2026-12-22-P0-307-R1-sw-selfrescue@d0635c8｜delivery: specs/2026-12-22-P0-307-R1/delivery.md | 已交付待验@12-22 20:45 ✅销号已部署@12-22 21:00（SW自保底根治20:18鸡生蛋死锁：静态未命中join进行中下载(90s才504)+导航后主动补全套原子下载(复用307函数幂等)；diff仅sw.js+49/-3(删3行=导航旧wrapper)；stub四场景全过；build三连过；合并269a764；部署run 51062748665 success；version.json对拍269a764|
-| P0-306-R1 | 施工队 | 下载进度条+并行下载：PRECACHE 改6路并行+逐资源进度上报，顶部横幅内嵌进度条「下载中 X% (done/total)」（治核验队真机反馈「非静默等待长」） | 分支 task/2026-12-22-P0-306-R1-progress-parallel@0a64b87｜delivery: specs/2026-12-22-P0-306-R1/delivery.md | 已交付待验@12-22 20:16 ✅销号已部署@12-22 20:20（治甲方20:00「非静默等待长」：PRECACHE改6路并行+逐资源PROGRESS进度上报+横幅内嵌进度条；sw.js删3行全为旧addAll黑盒=307段零动；stub五断言（并发峰值6/单调/DONE/FAIL带failedUrls）；build三连过；合并5afad0f；部署run 51055060624 success；version.json对拍5afad0f|
-| P0-307 | 施工队 | SW 缓存原子换版：后台发现 HTML 变化→先全套下载配套资源→全成才换 HTML+通知；失败维持旧版（根治 19:18 真机卡启动页：新HTML配缺包） | 分支 task/2026-12-22-P0-307-atomic-swap@c2262e5 ｜ delivery:specs/2026-12-22-P0-307/delivery.md | 已交付待验@12-22 19:44 ✅销号已部署@12-22 19:48（SW原子换版：HTML变化→先全套下载配套资源→全成才换+通知；失败维持旧版零混搭；sw.js纯增量+36/-0；stub复核8PASS+build三连过；合并9f9e4fc；部署run 51048749715 success；version.json对拍9f9e4fc|
-| P0-306 | 施工队 | 家庭网（xiaoli/xiaoli1）刷新自动查更：顶部横幅「后台下载中」→静默自动下载→下完屏幕中间偏下「立即更新」大按钮；失败横幅「下次刷新自动重试」；非家庭网零动作 | 分支 task/2026-12-22-P0-306-refresh-silent-update@7ecf436｜delivery: specs/2026-12-22-P0-306/delivery.md | 已交付待验@12-22 19:48 ✅销号已部署@12-22 19:56（家庭网刷新自动查更：非家庭网零请求/家庭网自动静默下载/下完中间偏下立即更新/失败旧版续用；stub三样例（非家庭网fetchCount=0/零SKIP_WAITING）；build三连过；合并c113f22；部署run 51050258200 success；version.json对拍c113f22|
-| P0-304-R1 | 施工队 | 真机验收修复：倒计时NaN/王小红地址污染/比亚迪=均胜默认/长单号兼容（章+方兴春出隔离区）——19:45旧窗接单后零产出作废，20:11换窗重开 | 分支 task/2026-12-22-P0-304-R1-fixes@b87707972c｜delivery: specs/2026-12-22-P0-304-R1/delivery.md | 已交付待验@12-22 20:33 ✅销号已部署@12-22 20:40（真机验收5修：倒计时M.D不再NaN/王小红尾巴剔除/比亚迪默认均胜+回填/BYDAH长单号+单字人名/隔离区自动出区；2FAIL=历史遗留期望双证非本单；build三连过；合并928e7f4；部署run 51059094778 success；version.json对拍928e7f4|；**遗留转304-R2待监理收编**：①比亚迪回填真机零生效（代码三证无缺陷：回填函数/启动链挂点/解析默认——真机满屏缺平台实证在交接书@31b5c298）②设置页手动入口=函数导出但SettingsPage零引用=空头支票（补证@bb63ffbcf）③304-R2须带真机字段值对拍修筛选+补挂手动入口【甲方21:14定性：施工+核验双不合格，304-R2 强制真机走查，原因见交接书】
-| P0-304 | 施工队 | 期望安装时间提炼+原始备注存留+地址污染隔离区+存量回填（12单实跑7类问题实证在书） | specs/2026-12-22-P0-304/TASK.md ｜ 分支 task/2026-12-22-P0-304-time-remark-isolate@2bf83fd ｜ delivery:specs/2026-12-22-P0-304/delivery.md | 已交付待验@12-22 18:20 ✅销号已部署@12-22 18:40（复验过：期望时间提炼/rawRemark全留存/地址隔离/ORA单号/回填；静态逐字+build三连+合并后build复跑0错；解releaseNotes双头插并集；部署run 51035634132 success；version.json对拍b1fdba7；**purge豁免一行=技术性必要最小改，甲方终裁**|
-| P0-305 | 施工队 | 特征字段规范落仓+新轨字段补齐（电表/双联系人/VIN/单号前缀）+双轨对拍闸（老轨保底永不替换） | specs/2026-12-22-P0-305/TASK.md，分支 task/2026-12-22-P0-305-feature-spec-dualtrack | 已交付待验@12-22 19:15｜分支 task/2026-12-22-P0-305-feature-spec-dualtrack@76986e2｜delivery: specs/2026-12-22-P0-305/delivery.m✅销号已部署@12-22 19:24（双轨对拍闸：规范文档8组+新轨normalize纯增量（引擎零改动）+对拍差异页+总开关；业务永用老轨；build三连过；合并77606dae API直过（同文件并集如书预判）；部署run 51044209449 success；version.json对拍77606dad
-| P0-303 | 施工队 | SW install 恢复最小兜底缓存（index.html/manifest/图标），修 12-21 真机死页回归（P0-301 过度禁预载） | specs/2026-12-21-P0-303/TASK.md ｜ 分支 task/2026-12-21-P0-303-sw-min-precache@2f9dce2 ｜ delivery:specs/2026-12-21-P0-303/delivery.md | ✅销号已部署@12-23 19:42（历史单补销号：install最小兜底集sw.js L94-105逐字在main+线上生效+releaseNotes L10在位；install段零chunk下载实证；红线P0-301手动链/导航优先/离线页存续；部署run 51321252286=main带新闸全绿构建三连实证；无303专项真机走查=以306/307/307-R1三单真机闭环[兜底集为地基]为据；分支diff因TLS未跑成已披露）|
-| P0-302 | 施工队 | 完工时刻记录（完工时刻+按天倒序：completeOrder记completionDateTime/completeDate分支天级+HH:mm倒序/卡片月-日时分优先回退MM-DD；静态逐字全过+修真bug①②已含；合并409解冲突取main版releaseNotes@51c85ec；部署run 50831631918 success；version.json对拍51c85ec）| specs/2026-12-21-P0-302/TASK.md ｜ 分支 task/2026-12-21-P0-302-completion-datetime@7f14c47 ｜ delivery:specs/2026-12-21-P0-302/delivery.md | ✅销号@12-21 23:18|
-| P0-301 | 施工队 | 全量打包+手动更新（任务书三笔增补 17:00-17:03） | specs/2026-12-21-P0-301/TASK.md ｜ 分支 task/2026-12-21-P0-301-fullpack-manual-update@4890c3a ｜ delivery:specs/2026-12-21-P0-301/delivery.md | ✅销号@12-24 19:28（甲方令「300/301核验结束」；本单因扣住令从未部署，线上不含全量打包） |
-| P0-301-R2 | 施工队 | 补3b先下完再刷新切换语义（补3b下完即切：DONE双通道SKIP_WAITING+toast请刷新+不自动reload；build三连过；合并14d99ac；部署run 50830250084 success；version.json对拍14d99ac）| 分支 task/2026-12-21-P0-301-R2-resume-reload@d8140eb ｜ delivery:specs/2026-12-21-P0-301-R2/delivery.md | ✅销号@12-21 23:18|
-| P0-298-R1 | 施工队 | 存量订单补抽：老单D款回填（rawText"带D款桩"→subBrand）+brandName补全（丰田→广汽丰田），治老单发货行仍旧格式（甲方09:55真机） | specs/2026-12-20-P0-298-R1/TASK.md ｜ 分支 task/2026-12-20-P0-298-R1-backfill@0c820c8 ｜ delivery:specs/2026-12-20-P0-298-R1/delivery.md | ✅销号 @3625087（存量D款补抽+广汽丰田补全，启动巡检幂等一次；runner 8断言+build三连过；部署run 50606475070 success；version.json对拍3625087） |
-| P0-300 | 施工队 | 仅WiFi更新：蜂窝网不查更不下载（纯本地秒开），WiFi下每日一查+静默更新；每天最多一次（甲方09:47真机令） | specs/2026-12-20-P0-300/TASK.md ｜ 分支 task/2026-12-20-P0-300-wifi-only-update@70f3f17 ｜ delivery:specs/2026-12-20-P0-300/delivery.md | ✅销号 @15084ca（仅WiFi更新门：蜂窝零查零下载/WiFi每日一查静默更新；isWifiNow唯一出口+双门覆盖全链；build三连过；部署run 50610012049 success；version.json对拍15084ca） |
-| P0-299 | 施工队 | 地址缺区补全（零填写）：历史订单自动学小区→区映射+缺区自动补+补不上静默标黄；设置页只读纠错不要求录入（甲方不懂区划，09:17令禁人工录） | specs/2026-12-20-P0-299/TASK.md ｜ 分支 task/2026-12-20-P0-299-address-area@0d5ba1d ｜ delivery:specs/2026-12-20-P0-299/delivery.md | ✅销号 @568aaaf（地址缺区自动学+补全，无人工录入；runner 10断言+build三连过；部署run 50566292916 success；version.json对拍568aaaf） |
-| P0-298 | 施工队 | 补桩两修：自备桩排除+D款补抽/发货行（甲方12-20真机两单：自备桩单不该进补桩清单、D款没补抽/发货行错） | specs/2026-12-20-P0-298/TASK.md ｜ 分支 task/2026-12-20-P0-298-restock-rules@21df99e ｜ delivery:specs/2026-12-20-P0-298/delivery.md | ✅销号 @ae2f063（补桩自备桩排除+D款补抽/发货行；runner 7断言+build三连过；部署run 50565340181 success；version.json对拍ae2f063） |
-| P0-297 | 施工队 | 更新链路超时兜底：版本检查3s/SW update5s，弱网不裸等（甲方16:02机制质问） | specs/2026-12-17-P0-297/TASK.md ｜ 分支 task/2026-12-17-P0-297-update-timeout@1ce0f67 ｜ delivery:specs/2026-12-17-P0-297/delivery.md | ✅销号 @176d466（更新链路超时兜底：版本检查3s/SW update5s/失败当天不重试；build三连过；部署run 50008709560 success；version.json对拍176d466） |
-| P0-296 | 施工队 | 首屏瘦身：四页面懒加载主包779KB→166KB（甲方15:50真机实证骨架屏久挂号） | specs/2026-12-17-P0-296/TASK.md ｜ 分支 task/2026-12-17-P0-296-main-chunk-diet@2d53548 ｜ delivery:specs/2026-12-17-P0-296/delivery.md | ✅销号 @85519ba（首屏瘦身主包779→174KB，build三连过+dist三实证；部署run 50007800091 success；version.json对拍85519ba） |
-| P0-295 | 施工队 | 修地址清洗不对称（两路径唯一出口化，核验打回本体检通过保留）+ 弹窗头部两数字比大小提示（甲方14:22令），均甲方令 | specs/2026-12-17-P0-295/TASK.md ｜ 分支 task/2026-12-17-P0-295-address-clean@82afcf7 ｜ delivery:specs/2026-12-17-P0-295/delivery.md | ✅销号 @本笔（清洗唯一出口四函数+头部两数字提示齐；runner 9断言+build三连过） |
+| P0-310 | SW更新网络门（12-24 16:43已预约页刷新卡死二次复发，弱5G 1-8KB/s，甲方17:20令… | ✅销号已部署@12-24 19:17（真机走查=甲方19:17「核验310」口令收尾·同304-R2「有了均胜」判据先例；核验复验全绿已部署230b339：diff恰2文件[sw.js+App.tsx]/309链接bug… |
+| P0-309 | SW激活后首开卡死根治（12-24 05:21真机复发卡骨架屏，甲方05:30令「修」，插队豁免同308… | ✅销号已部署@12-24 06:42（复验全过：diff恰4文件=验收口径；回退层面核[isHtmlBundleComplete唯一出口/findCompleteBundleCache跨版本查完整壳/activate留-… |
+| P0-308 | 业务不变量断言（甲方22:08令"我听你的"+监理提议②）：新建 orderInvariants.ts … | ✅销号已部署@12-23 19:31（打回@19:05缺I6/I7→返工@19:19→复验绿：闸7/7+三连0错+diff8文件[sw.js两处catch补告警只增]；I1根因拦截亲手实证+I6锚实证采信[已披露]；合并… |
+| P0-304-R2 | 比亚迪均胜真机根治：导入预处理比亚迪感知（空平台+比亚迪→均胜）+存量回填'其他'纳入；根因=useBa… | ✅销号已部署@12-22 22:41（根因=useBatchParser预处理'其他'短路parser.ts:77默认与回填链（双实证）；三修：导入预处理比亚迪感知+存量回填'其他'纳入+首页默认预约排序；全链runne… |
+| P0-307-R1 | SW层自保底：资源未命中且新版本下载中→请求join等待从缓存服务；导航后主动校验HTML引用资源并后台… | 已交付待验@12-22 20:45 ✅销号已部署@12-22 21:00（SW自保底根治20:18鸡生蛋死锁：静态未命中join进行中下载(90s才504)+导航后主动补全套原子下载(复用307函数幂等)；diff仅sw… |
+| P0-306-R1 | 下载进度条+并行下载：PRECACHE 改6路并行+逐资源进度上报，顶部横幅内嵌进度条「下载中 X% (… | 已交付待验@12-22 20:16 ✅销号已部署@12-22 20:20（治甲方20:00「非静默等待长」：PRECACHE改6路并行+逐资源PROGRESS进度上报+横幅内嵌进度条；sw.js删3行全为旧addAll黑… |
+| P0-307 | SW 缓存原子换版：后台发现 HTML 变化→先全套下载配套资源→全成才换 HTML+通知；失败维持旧版… | 已交付待验@12-22 19:44 ✅销号已部署@12-22 19:48（SW原子换版：HTML变化→先全套下载配套资源→全成才换+通知；失败维持旧版零混搭；sw.js纯增量+36/-0；stub复核8PASS+buil… |
+| P0-306 | 家庭网（xiaoli/xiaoli1）刷新自动查更：顶部横幅「后台下载中」→静默自动下载→下完屏幕中间偏… | 已交付待验@12-22 19:48 ✅销号已部署@12-22 19:56（家庭网刷新自动查更：非家庭网零请求/家庭网自动静默下载/下完中间偏下立即更新/失败旧版续用；stub三样例（非家庭网fetchCount=0/零S… |
+| P0-304-R1 | 真机验收修复：倒计时NaN/王小红地址污染/比亚迪=均胜默认/长单号兼容（章+方兴春出隔离区）——19:… | 已交付待验@12-22 20:33 ✅销号已部署@12-22 20:40（真机验收5修：倒计时M.D不再NaN/王小红尾巴剔除/比亚迪默认均胜+回填/BYDAH长单号+单字人名/隔离区自动出区；2FAIL=历史遗留期望双… |
+| P0-304 | 期望安装时间提炼+原始备注存留+地址污染隔离区+存量回填（12单实跑7类问题实证在书） | 已交付待验@12-22 18:20 ✅销号已部署@12-22 18:40（复验过：期望时间提炼/rawRemark全留存/地址隔离/ORA单号/回填；静态逐字+build三连+合并后build复跑0错；解releaseN… |
+| P0-305 |  | 施工队 ｜ 特征字段规范落仓+新轨字段补齐（电表/双联系人/VIN/单号前缀）+双轨对拍闸（老轨保底永不替换） |
+| P0-303 | SW install 恢复最小兜底缓存（index.html/manifest/图标），修 12-21 … | ✅销号已部署@12-23 19:42（历史单补销号：install最小兜底集sw.js L94-105逐字在main+线上生效+releaseNotes L10在位；install段零chunk下载实证；红线P0-301… |
+| P0-302 | 完工时刻记录（完工时刻+按天倒序：completeOrder记completionDateTime/co… | ✅销号@12-21 23:18 |
+| P0-301 | 全量打包+手动更新（任务书三笔增补 17:00-17:03） | ✅销号@12-24 19:28（甲方令「300/301核验结束」；本单因扣住令从未部署，线上不含全量打包） |
+| P0-301-R2 | 补3b先下完再刷新切换语义（补3b下完即切：DONE双通道SKIP_WAITING+toast请刷新+不… | ✅销号@12-21 23:18 |
+| P0-298-R1 | 存量订单补抽：老单D款回填（rawText"带D款桩"→subBrand）+brandName补全（丰田… | ✅销号 @3625087（存量D款补抽+广汽丰田补全，启动巡检幂等一次；runner 8断言+build三连过；部署run 50606475070 success；version.json对拍3625087） |
+| P0-300 | 仅WiFi更新：蜂窝网不查更不下载（纯本地秒开），WiFi下每日一查+静默更新；每天最多一次（甲方09:… | ✅销号 @15084ca（仅WiFi更新门：蜂窝零查零下载/WiFi每日一查静默更新；isWifiNow唯一出口+双门覆盖全链；build三连过；部署run 50610012049 success；version.jso… |
+| P0-299 | 地址缺区补全（零填写）：历史订单自动学小区→区映射+缺区自动补+补不上静默标黄；设置页只读纠错不要求录入… | ✅销号 @568aaaf（地址缺区自动学+补全，无人工录入；runner 10断言+build三连过；部署run 50566292916 success；version.json对拍568aaaf） |
+| P0-298 | 补桩两修：自备桩排除+D款补抽/发货行（甲方12-20真机两单：自备桩单不该进补桩清单、D款没补抽/发货行错） | ✅销号 @ae2f063（补桩自备桩排除+D款补抽/发货行；runner 7断言+build三连过；部署run 50565340181 success；version.json对拍ae2f063） |
+| P0-297 | 更新链路超时兜底：版本检查3s/SW update5s，弱网不裸等（甲方16:02机制质问） | ✅销号 @176d466（更新链路超时兜底：版本检查3s/SW update5s/失败当天不重试；build三连过；部署run 50008709560 success；version.json对拍176d466） |
+| P0-296 | 首屏瘦身：四页面懒加载主包779KB→166KB（甲方15:50真机实证骨架屏久挂号） | ✅销号 @85519ba（首屏瘦身主包779→174KB，build三连过+dist三实证；部署run 50007800091 success；version.json对拍85519ba） |
+| P0-295 | 修地址清洗不对称（两路径唯一出口化，核验打回本体检通过保留）+ 弹窗头部两数字比大小提示（甲方14:22… | ✅销号 @本笔（清洗唯一出口四函数+头部两数字提示齐；runner 9断言+build三连过） |
