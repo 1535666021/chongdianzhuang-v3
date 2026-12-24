@@ -129,6 +129,22 @@
   line-height: inherit;
 }
 .order-card__tag-input--error { box-shadow: 0 0 0 1.5px var(--color-danger); }
+
+/* P0-311-R1：完成时间行内编辑器专用宽样式（禁动 tag-input——全站小标签共用）；
+   日期框≥9.5em/时刻框≥5.5em（10位日期+HH:mm 数字全显）、字号14px，背景/边框/圆角沿用 tag-input 视觉 */
+.order-card__ct-input {
+  width: auto;
+  min-width: 9.5em;
+  border: none;
+  outline: none;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 4px;
+  font-size: 14px;
+  color: inherit;
+  padding: 0 4px;
+  line-height: inherit;
+}
+.order-card__ct-input--time { min-width: 5.5em; }
 .order-card__tag-btn {
   display: inline-flex;
   align-items: center;
@@ -165,6 +181,7 @@
 .order-card__appointment-info {
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* P0-311-R1：窄屏挤压换行不遮数字，✓/默认/✗ 钮不缩小 */
   gap: var(--space-sm);
   font-size: var(--fs-aux);
   color: var(--color-success);
