@@ -52,3 +52,8 @@
 | P0-294 | 已交付 a2248bb 待验 | ✅销号 @0aed38a（复验全过：task分支三件套合并（API409→本地合并解看板冲突,push@0aed38a86f）；diff恰5文件——index.html骨架屏内联0依赖/App.tsx稳定id移除/sw.js五处手术逐字（fetchWithTimeout AbortController 3000ms/离线fallback/保留2版缓存/sw.js自身排除/导航+静态分支闭合不挂起）；零越界293载荷/version.json/NEW_VERSION未动；build三连过+dist三自查复核；部署run 49960028632 success） | 无 |
 | P0-293-R1 | 已交付@568ee89 待验（分支 task/2026-12-17-P0-293-R1-xlsx-static；翻牌曾落分支未进main，监理代记） | ✅销号 @dd401cb（部署 run 49989259342 success；核验窗复验通过：diff 5文件与任务书逐字——A xlsx静态打包（顶部import+删动态import）/B alignPairedRows配对并排+双沉底原序+badFieldsOf精确短语修误标+AlignedRowView双栏grid-cols-2四态标红占位；比对引擎零触碰；build三连过+dist双实证（主chunk awaitimport残留0/sw precache含xlsx）；新发现引擎地址清洗不对称bug（293原版既有）已上报P0-295候选） | 无 |
 
+---
+
+**归档@2026-12-24 19:28（核验二队销号，从主面板移入）**
+
+| P0-311 | 第二施工队（甲方19:03指定，第一队禁动） | 已完成订单完成时间可手改（甲方18:45令「改过以改后为准，不改用默认」，四点默认经催办授权：①卡片点时间行即改②日期+时刻可改③四口径全跟=排序/卡片/月报归月/对账④手改留痕「改」标）；新字段customCompleteTime+口径唯一出口resolveCompleteTime全库grep零残留；与310文件不相交可并行；**增补一（19:01甲方令）**：预约日期支持过去时间——删 AppointmentModal 两处 min=getTodayLocal（写入口L50只拦止早于起不拦过去，已实证无连锁）；交付须回执「增补一已并入」（PITFALLS 17条纪律）；**核验归属=核验二队（甲方19:16令，待交付后启动）** | TASK.md+delivery: specs/2026-12-24-P0-311-editable-complete-time/delivery.md ｜ 分支 task/2026-12-24-P0-311-editable-complete-time-sg2@79cb83ef373a（二队交付）｜一队分支@657cbb7f56ef原样保留待裁决 | ✅销号已部署@12-24 19:28（核验二队销号：merge e65ec037810/run 51575339607 success/**线上版本号 e65ec03 实测对拍**/验收=手改四口径全跟+恢复默认全回/增补一两处min清零+默认=当天未动/grep completionDateTime零直读残留/build三连过/交付回执齐） |
