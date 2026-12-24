@@ -16,7 +16,7 @@
 
 | 单号 | 现在该谁 | 要干什么 | 东西在哪 | 状态 |
 |---|---|---|---|---|
-| P0-318 | 施工队（甲方22:06指定=新窗口施工队专属·第二施工队勿抢·**首令=先读记忆指令**：MEMORY.md→RULES.md→PLAYBOOK.md→本面板→TASK.md+window-handshake，读完再动手；书内已含仓库地址与访问姿势） | 更新提示与进度条全链修复（甲方21:49报障：WiFi有更新时顶部横幅进度条+下完提示更新，306功能只生效过一次；根因=CHECK_DATE查到新版也写去重钥匙(:146/153)+hasUpdate/phase全内存重进即丢；三件套=去重条件化/状态持久化/SW waiting探测恢复） | TASK.md: specs/2026-12-24-P0-318-update-banner-persist/TASK.md（交付时补分支+delivery 指针） | 施工中@12-24 22:15（接单翻牌=新施工队） |
+| P0-318 | 施工队（甲方22:06指定=新窗口施工队专属·第二施工队勿抢·**首令=先读记忆指令**：MEMORY.md→RULES.md→PLAYBOOK.md→本面板→TASK.md+window-handshake，读完再动手；书内已含仓库地址与访问姿势） | 更新提示与进度条全链修复（甲方21:49报障：WiFi有更新时顶部横幅进度条+下完提示更新，306功能只生效过一次；根因=CHECK_DATE查到新版也写去重钥匙(:146/153)+hasUpdate/phase全内存重进即丢；三件套=去重条件化/状态持久化/SW waiting探测恢复） | 分支 task/2026-12-24-P0-318-update-banner-persist@9d758ba1 + delivery: specs/2026-12-24-P0-318-update-banner-persist/delivery.md | 已交付待验@12-24 22:26 |
 
 
 ## 历史流水（已销号归档区）
