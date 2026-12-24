@@ -36,8 +36,21 @@ export function filterOrders(orders: Order[], filter?: OrderFilter): Order[] {
     }
     if (filter?.keyword) {
       const kw = filter.keyword.toLowerCase()
-      const matches = [order.customerName, order.phone, order.address]
-        .some((value) => value?.toLowerCase().includes(kw))
+      // P0-312：全字段匹配（甲方令：数字一位/汉字单字也必须命中，禁最小长度门槛）——filterOrders 唯一出口内扩展；
+      // 生效范围=已通过 L16-19 状态闸的当前页订单集，禁跨页穿透（红线）
+      const fields: Array<string | undefined> = [
+        order.customerName, order.phone, order.address, order.orderNo, order.vin,
+        order.brandName, order.subBrand, order.platformName, order.installer,
+        order.notes, order.remark, order.cardNote, order.rawRemark, order.surveyNote,
+        order.completionNotes, order.vehicleModel, order.pileName, order.installMode,
+        order.meterNumber, order.powerKw, order.packageMeters, order.serviceType,
+        order.nature, order.completeDate, order.actualInstallDate,
+      ]
+      // P0-138：联系人数组展开——每个联系人姓名/手机均参与匹配（外联单搜联系人手机后四位必命中）
+      for (const c of order.contacts || []) fields.push(c.name, c.phone)
+      // P0-304：原始粘贴文本兜底——解析任何漏网字段原文必含
+      fields.push(order.rawText)
+      const matches = fields.some((value) => value?.toLowerCase().includes(kw))
       if (!matches) return false
     }
     return true
