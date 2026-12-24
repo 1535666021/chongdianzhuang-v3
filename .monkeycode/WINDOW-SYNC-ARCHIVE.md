@@ -101,3 +101,9 @@
 **归档@2026-12-24 20:30（核验二队销号，从主面板移入）**
 
 | P0-313 | 第二施工队（自由接单自标） | 已完成/已预约页卡片姓名后加复制按钮（甲方20:11令「多多空一点，按按钮复制客户姓名，已预约同样」）：OrderCard 姓名展示位后插 Copy 小钮（仅 status=已预约/已完成 渲染；margin-left 10px；stopPropagation 防跳详情；复用 copyToClipboard 纯姓名口径 P0-275 三层兜底）；整行热区保留不动；首页不显示；**布局三等份=姓名｜空｜钮间距视觉相等+垂直居中（甲方20:15令）** | TASK.md+delivery: specs/2026-12-24-P0-313-copy-name-button/delivery.md ｜ 分支 task/2026-12-24-P0-313-copy-name-button@60df0c5fffdf | ✅销号已部署@12-24 20:30（核验二队销号：merge 854576eab8ff/run 51584791357 success/**线上版本号 854576e 实测对拍**/验收=姓名后复制钮（已预约/已完成渲染锁，首页无）/stopPropagation+P0-275纯姓名口径复用/整行热区保留/合并双特征实证=313钮+311-R1 ct-input共存零回退/deploy build三连过） |
+
+---
+
+**归档@2026-12-24 20:34（核验二队销号，从主面板移入）**
+
+| P0-314 | 第二施工队（自由接单自标） | 手机号后加复制按钮·全页面（甲方20:21令「预约页/首页/已完成页号码后同样加按钮，功能复制」）：OrderCard 单电话行(L246-259)+多联系人行(L229-245)号码 span 后插 Copy 小钮；stopPropagation 防触发拨号；复用 copyToClipboard；全状态显示；禁动拨号/长按复制；**美观=与313同款样式+多联系人各行按钮纵向对齐（甲方20:22令）** | TASK.md+delivery: specs/2026-12-24-P0-314-copy-phone-button/delivery.md ｜ 分支 task/2026-12-24-P0-314-copy-phone-button@5783b8ac3c1d | 已交付待验@12-24 20:28 |2 |
