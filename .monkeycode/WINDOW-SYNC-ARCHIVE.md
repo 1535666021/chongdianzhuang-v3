@@ -119,3 +119,9 @@
 **归档@2026-12-24 21:27（核验二队销号，从主面板移入）**
 
 | P0-316 | 第二施工队（自由接单自标） | 话术自布线口径（甲方21:09令：勘测+完工话术，survey.wiringParty=客户自布线 时凡线缆/电缆米数句必须写「客户自布线」禁『0米』残句；变量构建+默认模板+存量迁移三件套） | TASK.md+delivery: specs/2026-12-24-P0-316-self-wiring-script/delivery.md ｜ 分支 task/2026-12-24-P0-316-self-wiring-script@c19d6d7f6289 | ✅销号已部署@12-24 21:27（核验二队销号：merge 110fb371c40/run 51594142120 success/**线上版本号 110fb37 实测对拍**/验收=变量层双Text口径/scripts旧句式零残留10+处全升级/存量五正则迁移幂等挂readAll/三单样本对拍13项/红线零触碰/deploy build三连过） |
+
+---
+
+**归档@2026-12-24 22:07（核验二队销号，从主面板移入）**
+
+| P0-317 | 第二施工队（自由接单自标） | SW弱网换版首开卡死根治（甲方12-24 21:28-21:34真机事故：WiFi下载316中切5G→首开卡『正在启动』→离线也卡；根因=activate清理信未排序keys误杀旧缓存+Pages全量部署旧文件404+换版闸完整性双保险缺失；四件套：清理可靠化/换版闸/回退链语义/92状态机+事故场景回归） | ✅销号已部署@12-24 22:07（核验二队销号：merge c7c1b9c0bae/run 51600558699 success/**线上版本号 c7c1b9c 实测对拍**/验收=洞A activate可靠化meta版本表/洞B回退按所属缓存服务/换版闸逐URL verify拒激活/rescueHintScript可感知/310门语义未动/增补六A精确allow-list+六C chunk-load双guard+七install门控零流量/11特征实证全绿/deploy build三连过；**书载待甲方=弱网/离线首开真机走查**） | TASK.md+delivery: specs/2026-12-24-P0-317-sw-weaknet-firstopen/delivery.md ｜ 分支 task/2026-12-24-P0-317-sw-weaknet-firstopen@734e98992a9f |
