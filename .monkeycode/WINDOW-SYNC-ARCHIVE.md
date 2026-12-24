@@ -89,3 +89,9 @@
 **归档@2026-12-24 20:00（核验二队销号，从主面板移入）**
 
 | P0-312 | 第二施工队（自由接单自标） | 订单搜索全方位化（甲方19:39/19:42令「随便怎么搜都必须跳出对应单，数字哪怕一位，全方面」）：filterOrders 唯一出口扩展全字段匹配（姓名/手机/地址/单号/VIN/品牌/平台/师傅/全备注类/rawText 兜底）+contacts 联系人数组展开；保持 includes 子串禁最小长度；单字/后四位必命中 | TASK.md+delivery: specs/2026-12-24-P0-312-universal-search/delivery.md ｜ 分支 task/2026-12-24-P0-312-universal-search@138b9c9ba4d6 | ✅销号已部署@12-24 20:00（核验二队销号：merge a59e90ee6c6a/run 51579999014 success/**线上版本号 a59e90e 实测对拍**/验收=全字段24+联系人展开+rawText兜底/无最小长度门槛/状态闸未动零穿透/grep唯一出口/build三连过） |
+
+---
+
+**归档@2026-12-24 20:22（核验二队销号，从主面板移入）**
+
+| P0-311-R1 | 第二施工队（自由接单自标） | 完成时间行内编辑器加宽（甲方19:50令+截图实证：tag-input 写死 width:52px 切数字）——新专用类日期框≥9.5em/时刻框≥5.5em/字号14px+容器可换行；禁动原 tag-input 类（全站共用）；仅 CardCompleteTimeRow 编辑态 | TASK.md+delivery: specs/2026-12-24-P0-311-R1-ct-editor-width/delivery.md ｜ 分支 task/2026-12-24-P0-311-R1-ct-editor-width@7687aabcfa60 | ✅销号已部署@12-24 20:22（核验二队销号：merge 3cee2a7bffb6/run 51583547275 success/**线上版本号 3cee2a7 实测对拍**/验收=新ct-input类9.5em+5.5em+14px/tag-input原块零改动/flex-wrap容器/口径链零触碰/载荷恰2文件/build三连过） |
