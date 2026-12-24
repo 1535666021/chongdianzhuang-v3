@@ -1,5 +1,5 @@
 import { isAddressMissingArea } from '@/shared/utils/addressArea'
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Order } from '@/types'
 import { useOrderStore } from '@/stores/orderStore'
@@ -41,6 +41,9 @@ interface OrderCardProps {
 }
 
 const dedupeAddress = (address: string) => address.replace(/^(.+?市)\1/, '$1')
+
+// P0-314：手机号复制钮样式（与 P0-313 姓名钮一套语言：Copy 14px/28px触达热区/margin-left 10px/flexShrink 防挤压）
+const PHONE_COPY_BTN_STYLE: CSSProperties = { marginLeft: 10, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 4, minWidth: 28, minHeight: 28, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', flexShrink: 0 }
 
 export default function OrderCard({ order, onClick, isToday = false, onSurvey, onGenerateScript, onDelete, onEditPlatform, onEditBrand }: OrderCardProps) {
   const statusColor = STATUS_COLORS[order.status as keyof typeof STATUS_COLORS] || '#6b7280'
@@ -245,14 +248,27 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
               <div
                 key={c.relation}
                 className="order-card__phone"
+                style={{ justifyContent: 'space-between' }}
                 onClick={(event) => { event.stopPropagation(); if (longPressFiredRef.current) { longPressFiredRef.current = false; return } if (c.phone) window.location.href = `tel:${c.phone}` }}
                 onMouseDown={() => c.phone && handleLongPressStart(c.phone)}
                 onTouchStart={startPhoneTouch(c.phone)}
                 onTouchMove={handleTouchMoveCancel}
                 onTouchEnd={handleLongPressEnd}
               >
-                <Phone size={14} className="order-card__icon" />
-                <span>{c.relation}：{c.name} {c.phone}</span>
+                {/* P0-314：左组（图标+文本，minWidth:0+ellipsis 防挤压换行）与右钮 space-between——各联系人钮纵向对齐一条直线（甲方美观令） */}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-sm)', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                  <Phone size={14} className="order-card__icon" />
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.relation}：{c.name} {c.phone}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label={`复制联系人手机号 ${c.phone}`}
+                  title="复制手机号"
+                  onClick={(event) => { event.stopPropagation(); void copyToClipboard(c.phone, `已复制：${c.phone}`) }}
+                  style={PHONE_COPY_BTN_STYLE}
+                >
+                  <Copy size={14} />
+                </button>
               </div>
             ))}
           </div>
@@ -269,6 +285,16 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
         >
           <Phone size={14} className="order-card__icon" />
           <span>{order.phone}</span>
+          {/* P0-314：手机号复制钮（全页面卡片均显示；stopPropagation 防触发拨号；复用 copyToClipboard 三层兜底） */}
+          <button
+            type="button"
+            aria-label={`复制手机号 ${order.phone || ''}`}
+            title="复制手机号"
+            onClick={(event) => { event.stopPropagation(); void copyToClipboard(order.phone, `已复制：${order.phone}`) }}
+            style={PHONE_COPY_BTN_STYLE}
+          >
+            <Copy size={14} />
+          </button>
         </div>
         )}
 
