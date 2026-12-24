@@ -44,3 +44,10 @@ B. 换版闸双保险+回退链语义（原四件套 2/3 不变）
 C. **新增 chunk-load 自愈 guard**（index.html 内联+主包内 vite:preloadError）：任何资源 404/504 致加载失败→自动 reload 一次，防循环；与 A/B 形成"防-拦-自愈"三层
 D. 回归含：simulate 旧文件 404+弱网→断言 guard 触发一次 reload 且不循环
 —— 监理窗口 · 增补完毕
+
+## 七、"无 WiFi 双禁"全网审计与最后缝隙封堵（2026-12-24 21:46 甲方令·监理增补）
+**甲方明文要求：无 WiFi 时禁更新提示+禁后台主动更新，狂刷也不许。** 全网权威定案+本仓代码逐行对拍：
+- 浏览器行为（不可禁，全网共识）：每次导航对 sw.js 做字节比对（progressivewebapps.com A级/SO A级）——流量≈一次 revalidate 几 KB，**不产生提示、不产生更新、不接管**；>24h 强制重验证。此层无禁法也无害，如实备案。
+- 本仓门现状对拍（sw.js）：updateGate 默认 false=安全默认（:76）；已罩住=后台比对（:249）/SWR 刷新（:301）/PRECACHE_NOW（:179-180）/自动补下载（:104）；UI 提示全走 useVersionCheck 第一门（蜂窝 return false）。
+- **最后缝隙=install 事件兜底下载不受门控**（:117-156）：浏览器发现 sw.js 字节变→自动 install→兜底四件（index.html+图标）**走蜂窝下载**。封堵：install 内加 `if (!updateGate)` 跳过兜底下载（**install 仍成功语义不变**=P0-303 既有设计），新 SW 照常 waiting、零蜂窝流量、不接管；WiFi 时门 open+用户确认才走 PRECACHE_NOW 全套。
+- 验收增补：蜂窝场景断言 install 零下载（SW 侧日志/缓存写入计数为零）。
