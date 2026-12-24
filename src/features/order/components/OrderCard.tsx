@@ -205,6 +205,19 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
             <span>{order.customerName || '未填写姓名'}</span> {isDaomeiOrder(order) && (
               <span style={{ marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: '#2563eb', color: '#fff', fontSize: 10, lineHeight: '14px', flexShrink: 0 }}>到</span>
             )}
+            {/* P0-313：已完成/已预约卡片姓名后复制钮（甲方"多多空一点"=margin-left 10px；首页/待办不显示=书外范围）；
+                stopPropagation=防整行热区重复复制+防卡片跳详情；复制口径/三层兜底/toast/震动全复用 P0-275 copyToClipboard(nameText) */}
+            {(isCompleted || order.status === '已预约') && (
+              <button
+                type="button"
+                aria-label="复制客户姓名"
+                title="复制客户姓名"
+                onClick={(event) => { event.stopPropagation(); void copyToClipboard(nameText, `已复制：${nameText}`) }}
+                style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 4, minWidth: 28, minHeight: 28, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', flexShrink: 0 }}
+              >
+                <Copy size={14} />
+              </button>
+            )}
           </div>
           <span
             className="order-card__status"
