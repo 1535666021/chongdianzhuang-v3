@@ -1,7 +1,7 @@
 # 窗口同步看板归档（索引）
 
 > 2026-12-24 起按年-月拆分（原 77 行 23.3KB 超软限）：
-> - 2026-12 单（P0-293 及以后）→ `.monkeycode/WINDOW-SYNC-ARCHIVE-2026-12.md`（0 行）
-> - 2026-11 及更早老单（P0-292 及以前）→ `.monkeycode/WINDOW-SYNC-ARCHIVE-2026-11.md`（0 行）
+> - 2026-12 单（P0-293 及以后）→ `.monkeycode/WINDOW-SYNC-ARCHIVE-2026-12.md`（34 行）
+> - 2026-11 及更早老单（P0-292 及以前）→ `.monkeycode/WINDOW-SYNC-ARCHIVE-2026-11.md`（43 行）
 
 > 纪律不变：SHA/部署号=扯皮凭证，禁删；新销号行先进 2026-12 文件，满 20 行或超 16KB 再按年-月滚新档。
