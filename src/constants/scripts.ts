@@ -24,6 +24,8 @@ export const DEFAULT_SCRIPT_VARIABLES: ScriptVariable[] = [
   { name: 'completionDate', label: '完工时间', defaultValue: '' },
   { name: 'powerSource', label: '取电方式', defaultValue: '' },
   { name: 'cableDistance', label: '线缆距离', defaultValue: '' },
+  { name: 'cableDistanceText', label: '线缆距离（自布线显示「客户自布线」）', defaultValue: '' },
+  { name: 'actualCableText', label: '实际电缆（自布线显示「客户自布线」）', defaultValue: '' },
   { name: 'addonCost', label: '增项费用', defaultValue: '' },
   { name: 'totalCost', label: '费用合计', defaultValue: '' },
   { name: 'engineerName', label: '工程师姓名', defaultValue: '' },
@@ -41,7 +43,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 勘测工程师及电话：{{installer}} / {{engineerPhone}}
 用电方式：{{powerSource}}
 电表状态：{{meterStatus}}
-布线距离：{{cableDistance}} 米
+布线距离：{{cableDistanceText}}
 
 预计增项辅材明细：
 {{addonItems}}
@@ -65,7 +67,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 地址：{{address}}
 取电方式：{{powerSource}}
 安装详情：{{installDetail}}
-使用电缆 {{actualCable}} 米。{{addonSummary}}
+使用电缆 {{actualCableText}}。{{addonSummary}}
 安装工程师：{{installer}}
 电话：{{engineerPhone}}`,
     variables: DEFAULT_SCRIPT_VARIABLES,
@@ -81,7 +83,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 联系电话：{{phone}}
 地址：{{address}}
 取电方式：{{powerSource}}
-安装详情：线缆 {{cableDistance}} 米
+安装详情：线缆 {{cableDistanceText}}
 增项费用：{{addonCost}} 元
 费用合计：{{totalCost}}元
 安装工程师：{{engineerName}}
@@ -110,8 +112,8 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 勘测地址:{{address}}
 电源点性质：{{powerSource}}
 安装方式：{{installType}}
-材料预估: 国标 YJV-3*6mm²阻燃铜芯电缆{{cableDistance}}米
-增项费用:布线{{cableDistance}}米，超出套餐{{overMeters}}米×¥{{overPrice}}=¥{{overFee}}
+材料预估: 国标 YJV-3*6mm²阻燃铜芯电缆{{cableDistanceText}}
+增项费用:布线{{cableDistanceText}}，超出套餐{{overMeters}}米×¥{{overPrice}}=¥{{overFee}}
 物业是否允许施工：{{propertyAllow}}
 备注：{{surveyNote}}。
 温馨提示：因电表未安装，本次勘测记录的布线长度仅作为初步参考，非最终施工标准。正式安装前，我们将安排专业人员再次实地勘测确认实际线缆长度，具体收费将以最终安装的实际用量为准，鉴于现场环境的复杂性，勘测数据与实际安装距离可能存在偏差，此情况属于正常现象，特此提前说明。
@@ -131,7 +133,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 安装地址：{{address}}
 电源点性质：{{powerSource}}
 安装方式：{{installType}}
-材料用量: 国标 YJV-3*6mm²阻燃铜芯电缆 ：{{actualCable}}米
+材料用量: 国标 YJV-3*6mm²阻燃铜芯电缆 ：{{actualCableText}}
 {{addonSummary}}
 尊敬的 客户您好！您的充电桩已经安装完成，安装完成并不代表服务结束，您的桩和安装质保期为 4 年，后期充电桩出现任何故障您可以直在群内联系，我们将竭诚为您服务，祝您用车愉快`,
     variables: DEFAULT_SCRIPT_VARIABLES,
@@ -162,7 +164,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 地址：{{address}}
 电源点：{{powerSource}}
 安装方式：{{installType}}
-电缆距离：{{cableDistance}}米
+电缆距离：{{cableDistanceText}}
 电表状态：{{meterStatus}}
 预估增项：
 {{addonItems}}
@@ -181,7 +183,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 客户：{{customerName}} {{phone}}
 地址：{{address}}
 品牌：{{brand}}
-电缆用量：{{actualCable}}米
+电缆用量：{{actualCableText}}
 {{addonSummary}}
 安装工程师：{{installer}} {{engineerPhone}}
 质保期：4年
@@ -215,7 +217,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 勘测地址：{{address}}
 电源点性质：{{powerSource}}
 安装方式：{{installType}}
-布线距离：{{cableDistance}}米
+布线距离：{{cableDistanceText}}
 预估材料：
 {{addonItems}}
 预估费用：¥{{addonTotal}}元
@@ -233,7 +235,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 客户：{{customerName}} {{phone}}
 地址：{{address}}
 品牌：{{brand}}
-电缆：{{actualCable}}米
+电缆：{{actualCableText}}
 {{addonSummary}}
 工程师：{{installer}} {{engineerPhone}}
 质保4年，有问题随时联系！`,
@@ -262,7 +264,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 地址：{{address}}
 电源点：{{powerSource}}
 安装方式：{{installType}}
-电缆距离：{{cableDistance}}米
+电缆距离：{{cableDistanceText}}
 电表状态：{{meterStatus}}
 预估增项：
 {{addonItems}}
@@ -285,7 +287,7 @@ export const DEFAULT_SCRIPT_TEMPLATES: ScriptTemplate[] = [
 - 电缆敷设
 - 配电箱接线
 - 通电测试
-电缆用量：{{actualCable}}米
+电缆用量：{{actualCableText}}
 {{addonSummary}}
 如有任何问题请随时联系，祝您用车愉快！`,
     variables: DEFAULT_SCRIPT_VARIABLES,

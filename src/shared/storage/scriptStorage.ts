@@ -3,6 +3,27 @@ import { DEFAULT_SCRIPT_TEMPLATES } from '@/constants/scripts'
 
 const STORAGE_KEY = 'cdz_scripts_v1'
 
+/* P0-316 存量模板升级：旧米数句式→自布线变量式（凡线缆/电缆/布线距离米数句统一走 {{cableDistanceText}}/{{actualCableText}}）；
+   幂等——升级后旧句式不复存在，二次运行零改写零写库 */
+const LEGACY_WIRING_PATTERNS: Array<[RegExp, string]> = [
+  [/使用电缆 \{\{actualCable\}\} 米/g, '使用电缆 {{actualCableText}}'],
+  [/线缆 \{\{cableDistance\}\} 米/g, '线缆 {{cableDistanceText}}'],
+  [/\{\{cableDistance\}\} 米/g, '{{cableDistanceText}}'],
+  [/\{\{cableDistance\}\}米/g, '{{cableDistanceText}}'],
+  [/\{\{actualCable\}\}米/g, '{{actualCableText}}'],
+]
+
+function upgradeLegacyWiringTemplates(list: ScriptTemplate[]): { list: ScriptTemplate[]; changed: number } {
+  let changed = 0
+  const next = list.map((t) => {
+    let content = t.content
+    for (const [re, rep] of LEGACY_WIRING_PATTERNS) content = content.replace(re, rep)
+    if (content !== t.content) { changed++; return { ...t, content } }
+    return t
+  })
+  return { list: next, changed }
+}
+
 function readAll(): ScriptTemplate[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -10,7 +31,14 @@ function readAll(): ScriptTemplate[] {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SCRIPT_TEMPLATES))
       return [...DEFAULT_SCRIPT_TEMPLATES]
     }
-    return JSON.parse(raw) as ScriptTemplate[]
+    const parsed = JSON.parse(raw) as ScriptTemplate[]
+    // P0-316：存量旧句式模板启动自愈升级（有旧句式才写回，幂等）
+    const { list, changed } = upgradeLegacyWiringTemplates(parsed)
+    if (changed) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
+      console.log(`[P0-316] 存量话术模板升级 ${changed} 条（自布线变量式）`)
+    }
+    return list
   } catch {
     return [...DEFAULT_SCRIPT_TEMPLATES]
   }

@@ -62,6 +62,12 @@ export function buildScriptVars(order: Order, scene: string, settings: { enginee
   vars.completeDate = vars.completionDate = order.completeDate || ''
   vars.actualCable = String(extractCableMeters(order.materials || []) || vars.cableDistance || '0')
 
+  // P0-316：自布线口径——survey.wiringParty==='客户自布线' 时凡线缆/电缆米数句写「客户自布线」禁「0 米」残句；
+  // 非自布线/无 survey 渲染与旧模板逐字一致（无 survey 时 cableDistance 变量不存在→保留原字面占位行为）
+  const selfWiring = survey?.wiringParty === '客户自布线'
+  vars.cableDistanceText = selfWiring ? '客户自布线' : (vars.cableDistance !== undefined ? `${vars.cableDistance} 米` : '{{cableDistance}} 米')
+  vars.actualCableText = selfWiring ? '客户自布线' : `${vars.actualCable}米`
+
   const pkg = order.packageMeters ? parseInt(order.packageMeters) : DEFAULT_PACKAGE_METERS
   const actual = parseFloat(vars.actualCable) || 0
   const { overMeters, overPrice, overFee } = calcOverFee(actual, pkg)
