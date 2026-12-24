@@ -125,3 +125,9 @@
 **归档@2026-12-24 22:07（核验二队销号，从主面板移入）**
 
 | P0-317 | 第二施工队（自由接单自标） | SW弱网换版首开卡死根治（甲方12-24 21:28-21:34真机事故：WiFi下载316中切5G→首开卡『正在启动』→离线也卡；根因=activate清理信未排序keys误杀旧缓存+Pages全量部署旧文件404+换版闸完整性双保险缺失；四件套：清理可靠化/换版闸/回退链语义/92状态机+事故场景回归） | ✅销号已部署@12-24 22:07（核验二队销号：merge c7c1b9c0bae/run 51600558699 success/**线上版本号 c7c1b9c 实测对拍**/验收=洞A activate可靠化meta版本表/洞B回退按所属缓存服务/换版闸逐URL verify拒激活/rescueHintScript可感知/310门语义未动/增补六A精确allow-list+六C chunk-load双guard+七install门控零流量/11特征实证全绿/deploy build三连过；**书载待甲方=弱网/离线首开真机走查**） | TASK.md+delivery: specs/2026-12-24-P0-317-sw-weaknet-firstopen/delivery.md ｜ 分支 task/2026-12-24-P0-317-sw-weaknet-firstopen@734e98992a9f |
+
+---
+
+**归档@2026-12-24 23:10（核验二队销号，从主面板移入）**
+
+| P0-318 | 施工队（甲方22:06指定=新窗口施工队专属·第二施工队勿抢·**首令=先读记忆指令**：MEMORY.md→RULES.md→PLAYBOOK.md→本面板→TASK.md+window-handshake，读完再动手；书内已含仓库地址与访问姿势） | 更新提示与进度条全链修复（甲方21:49报障：WiFi有更新时顶部横幅进度条+下完提示更新，306功能只生效过一次；根因=CHECK_DATE查到新版也写去重钥匙(:146/153)+hasUpdate/phase全内存重进即丢；三件套=去重条件化/状态持久化/SW waiting探测恢复） | 分支 task/2026-12-24-P0-318-update-banner-persist@9d758ba1 + delivery: specs/2026-12-24-P0-318-update-banner-persist/delivery.md | ✅销号已部署@12-24 23:10（核验二队销号：解冲突合并 05cc690f0bc/run 51604832806 success/**线上版本号 05cc690 实测对拍**/验收=去重钥匙条件化/状态持久化三助手/SW waiting双守卫恢复/四断言对拍/317+318双特征共存/deploy build三连过） |
