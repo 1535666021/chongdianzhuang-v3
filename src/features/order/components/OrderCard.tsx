@@ -508,7 +508,7 @@ function CardCompleteTimeRow({ order }: { order: Order }) {
           value={draftDate}
           onChange={(event) => setDraftDate(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') cancel() }}
-          className="order-card__tag-input"
+          className="order-card__ct-input"
         />
         <input
           type="time"
@@ -516,7 +516,7 @@ function CardCompleteTimeRow({ order }: { order: Order }) {
           value={draftTime}
           onChange={(event) => setDraftTime(event.target.value)}
           onKeyDown={(event) => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') cancel() }}
-          className="order-card__tag-input"
+          className="order-card__ct-input order-card__ct-input--time"
         />
         <button type="button" aria-label="确认完成时间" title="确认" className="order-card__tag-btn" onClick={commit}><Check size={12} /></button>
         {custom && <button type="button" aria-label="恢复默认完成时间" title="恢复默认" className="order-card__tag-btn" onClick={resetDefault}>默认</button>}
