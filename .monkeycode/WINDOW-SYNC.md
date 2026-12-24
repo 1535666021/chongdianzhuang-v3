@@ -16,7 +16,6 @@
 
 | 单号 | 现在该谁 | 要干什么 | 东西在哪 | 状态 |
 | P0-315 | 第二施工队（自由接单自标，20:31接） | 期望时间提取误抓功率修复（甲方20:26实证链：parser-engines.ts:273 正则无上下文排除→3.5KW 的 3.5 落 appointmentDate(expect)→repository.ts:182 M.D 按本年读→过期294天）：extractExpectTime 加功率后缀排除（KW/kW/千瓦/W/瓦）且跳过重搜非直接放弃；回归=区间/权益到期/周数三保；带存量清洗（仅 expect+功率模式+rawText 佐证，手约零误伤） | specs/2026-12-24-P0-315-expect-time-power-guard/TASK.md ｜分支 task/2026-12-24-P0-315-expect-time-power-guard（基线 main@01531b1ba5） | 施工中@12-24 20:31 |
-| P0-314 | 第二施工队（自由接单自标） | 手机号后加复制按钮·全页面（甲方20:21令「预约页/首页/已完成页号码后同样加按钮，功能复制」）：OrderCard 单电话行(L246-259)+多联系人行(L229-245)号码 span 后插 Copy 小钮；stopPropagation 防触发拨号；复用 copyToClipboard；全状态显示；禁动拨号/长按复制；**美观=与313同款样式+多联系人各行按钮纵向对齐（甲方20:22令）** | TASK.md+delivery: specs/2026-12-24-P0-314-copy-phone-button/delivery.md ｜ 分支 task/2026-12-24-P0-314-copy-phone-button@5783b8ac3c1d | 已交付待验@12-24 20:28 |2 |
 |---|---|---|---|---|
 
 
