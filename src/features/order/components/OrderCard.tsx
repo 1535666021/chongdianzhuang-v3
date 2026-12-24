@@ -10,7 +10,7 @@ import AppointmentModal from './AppointmentModal'
 import ConfirmModal from './ConfirmModal'
 import { STATUS_COLORS } from '@/constants/order'
 import { Calendar, MapPin, Phone, User, ClipboardList, Check, CheckCircle, ChevronDown, ChevronUp, Copy, StickyNote, FileText, X, PenLine, Edit3 } from 'lucide-react'
-import { isGeelyBrand, calcActualProfitByPolicy, calcFullMaterialCost, buildFullMaterialCostInput, getOrderServiceFee, resolveDoneDate } from '@/shared/utils/orderCalc'
+import { isGeelyBrand, calcActualProfitByPolicy, calcFullMaterialCost, buildFullMaterialCostInput, getOrderServiceFee, resolveDoneDate, resolveCompleteTime } from '@/shared/utils/orderCalc'
 import { getPlatformLabel } from '@/constants/platforms'
 import { toast } from '@/shared/hooks/useToast'
 import SwipeActionRow from './SwipeActionRow'
@@ -339,10 +339,10 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
           <div style={{ fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
             {/* P0-273：完工/导入两行双色放大——完工绿加粗、导入灰，字号 13 */}
             {/* P0-302：点完工时刻（月-日 时:分）优先展示；无字段老单回退原 actualInstallDate MM/DD 口径，禁回退链不动 */}
-            {isCompleted && order.completionDateTime && (
-              <div style={{ color: '#16a34a', fontWeight: 600 }}>完工 {order.completionDateTime.slice(5, 7)}-{order.completionDateTime.slice(8, 10)} {order.completionDateTime.slice(11, 16)}</div>
+            {isCompleted && resolveCompleteTime(order) && (
+              <CardCompleteTimeRow order={order} />
             )}
-            {isCompleted && !order.completionDateTime && order.actualInstallDate && (
+            {isCompleted && !resolveCompleteTime(order) && order.actualInstallDate && (
               <div style={{ color: '#16a34a', fontWeight: 600 }}>完工 {order.actualInstallDate.slice(5, 7)}/{order.actualInstallDate.slice(8, 10)}</div>
             )}
             <div style={{ color: '#6b7280' }}>导入 {new Date(order.createdAt).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}</div>
@@ -454,6 +454,78 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
     </>
   )
 }
+
+// P0-311：已完成单完成时间手改——入口=点卡片"完工 月-日 时:分"行即改（照 P0-178-R1 CardDoneDateRow 同款行内编辑：日期+时刻两个输入+✓/✗）；
+// 改过以改后为准（customCompleteTime 经 updateOrder 唯一通道写入）；有手改时行内提供"默认"钮=清空 customCompleteTime 恢复系统默认；
+// 留痕=手改值带「改」小标；显示走 resolveCompleteTime 唯一出口，天级口径经 resolveDoneDate 自动联动（orderCalc）
+function CardCompleteTimeRow({ order }: { order: Order }) {
+  const updateOrder = useOrderStore((s) => s.updateOrder)
+  const [editing, setEditing] = useState(false)
+  const [draftDate, setDraftDate] = useState('')
+  const [draftTime, setDraftTime] = useState('')
+  const display = resolveCompleteTime(order)
+  const custom = !!order.customCompleteTime
+
+  const commit = () => {
+    const value = `${draftDate} ${draftTime}`
+    if (draftDate && draftTime && value !== display) {
+      updateOrder(order.id, { customCompleteTime: value })
+      toast.success(`完成时间已改为 ${value.replace(/-/g, '/')}`)
+    }
+    setEditing(false)
+  }
+  const resetDefault = () => {
+    updateOrder(order.id, { customCompleteTime: undefined })
+    toast.success('已恢复默认完成时间')
+    setEditing(false)
+  }
+  const cancel = () => setEditing(false)
+
+  if (!editing) {
+    return (
+      <div
+        className="order-card__appointment"
+        title="点击修改完成时间"
+        onClick={(event) => { event.stopPropagation(); setDraftDate(display.slice(0, 10)); setDraftTime(display.slice(11, 16)); setEditing(true) }}
+      >
+        <div style={{ color: '#16a34a', fontWeight: 600, cursor: 'pointer' }}>
+          完工 {display.slice(5, 7)}-{display.slice(8, 10)} {display.slice(11, 16)}
+          {custom && <span style={{ marginLeft: 4, fontSize: 11, color: '#d97706', border: '1px solid #d97706', borderRadius: 3, padding: '0 3px' }}>改</span>}
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="order-card__appointment" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="order-card__appointment-info"
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) cancel() }}
+      >
+        <input
+          type="date"
+          autoFocus
+          aria-label="修改完成日期"
+          value={draftDate}
+          onChange={(event) => setDraftDate(event.target.value)}
+          onKeyDown={(event) => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') cancel() }}
+          className="order-card__tag-input"
+        />
+        <input
+          type="time"
+          aria-label="修改完成时刻"
+          value={draftTime}
+          onChange={(event) => setDraftTime(event.target.value)}
+          onKeyDown={(event) => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') cancel() }}
+          className="order-card__tag-input"
+        />
+        <button type="button" aria-label="确认完成时间" title="确认" className="order-card__tag-btn" onClick={commit}><Check size={12} /></button>
+        {custom && <button type="button" aria-label="恢复默认完成时间" title="恢复默认" className="order-card__tag-btn" onClick={resetDefault}>默认</button>}
+        <button type="button" aria-label="取消完成时间编辑" title="取消" className="order-card__tag-btn" onClick={cancel}><X size={12} /></button>
+      </div>
+    </div>
+  )
+}
+
 
 // P0-178-R1：已完成单"实际安装日期"就地编辑——交互照P0-156米数标签同款：
 // 点击→行内date输入+✓/✗；✓或失焦保存；✗/Esc取消；stopPropagation防卡片跳转详情；
