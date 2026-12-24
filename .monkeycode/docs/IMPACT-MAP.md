@@ -24,6 +24,8 @@
 | 数据常量 | 价表/品牌/平台/政策 | constants/ 64 文件外置；费率唯一 PLATFORM_FEE_RATE；成本唯一 findCostPrice；归属唯一 company.ts；补桩别管米数别管 | constants/ |
 | 路由/外壳 | routes/ + App.tsx | 底部 5 Tab；启动链/骨架屏/学习映射挂 App | routes/+App.tsx |
 | 更新链/网络门 | App.tsx:76-79 mount 自动查更；ready 卡 App.tsx:199 handleUpdate | **查更+下载唯一门 isAllowedNetwork 双门**（useVersionCheck.ts:40-58=isWifiNow:28-37 蜂窝拒+网关探测；checkVersion 第一门 :119-121 零请求零提示；startSilentDownload 再过门 :97-101）；SW PRECACHE 仅响应页面 PRECACHE_NOW（sw.js:120-124）；SW NEW_VERSION 不触发自动检查（App.tsx:136）；**原已知口子已堵（P0-310 销号@230b339，12-24 19:17）**：SW 内存更新门默认 closed，App 启动 isAllowedNetwork 过门后经 postMessage 同步 SET_UPDATE_GATE，门控导航 ETag 比对/原子换版/自动补下载/SWR 刷新四路动作；门 closed=零后台流量零更新；本地缓存服务任何网络不过门照常用 | useVersionCheck.ts+sw.js+App.tsx |
+| 话术生成 | ScriptEditorModal/ScriptPicker 生成话术弹窗 | **变量构建唯一出口 useScript.ts**（buildScriptVars L25-73 / buildScriptVarsFromSurvey L105-151）；默认模板 constants/scripts.ts——**存量模板在用户 localStorage（scriptStorage.ts），改默认模板必须带存量迁移** | features/order/hooks/useScript.ts |
+
 > **更新链审计档**：`.monkeycode/docs/UPDATE-CHAIN-AUDIT.md`（2026-12-24 全维审计+309 修复规划权威版，答更新/缓存/SW 问题先查此档）。
 
 **双轨过渡带（唯一没做到"一门"的已知债，V4 收敛）**：
@@ -100,6 +102,12 @@
 | 补桩清单 | 新增"均胜 比亚迪"分组行 | ✓合理 |
 | 话术 buildPlatformBrand | "均胜 比亚迪"进话术文本 | ✓合理 |
 | importOrders 重导同单 | 148 行旧值优先，均胜不被刷掉 | ✓保护生效 |
+
+## 字段篇 2：survey.wiringParty（P0-316 增补 2026-12-24）
+- 定义：types/survey.ts:16 `wiringParty: '我方布线' | '客户自布线'`（P0-224 既有字段，禁新增）
+- 读出口：OrderDetailInfoSections.tsx:36（详情"布线方式: 客户自布线"行）；useScript.ts:54 cableDistance（自布线单=0 的话术残句根因）/63 actualCable/73 installDetail
+- 话术模板线缆句式全列（constants/scripts.ts，自布线单须写"客户自布线"禁"0米"残句）：L84 完工 general-install-summary「安装详情：线缆 {{cableDistance}} 米」；L113-114 勘测 lixiang-survey-complete 材料预估+增项费用；L68 完工A「使用电缆 {{actualCable}} 米」；L134 理想安装完成材料用量；L184/236/288 各品牌「电缆用量：{{actualCable}}米」
+- 存储坑：模板存用户 localStorage，改默认模板对存量用户无效=须启动迁移+幂等（P0-315 存量清洗先例）
 
 ## 方法论（本图存在的原因）
 1. 304-R1 教训：**默认值注入点若在 parse→组装之间还有预处理，必须以预处理为唯一真相源核对全链**——parser.ts:77 被 useBatchParser 预处理短路 12 天，三证只验本环未发现。
