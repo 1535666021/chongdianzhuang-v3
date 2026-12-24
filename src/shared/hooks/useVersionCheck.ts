@@ -102,6 +102,18 @@ async function activateNewVersion(): Promise<void> {
   const reload = () => window.location.reload()
   if (!('serviceWorker' in navigator)) return reload()
   navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true })
+  // P0-317：激活完整性闸拦截（SW 回 PRECACHE_FAIL/failedReason='activate-verify-failed'）→ 可感知提示+回旧版重载（下载链下次自动重试）；门控语义零变化
+  const onBlocked = (e: MessageEvent) => {
+    const d = e.data as { type?: string; failedReason?: string } | undefined
+    if (d?.type === 'PRECACHE_FAIL' && d?.failedReason === 'activate-verify-failed') {
+      navigator.serviceWorker.removeEventListener('controllerchange', reload)
+      navigator.serviceWorker.removeEventListener('message', onBlocked)
+      useUIStore.getState().showToast('资源未下载完整，已停止切换，稍后自动重试', 'error')
+      window.setTimeout(reload, 2000)
+    }
+  }
+  navigator.serviceWorker.addEventListener('message', onBlocked)
+  window.setTimeout(() => navigator.serviceWorker.removeEventListener('message', onBlocked), 10000)
   const registration = await navigator.serviceWorker.getRegistration()
   registration?.waiting?.postMessage({ type: 'SKIP_WAITING' })
   navigator.serviceWorker.controller?.postMessage({ type: 'SKIP_WAITING' })

@@ -36,17 +36,55 @@ async function isHtmlBundleComplete(cache, html) {
   return true
 }
 
-// P0-309：跨版本缓存找第一个「HTML+引用资源全齐」的版本（名降序=新→旧）；一个完整版都没有→null（维持现状）
-async function findCompleteBundleCache() {
-  const names = (await caches.keys()).filter((n) => n.startsWith('cdz-v3-cache-')).sort().reverse()
+// P0-317 洞A根治：版本历史表=可靠新旧序唯一来源（禁靠 caches.keys() 顺序/SHA 字符串序——CACHE_NAME 尾段为构建 SHA，字符串序≠时间序）；
+// 历史存独立 meta 存储（非 cdz-v3-cache-* 前缀，activate 清理永不波及），跨 SW 版本存活
+const META_CACHE_NAME = 'cdz-meta-v1'
+const HISTORY_KEY = './__cdz_sw_history.json'
+async function readVersionHistory() {
+  try { const r = await (await caches.open(META_CACHE_NAME)).match(HISTORY_KEY); const list = r ? await r.json() : []; return Array.isArray(list) ? list : [] } catch { return [] }
+}
+async function writeVersionHistory(list) {
+  try { await (await caches.open(META_CACHE_NAME)).put(HISTORY_KEY, new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } })) } catch { /* meta 写失败不阻断激活 */ }
+}
+// 指定缓存的「壳+引用资源」完整性（复用唯一出口 isHtmlBundleComplete）
+async function isNamedCacheComplete(name) {
+  try {
+    const cache = await caches.open(name)
+    const htmlRes = await cache.match('./index.html')
+    if (!htmlRes) return false
+    return isHtmlBundleComplete(cache, await htmlRes.text())
+  } catch { return false }
+}
+// P0-317：保留集计算（纯逻辑）——当前版+最近 2 个完整性通过的旧版；逐个先 verify 再删，防删到唯一完整版
+async function computeCacheEviction(orderedOldToNew, currentName, isComplete) {
+  const staleDesc = orderedOldToNew.filter((n) => n !== currentName).reverse() // 新→旧
+  const keep = new Set([currentName])
+  const del = []
+  let keptOldComplete = 0
+  for (const name of staleDesc) {
+    if (await isComplete(name)) {
+      if (keptOldComplete < 2) { keep.add(name); keptOldComplete++; continue } // P0-309 语义延续：为回退多留完整版余地
+    }
+    del.push(name)
+  }
+  return { keep, del }
+}
+// P0-309+P0-317：跨版本找第一个「HTML+引用资源全齐」的缓存（逐个开验，顺序无关）；全无→null（维持现状）
+// 返回连带所属缓存名——回退服务必须连其所属缓存一起可服务（洞B：Pages 整站替换下旧 hash 资源只在旧缓存里）
+async function findCompleteBundleCacheWithName() {
+  const names = (await caches.keys()).filter((n) => n.startsWith('cdz-v3-cache-'))
   for (const name of names) {
     const cache = await caches.open(name)
     const htmlRes = await cache.match('./index.html')
     if (!htmlRes) continue
     const html = await htmlRes.clone().text()
-    if (await isHtmlBundleComplete(cache, html)) return htmlRes
+    if (await isHtmlBundleComplete(cache, html)) return { res: htmlRes, name }
   }
   return null
+}
+async function findCompleteBundleCache() {
+  const hit = await findCompleteBundleCacheWithName()
+  return hit ? hit.res : null
 }
 
 // P0-307：原子下载——逐个入缓存，全部成功才 resolve；任一失败/超时 throw，整体 60s 上限
@@ -81,6 +119,7 @@ let updateGate = false
 let inFlightFull = null
 const RESCUE_TIMEOUT_MS = 90000 // 挂起等待上限：90s 仍不成才 504（弱网 5-37KB/s 下 1.4MB 主包约 40-60s，留足余量）
 let lastServedHtmlUrls = new Set()
+let lastServedCacheName = CACHE_NAME // P0-317 洞B：静态 join/补下载按「实际服务的壳」所属缓存解析，禁按当前 CACHE_NAME 新壳解析
 
 /** P0-307-R1：全套原子下载幂等入口——已在下则 join 同一 Promise；失败静默（旧版可用），完成后自动清引用 */
 function ensureFullDownload(cache) {
@@ -94,19 +133,26 @@ function ensureFullDownload(cache) {
 }
 
 /** P0-307-R1：导航服务后主动补——所服务 HTML 引用的 /assets/* 缓存缺失→立刻后台全套原子下载（不阻塞导航） */
-async function checkAndBackfill(served) {
+async function checkAndBackfill(served, cacheName = CACHE_NAME) {
   try {
     if (!served || !served.ok) return
     const html = await served.clone().text()
     const urls = extractPrecacheUrls(html)
     lastServedHtmlUrls = new Set(urls)
+    lastServedCacheName = cacheName // P0-317 洞B：记录实际服务壳所属缓存
     if (!urls.length) return
     if (!updateGate) return // P0-310：更新门 closed→自动补下载跳过（零后台流量）；本地服务不受影响
-    const cache = await caches.open(CACHE_NAME)
+    const cache = await caches.open(cacheName) // P0-317：按实际服务的壳解析（回退旧壳时其引用资源只在旧缓存）
     if (!(await isHtmlBundleComplete(cache, await served.clone().text()))) await ensureFullDownload(cache) // P0-309：判定唯一出口复用
   } catch (e) { /* 校验失败降级：导航已服务，不影响页面 */
     console.warn('[sw] 后台资源校验/补下载降级（多为缓存配额或网络）：', e && e.message ? e.message : e) // P0-308 I6：配额/失败不静默，留痕告警
   }
+}
+
+// P0-317：JS 资源 504 兜底=可感知降级——页面 JS 已死无法 toast，由 SW 返可执行脚本把 splash 换成提示+3s 自动重载
+function rescueHintScript() {
+  const body = `(() => { const d = document.getElementById('cdz-splash') || document.body; if (d) d.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#f9fafb;font-family:system-ui,sans-serif;"><p style="color:#1f2937;font-weight:700;">资源加载超时，请保持网络畅通</p><p style="color:#6b7280;font-size:13px;">3 秒后自动重试…</p></div>'; setTimeout(() => location.reload(), 3000) })()`
+  return new Response(body, { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } })
 }
 
 // P0-294：离线兜底页（内联 HTML，零网络依赖）
@@ -169,7 +215,22 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') { self.skipWaiting(); return }
+  if (event.data?.type === 'SKIP_WAITING') {
+    // P0-317 换版闸双保险：激活前逐 URL cache.match 校验新缓存全套（STATIC+PRECACHE）；
+    // 缺一件=拒绝激活+回 PRECACHE_FAIL 语义（failedReason=activate-verify-failed）——旧版继续，页面侧提示并重试下载
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME)
+      const urls = [...new Set([...STATIC_ASSETS, ...PRECACHE_ASSETS])]
+      const missing = []
+      for (const u of urls) { if (!(await cache.match(u))) missing.push(u) }
+      if (missing.length) {
+        event.source?.postMessage({ type: 'PRECACHE_FAIL', failedUrls: missing, failedReason: 'activate-verify-failed' })
+        return
+      }
+      self.skipWaiting()
+    })())
+    return
+  }
   // P0-310：App 启动 isAllowedNetwork 判定后经本消息同步门值（fire-and-forget）；未收到前维持默认 closed
   if (event.data?.type === 'SET_UPDATE_GATE') { updateGate = Boolean(event.data?.open); return }
   // P0-301+P0-306-R1（甲方 20:07 令）：手动更新令——全套资源下载（新 SW 自己 CACHE_NAME；失败回 PRECACHE_FAIL 带 failedUrls，重试幂等续传）
@@ -211,6 +272,10 @@ self.addEventListener('message', (event) => {
           clearTimeout(overall)
           for (const url of urls) if (!attempted.has(url)) failedUrls.push(url) // 超时未尝试的计失败
           if (failedUrls.length > 0) throw { failedUrls }
+          // P0-317：PRECACHE_DONE 前逐 URL cache.match 实证（禁只信下载循环完成计数——put 后配额挤占/静默失败需 verify 兜底）
+          const missingAfterPut = []
+          for (const url of urls) { if (!(await cache.match(url))) missingAfterPut.push(url) }
+          if (missingAfterPut.length > 0) throw { failedUrls: missingAfterPut }
         })
         .then(() => event.source?.postMessage({ type: 'PRECACHE_DONE' }))
         .catch((err) => event.source?.postMessage({ type: 'PRECACHE_FAIL', failedUrls: Array.isArray(err?.failedUrls) ? err.failedUrls : [] }))
@@ -240,8 +305,9 @@ self.addEventListener('fetch', (event) => {
             const html = await cached.clone().text()
             const curCache = await caches.open(CACHE_NAME)
             if (!(await isHtmlBundleComplete(curCache, html))) {
-              const fb = await findCompleteBundleCache()
-              if (fb) serving = fb // 回退服务旧版完整壳；无完整版则维持现状（后续 join/网络兜底）
+              // P0-317 洞B：回退壳必须连同其所属缓存一起可服务（Pages 整站替换下旧 hash 资源只在旧缓存里）
+              const fb = await findCompleteBundleCacheWithName()
+              if (fb) { serving = fb.res; lastServedCacheName = fb.name } // 回退服务旧版完整壳；无完整版则维持现状（后续 join/网络兜底）
             }
           } catch { /* 自检失败维持现状，不阻断首开 */ }
           // 命中即返（缓存优先，可能为回退旧版）；后台 fetch 比对 HTML，不一致→更新缓存+通知 clients
@@ -276,7 +342,7 @@ self.addEventListener('fetch', (event) => {
         }).catch(() => caches.open(CACHE_NAME).then((c) => c.match('./index.html')).then((c) => c || offlineFallback())) // P0-309（增补）：兜底同样只认当前版本缓存
       })
     // P0-307-R1：导航服务后主动补（waitUntil 同步注册进事件生命周期：校验 HTML 引用资源，缺则后台全套原子下载）
-    event.waitUntil(servedPromise.then((served) => checkAndBackfill(served)))
+    event.waitUntil(servedPromise.then((served) => checkAndBackfill(served, lastServedCacheName)))
     event.respondWith(servedPromise)
     return
   }
@@ -288,13 +354,16 @@ self.addEventListener('fetch', (event) => {
       // P0-307-R1：未命中且"全套下载进行中"或"本次导航 HTML 引用它"→不立即 504、也不发并行网络请求：join 进行中的原子下载（不重复下载），完成→从缓存服务；90s 仍不成→才 504
       if (!cached && (inFlightFull || lastServedHtmlUrls.has(event.request.url))) {
         return (async () => {
-          const cache = await caches.open(CACHE_NAME)
+          const cache = await caches.open(lastServedCacheName) // P0-317 洞B：按实际服务的壳所属缓存解析（回退旧壳时禁指新缓存）
           await Promise.race([
             ensureFullDownload(cache),
             new Promise((_, reject) => setTimeout(() => reject(new Error('rescue timeout')), RESCUE_TIMEOUT_MS)),
           ]).catch(() => { /* 超时/失败：落 504 */ })
           const hit = await cache.match(event.request)
-          return hit || new Response(null, { status: 504, statusText: 'Gateway Timeout' })
+          if (hit) return hit
+          // P0-317：首开缺关键 JS=可感知提示禁静默定格骨架屏（仅 JS 请求注入提示+自动重载；其余资源维持 504 空响应）
+          if (requestUrl.pathname.endsWith('.js')) return rescueHintScript()
+          return new Response(null, { status: 504, statusText: 'Gateway Timeout' })
         })()
       }
       // P0-310：更新门 closed 且缓存命中→跳过 SWR 后台刷新（零后台流量）；未命中仍走网络服务（服务非更新，门不挡）
