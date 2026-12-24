@@ -1,8 +1,10 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { backupLocalData } from '@/shared/storage/dataMigration'
 import { useUIStore } from '@/stores/uiStore'
 
 const CHECK_DATE_KEY = 'cdz_last_update_check'
+// P0-318 件2：更新态持久化 key——hasUpdate/updateInfo/相位落 localStorage（小体积 JSON），重进 App 恢复渲染
+const UPDATE_STATE_KEY = 'cdz_update_state_v1'
 const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
 // P0-297：境外仓库弱网挂起兜底——版本检查 3s / SW update 5s，超时快速失败不裸等
 const VERSION_CHECK_TIMEOUT = 3000
@@ -10,6 +12,27 @@ const SW_UPDATE_TIMEOUT = 5000
 
 // P0-306（甲方 12-22 19:16-19:17 令）：下载相位机——横幅/操作卡按相位渲染；failed 永不切通道
 export type UpdatePhase = 'idle' | 'downloading' | 'ready' | 'failed'
+
+// P0-318 件2：持久化助手——读写全 try/catch（隐私模式/配额满静默降级，内存态不受影响）
+type PersistedUpdateState = { hasUpdate: boolean; updateInfo: { version: string; notes: string[] } | null; phase: UpdatePhase }
+function saveUpdateState(state: PersistedUpdateState): void {
+  try { localStorage.setItem(UPDATE_STATE_KEY, JSON.stringify(state)) } catch { /* 配额满等场景静默：内存态仍在 */ }
+}
+function loadUpdateState(): PersistedUpdateState | null {
+  try {
+    const raw = localStorage.getItem(UPDATE_STATE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<PersistedUpdateState> | null
+    if (!parsed || parsed.hasUpdate !== true) return null
+    const info = parsed.updateInfo
+    if (!info || typeof info.version !== 'string') return null
+    const phase: UpdatePhase = parsed.phase === 'downloading' || parsed.phase === 'ready' || parsed.phase === 'failed' ? parsed.phase : 'idle'
+    return { hasUpdate: true, updateInfo: { version: info.version, notes: Array.isArray(info.notes) ? info.notes : [] }, phase }
+  } catch { return null }
+}
+function clearUpdateState(): void {
+  try { localStorage.removeItem(UPDATE_STATE_KEY) } catch { /* 静默 */ }
+}
 
 function fetchWithTimeout(url: string, ms: number): Promise<Response> {
   const controller = new AbortController()
@@ -129,6 +152,8 @@ export function useVersionCheck() {
   const [updateProgress, setUpdateProgress] = useState<{ done: number; total: number } | null>(null)
   const phaseRef = useRef<UpdatePhase>('idle')
   const checkingRef = useRef(false)
+  // P0-318 件2：updateInfo 镜像 ref——供下载流相位持久化取值（不增 hook 依赖面）
+  const updateInfoRef = useRef<{ version: string; notes: string[] } | null>(null)
 
   /** P0-306：静默下载统一入口（自动检查与手动点按复用）。家庭网门在最前；幂等（下载中不重入）；相位全程驱动 UI。 */
   const startSilentDownload = useCallback(async () => {
@@ -140,6 +165,7 @@ export function useVersionCheck() {
     phaseRef.current = 'downloading'
     setUpdatePhase('downloading')
     setUpdateProgress(null)
+    if (updateInfoRef.current) saveUpdateState({ hasUpdate: true, updateInfo: updateInfoRef.current, phase: 'downloading' })
     let ok = false
     try {
       ok = await runSilentDownloadBody((done, total) => setUpdateProgress({ done, total }))
@@ -149,6 +175,7 @@ export function useVersionCheck() {
     }
     phaseRef.current = ok ? 'ready' : 'failed'
     setUpdatePhase(ok ? 'ready' : 'failed')
+    if (updateInfoRef.current) saveUpdateState({ hasUpdate: true, updateInfo: updateInfoRef.current, phase: ok ? 'ready' : 'failed' })
     if (!ok) useUIStore.getState().showToast('新版本下载失败，下次刷新自动重试', 'error')
   }, [])
 
@@ -162,20 +189,58 @@ export function useVersionCheck() {
       const response = await fetchWithTimeout(url, VERSION_CHECK_TIMEOUT)
       if (!response.ok) return false
       const { version, notes } = await response.json() as { version?: string; notes?: string[] }
-      localStorage.setItem(CHECK_DATE_KEY, today)
       const hasNewVersion = Boolean(version && version !== __APP_VERSION__)
+      // P0-318 件1：去重钥匙条件化——查到新版不写 CHECK_DATE（当天重进不被去重误杀，提示可再现）；无新版才写
+      if (!hasNewVersion) {
+        localStorage.setItem(CHECK_DATE_KEY, today)
+        clearUpdateState() // 已是最新/无事：清残留持久态
+      }
       if (hasNewVersion) {
+        const info = { version: version!, notes: Array.isArray(notes) ? notes : [] }
         setHasUpdate(true)
-        setUpdateInfo({ version: version!, notes: Array.isArray(notes) ? notes : [] })
+        setUpdateInfo(info)
+        updateInfoRef.current = info
+        // P0-318 件2：持久化 hasUpdate+updateInfo，重进 App 即恢复横幅/更新卡渲染
+        saveUpdateState({ hasUpdate: true, updateInfo: info, phase: 'downloading' })
         // P0-306（甲方令）：发现新版→顶部横幅+后台静默下载同时开始，用户不用再点任何东西
         void startSilentDownload()
       }
       navigator.serviceWorker?.getRegistration().then((registration) => registration?.update())
       return hasNewVersion
     } catch {
-      localStorage.setItem(CHECK_DATE_KEY, today)
+      // P0-318 件1：失败≠无新版，不抢写去重钥匙（口径：无新版才写）
       return false
     }
+  }, [startSilentDownload])
+
+  // P0-318 件3：SW waiting 探测恢复——重进 App 恢复持久态并判定相位（家庭网门内才恢复：蜂窝/外出零提示零下载，P0-300/301 门语义零变化）
+  useEffect(() => {
+    const persisted = loadUpdateState()
+    if (!persisted?.updateInfo) return
+    // 已切到新版（localStorage 跨版本存活）→ 清残留态，不恢复旧提示
+    if (persisted.updateInfo.version === __APP_VERSION__) { clearUpdateState(); return }
+    void (async () => {
+      if (!(await isAllowedNetwork())) return // 非家庭网：零提示零下载
+      updateInfoRef.current = persisted.updateInfo
+      setHasUpdate(true)
+      setUpdateInfo(persisted.updateInfo)
+      const registration = await navigator.serviceWorker?.getRegistration()
+      if (registration?.waiting) {
+        // 新 SW 已全量落库并 waiting=资源就绪 → 「立即更新」卡恢复
+        phaseRef.current = 'ready'
+        setUpdatePhase('ready')
+        saveUpdateState({ hasUpdate: true, updateInfo: persisted.updateInfo, phase: 'ready' })
+        return
+      }
+      if (persisted.phase === 'downloading' || persisted.phase === 'ready') {
+        // 下载中/就绪但 SW 不在 waiting（重进被杀/极端回收）→ 幂等重入续传，进度条重新挂上
+        void startSilentDownload()
+        return
+      }
+      phaseRef.current = 'failed'
+      setUpdatePhase('failed')
+      saveUpdateState({ hasUpdate: true, updateInfo: persisted.updateInfo, phase: 'failed' })
+    })()
   }, [startSilentDownload])
 
   const checkNow = useCallback(async () => {
@@ -193,6 +258,7 @@ export function useVersionCheck() {
     if (phaseRef.current === 'ready') {
       phaseRef.current = 'idle'
       setUpdatePhase('idle')
+      clearUpdateState() // P0-318：切通道即清持久态（双保险，版本匹配守卫在恢复段另有兜底）
       await activateNewVersion()
       return
     }
