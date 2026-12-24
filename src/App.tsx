@@ -12,7 +12,7 @@ import { runAddressReleaseBackfill } from '@/shared/dataFix/backfillAddressRelea
 import { companyHit } from '@/shared/utils/company' // P0-265-B
 import { runAddressReextract } from '@/shared/dataFix/anqingAddressFix'
 import { ROUTES } from '@/routes/route'
-import { useVersionCheck } from '@/shared/hooks/useVersionCheck'
+import { useVersionCheck, isAllowedNetwork } from '@/shared/hooks/useVersionCheck'
 import { useOfflineStatus } from '@/shared/hooks/useOfflineStatus'
 import { OfflineIndicator } from '@/shared/components/OfflineIndicator'
 import { useToast, ToastContainer, toast } from '@/shared/hooks/useToast'
@@ -77,6 +77,22 @@ export default function App() {
   useEffect(() => {
     void checkNow()
   }, [checkNow])
+
+  // P0-310（甲方 17:20 令）：SW 更新网络门同步——启动 isAllowedNetwork 判定后经 postMessage 同步门值（fire-and-forget）；
+  // 回前台再同步（中途可能切流量）；同步失败维持 SW 默认 closed=安全默认。门只挡 SW 更新类网络动作，本地缓存服务任何网络照常用
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    const syncGate = async () => {
+      try {
+        const open = await isAllowedNetwork()
+        navigator.serviceWorker.controller?.postMessage({ type: 'SET_UPDATE_GATE', open })
+      } catch { /* 维持默认 closed */ }
+    }
+    void syncGate()
+    const onVisible = () => { if (document.visibilityState === 'visible') void syncGate() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
 
   // P0-306：新一次下载开始时复位关闭标记（用户上次点×不遮挡本次进度）
   useEffect(() => {

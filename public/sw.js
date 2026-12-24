@@ -70,6 +70,11 @@ function downloadAssetsAtomically(cache, urls) {
   })
 }
 
+// P0-310（甲方 17:20 令）：SW 内存更新门——默认 closed=安全默认（首开 App 未起来发消息=纯本地模式）。
+// 门只挡「更新类网络动作」（后台 ETag 比对/原子换版/自动补下载/SWR 后台刷新/手动预载），
+// 绝不挡本地缓存服务（导航命中/静态命中任何网络照常用）——这是甲方复制/点击功能恢复的前提。
+let updateGate = false
+
 // P0-307-R1：SW 层自保底（鸡生蛋死锁根治，不依赖 App 挂载）——
 // ① inFlightFull=进行中的全套原子下载 Promise（重复请求 join 同一 Promise，不重复下载）
 // ② lastServedHtmlUrls=本次导航所服务 HTML 引用的资源集合（静态未命中判定"本次导航引用它"用）
@@ -96,6 +101,7 @@ async function checkAndBackfill(served) {
     const urls = extractPrecacheUrls(html)
     lastServedHtmlUrls = new Set(urls)
     if (!urls.length) return
+    if (!updateGate) return // P0-310：更新门 closed→自动补下载跳过（零后台流量）；本地服务不受影响
     const cache = await caches.open(CACHE_NAME)
     if (!(await isHtmlBundleComplete(cache, await served.clone().text()))) await ensureFullDownload(cache) // P0-309：判定唯一出口复用
   } catch (e) { /* 校验失败降级：导航已服务，不影响页面 */
@@ -164,9 +170,16 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') { self.skipWaiting(); return }
+  // P0-310：App 启动 isAllowedNetwork 判定后经本消息同步门值（fire-and-forget）；未收到前维持默认 closed
+  if (event.data?.type === 'SET_UPDATE_GATE') { updateGate = Boolean(event.data?.open); return }
   // P0-301+P0-306-R1（甲方 20:07 令）：手动更新令——全套资源下载（新 SW 自己 CACHE_NAME；失败回 PRECACHE_FAIL 带 failedUrls，重试幂等续传）
   // addAll 黑盒改手动并发：6 路并行、单资源 10s 超时、整体 60s 上限（与 P0-307 原子下载同口径）；每完成一个资源 postMessage PROGRESS 进度
   if (event.data?.type === 'PRECACHE_NOW') {
+    // P0-310 双保险：App 层已有家庭网门（P0-300/306 四层门），SW 层再拦一次——closed 直接回失败，零下载零流量
+    if (!updateGate) {
+      event.source?.postMessage({ type: 'PRECACHE_FAIL', failedUrls: [], failedReason: 'update-gate-closed' })
+      return
+    }
     event.waitUntil(
       caches.open(CACHE_NAME)
         .then(async (cache) => {
@@ -217,7 +230,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     // P0-223：导航改缓存优先（stale-while-revalidate）——命中即返不等待网络；
     // 后台 fetch 比对 HTML，不一致→更新缓存+通知 clients；后台失败静默
-    const servedPromise = caches.open(CACHE_NAME).match('./index.html').then((cached) => { // P0-309（增补）：去全局序依赖——只认当前版本缓存
+    const servedPromise = caches.open(CACHE_NAME).then((c) => c.match('./index.html')).then((cached) => { // P0-309（增补）：去全局序依赖——只认当前版本缓存
         if (cached) {
         // P0-309：服务前完整性自检（新 SW 激活后首开，新缓存可能仅 install 最小兜底集=壳 HTML 无 JS，
         // 直接服务会致静态 JS join 等 90s→504→骨架屏永驻）——壳不齐→跨版本回退第一个完整版；全无→维持现状不崩
@@ -232,7 +245,8 @@ self.addEventListener('fetch', (event) => {
             }
           } catch { /* 自检失败维持现状，不阻断首开 */ }
           // 命中即返（缓存优先，可能为回退旧版）；后台 fetch 比对 HTML，不一致→更新缓存+通知 clients
-          const checkUpdate = fetch(event.request)
+          // P0-310：更新门 closed→后台比对/原子换版整体跳过（零后台流量）；本地缓存服务（上文 309 完整性回退层）不受门影响
+          const checkUpdate = (updateGate ? fetch(event.request) : Promise.resolve())
             .then((res) => {
               if (!res.ok) return
               return caches.open(CACHE_NAME).then(async (cache) => {
@@ -259,7 +273,7 @@ self.addEventListener('fetch', (event) => {
         return fetchWithTimeout(event.request).then((res) => {
           if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put('./index.html', res.clone())))
           return res
-        }).catch(() => caches.open(CACHE_NAME).match('./index.html').then((c) => c || offlineFallback())) // P0-309（增补）：兜底同样只认当前版本缓存
+        }).catch(() => caches.open(CACHE_NAME).then((c) => c.match('./index.html')).then((c) => c || offlineFallback())) // P0-309（增补）：兜底同样只认当前版本缓存
       })
     // P0-307-R1：导航服务后主动补（waitUntil 同步注册进事件生命周期：校验 HTML 引用资源，缺则后台全套原子下载）
     event.waitUntil(servedPromise.then((served) => checkAndBackfill(served)))
@@ -283,10 +297,13 @@ self.addEventListener('fetch', (event) => {
           return hit || new Response(null, { status: 504, statusText: 'Gateway Timeout' })
         })()
       }
-      const refresh = fetchWithTimeout(event.request).then((res) => {
-        if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(event.request, res.clone())))
-        return res
-      }).catch(() => cached)
+      // P0-310：更新门 closed 且缓存命中→跳过 SWR 后台刷新（零后台流量）；未命中仍走网络服务（服务非更新，门不挡）
+      const refresh = (updateGate || !cached)
+        ? fetchWithTimeout(event.request).then((res) => {
+            if (res.ok) event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(event.request, res.clone())))
+            return res
+          }).catch(() => cached)
+        : Promise.resolve(cached)
       // P0-294：有缓存返缓存；无缓存且网络超时/失败→504 空响应（分支闭合，不挂起）
       return cached || refresh.then((res) => res || new Response(null, { status: 504, statusText: 'Gateway Timeout' }))
     })
