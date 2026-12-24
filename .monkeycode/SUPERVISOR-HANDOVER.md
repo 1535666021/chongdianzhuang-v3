@@ -32,6 +32,7 @@
 - deploy.yml 改 push 自动触发：曾多次建议，未见甲方拍板；不得擅自实施。
 
 ## 二、近期销号指针（勿重开；完整证据见看板与 specs）
+- **P0-311-R1**（销号已部署@12-24 20:22，核验二队）：完成时间编辑器加宽（新类ct-input 9.5em/5.5em/14px，tag-input全站类零动）；merge 3cee2a7bffb6→run 51583547275→**线上版本号 3cee2a7**。
 - **P0-312**（销号已部署@12-24 20:00，核验二队）：订单搜索全方位化（24字段+联系人展开+rawText兜底，唯一出口 filterOrders，状态闸未动零穿透）；merge a59e90ee6c6a→run 51579999014→**线上版本号 a59e90e**。
 
 - **P0-311**（复验通过@12-24 19:22，核验二队）：已完成单完成时间手改（customCompleteTime+resolveCompleteTime 唯一出口，grep 零直读残留实证）+增补一（AppointmentModal 两处 min 已删，默认=当天未动）；分支 task/2026-12-24-P0-311-editable-complete-time-sg2@79cb83ef373a；本地 build 三连 EXIT=0 复跑实证；delivery 含增补一回执；**已部署@19:28：merge e65ec037810→run 51575339607 success→线上版本号 e65ec03 实测对拍（version.json）→面板✅+归档 WINDOW-SYNC-ARCHIVE@eb8414d913**。
