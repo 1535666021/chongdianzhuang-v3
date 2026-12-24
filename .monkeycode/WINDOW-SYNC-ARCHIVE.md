@@ -113,3 +113,9 @@
 **归档@2026-12-24 20:46（核验二队销号，从主面板移入）**
 
 | P0-315 | 第二施工队（自由接单自标） | 期望时间提取误抓功率修复（甲方20:26实证链：parser-engines.ts:273 正则无上下文排除→3.5KW 的 3.5 落 appointmentDate(expect)→repository.ts:182 M.D 按本年读→过期294天）：extractExpectTime 加功率后缀排除（KW/kW/千瓦/W/瓦）且跳过重搜非直接放弃；回归=区间/权益到期/周数三保；带存量清洗（仅 expect+功率模式+rawText 佐证，手约零误伤） | TASK.md+delivery: specs/2026-12-24-P0-315-expect-time-power-guard/delivery.md ｜ 分支 task/2026-12-24-P0-315-expect-time-power-guard@394c80d3243f | ✅销号已部署@12-24 20:46（核验二队销号：merge 642508eac1/run 51587543344 success/**线上版本号 642508e 实测对拍**/验收=功率后缀守卫g循环重搜不直接放弃/m2m3路径零触碰/COMPACT token未动/清洗三条件手约零误伤+幂等/App启动注册/deploy build三连过） |
+
+---
+
+**归档@2026-12-24 21:27（核验二队销号，从主面板移入）**
+
+| P0-316 | 第二施工队（自由接单自标） | 话术自布线口径（甲方21:09令：勘测+完工话术，survey.wiringParty=客户自布线 时凡线缆/电缆米数句必须写「客户自布线」禁『0米』残句；变量构建+默认模板+存量迁移三件套） | TASK.md+delivery: specs/2026-12-24-P0-316-self-wiring-script/delivery.md ｜ 分支 task/2026-12-24-P0-316-self-wiring-script@c19d6d7f6289 | ✅销号已部署@12-24 21:27（核验二队销号：merge 110fb371c40/run 51594142120 success/**线上版本号 110fb37 实测对拍**/验收=变量层双Text口径/scripts旧句式零残留10+处全升级/存量五正则迁移幂等挂readAll/三单样本对拍13项/红线零触碰/deploy build三连过） |
