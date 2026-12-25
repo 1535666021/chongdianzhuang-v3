@@ -34,4 +34,5 @@
 - **施工队交付三件套**=task 分支 push+delivery.md（分支内）+**看板翻牌**（本表加行「已交付@分支SHA 待验」）。三者缺一=未交付；**只报甲方截图不翻牌=违规**（甲方截图通道正式关闭，一切走库）。
 - **核验窗发现双通道**=每轮口令先扫 ①本看板待验行 ②task/P0-* 分支头快照对比找新增。main HEAD+specs 目录扫描只算辅证（分支交付 main 视角不可见）。
 - 待验行认领后翻「复验中」，结论翻「销号@SHA」/「打回@SHA→return-R」。
-| P0-320 | 施工队（自由接单自标） | 区域树按Tab统计修正（甲方12-25 08:24令：树三Tab常驻但每页只数该页单子/禁window.location容器差异/下钻同口径/顺手修addressIsolate规则5误伤现代小区地址） | TASK.md: specs/2026-12-25-P0-320-regiontree-tab-stats/TASK.md【增补】件1已按V3裁定原文口径钉死（P0-265/P0-268：计数=当前列表去重总数·筛选后重算），施工必读最新 TASK.md | 已发书@12-25 08:25 |
+| P0-320 | 施工队（自由接单自标） | 【改书】APP=V3对齐（甲方08:29令，前版「树按Tab统计」口径作废）：壳构建__APP_SHELL__门控禁渲染区域树/禁动isHome禁react-router改造（PWA零字节变化）/顺手修addressIsolate规则5误伤（耿耿朱斌钱长常出区+全样本回归） | TASK.md: specs/2026-12-25-P0-320-regiontree-tab-stats/TASK.md【改书】APP=V3对齐，施工必读最新 TASK.md | 已发书@12-25 08:25 |
+| P0-321 | 施工队（自由接单自标） | 恢复出厂设置删不净根治（甲方12-25 08:29报障：出厂后预约/已完成页漏单=演示单重生orderStore:36-47+seedOrders:131三状态/清除范围漏40+个cdz_系键含迁移锁cdz_data_version与旧库cdz_orders） | TASK.md: specs/2026-12-25-P0-321-factory-reset-clean/TASK.md（交付时补分支+delivery 指针） | 已发书@12-25 15:52 |
