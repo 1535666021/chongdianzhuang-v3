@@ -14,7 +14,7 @@
 | 订单展示/操作 | OrderList/OrderDetail/OrderForm/OrderComplete/OrderSurvey 5 页面 | 写回唯一 orderStore.updateOrder/setOrders/importOrders（禁直改 localStorage） | stores/orderStore.ts |
 | 数据导出/导入 | 设置页导出/导入按钮 | 写回仍唯一 orderStore（导入=合并入库按 id 去重新值覆盖）；格式=云同步协议（id+updatedAt+deleted软删），远期上云零改造 | features/settings + stores/orderStore |
 | 订单展示 | 区域树/地址隔离 | RegionTree 已删（P0-324，原 isHome=pathname容器差异致APP三页诈尸，网页版死组件）；addressIsolate 规则5带省市区+小区结构豁免（耿耿/朱斌/钱长常样本出区，parserRegressionSamples 禁删） | OrderList.tsx / shared/utils/addressIsolate.ts |
-| APP壳 | vite define __APP_SHELL__ 编译时门控（Capacitor 6 打包） | 壳内零更新链不注册 SW（main.tsx:41 门控）；资源全内置飞行模式可开；isHome 容器差异已随删树根除（P0-324）；壳拟迁 v5 独立仓（P0-323 暂停） | android/ + vite.config.ts define |
+| APP壳 | vite define __APP_SHELL__ 编译时门控（Capacitor 6 打包） | 壳内零更新链不注册 SW（main.tsx:41 门控）；资源全内置飞行模式可开；isHome 容器差异已随删树根除（P0-324）；壳迁 v5+正式签名+CI 并入 P0-326 重建（323 并入、325件3 划归） | v5 仓（326 迁入）；__APP_SHELL__ 留 v3 src |
 | 自动识别导入 | BatchParser 页→useBatchParser.parse() | 解析 lib/parser.ts（入口禁改）→组装 parsedItemsToOrders→importOrders；**预处理 forEach 是组装前最后一环（304-R2 根因位）** | features/batchParser/ |
 | 解析引擎 | splitOrderBlocks→parseBlock | 多引擎：parser-core（词表/类型）/parser-engines（主流）/parser-stream（流式）/parser-wanbang（万帮）/parserNormalize（305 新轨对拍） | lib/ |
 | 计算 | 展示层禁自算 | **金额/数量/费率唯一出口 orderCalc.ts**（安装费/扣点/漏保矩阵/利润/出差/补助） | shared/utils/orderCalc.ts |
