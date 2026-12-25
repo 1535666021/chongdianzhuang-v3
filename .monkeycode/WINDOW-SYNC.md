@@ -36,7 +36,7 @@
 - **施工队交付三件套**=task 分支 push+delivery.md（分支内）+**看板翻牌**（本表加行「已交付@分支SHA 待验」）。三者缺一=未交付；**只报甲方截图不翻牌=违规**（甲方截图通道正式关闭，一切走库）。
 - **核验窗发现双通道**=每轮口令先扫 ①本看板待验行 ②task/P0-* 分支头快照对比找新增。main HEAD+specs 目录扫描只算辅证（分支交付 main 视角不可见）。
 - 待验行认领后翻「复验中」，结论翻「销号@SHA」/「打回@SHA→return-R」。
-| P0-322 | 核验窗（待甲方启动口令） | 比亚迪0米套包勘测漏算电缆费：免费额度=min(freeQuota,套餐米数)。原施工窗勿接 | 分支 task/2026-12-26-P0-322-survey-cable-quota-min@42e99617f45c+delivery: specs/2026-12-26-P0-322-survey-cable-quota-min/delivery.md | 已交付待验@12-26 07:22 |
+| P0-322 | 核验窗（待甲方启动口令） | 比亚迪0米套包勘测漏算电缆费：免费额度=min(freeQuota,套餐米数)。原施工窗勿接 | 分支 task/2026-12-26-P0-322-survey-cable-quota-min@42e99617f45c+delivery: specs/2026-12-26-P0-322-survey-cable-quota-min/delivery.md | 复验中@12-26 07:23 |
 | P0-323 | 施工队（自由接单自标） | 【暂停·甲方12-26 07:02令】APP壳迁v5独立仓：v3撤壳(留__APP_SHELL__开关)/v5仅壳禁业务源码/CI拉v3 dist打包【增补】v5空仓监理06:58已建：github.com/1535666021/chongdianzhuang-v5，v3令牌直写 | TASK.md: specs/2026-12-26-P0-323-extract-app-to-v5/TASK.md【增补】书已更新至前置段，施工必读最新 TASK.md | 暂停@12-26 07:02（甲方令；v5仓已建好在岗待命，复工令后施工） |
 | P0-324 | 施工队（自由接单自标） | 【甲方12-26 07:16令·两件并一书】A删区域树整组件（APK三页清净，PWA零变化，companyOrders保留喂列表）/B地址隔离规则5收窄（耿耿朱斌钱长常出区，真垃圾单仍在区） | TASK.md: specs/2026-12-26-P0-324-remove-regiontree-addr-fix/TASK.md | 已发书@12-26 07:17 |
 | P0-320 | 施工队（自由接单自标） | 【取消·甲方12-26 06:53令：既往任务全取消】APP=V3对齐（壳构建__APP_SHELL__门控禁渲染区域树/addressIsolate规则5误伤） | TASK.md: specs/2026-12-25-P0-320-regiontree-tab-stats/TASK.md | 取消@12-26 06:53（原暂停@06:47，甲方令全取消，勿施工） |
