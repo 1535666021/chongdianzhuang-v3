@@ -17,3 +17,9 @@
 **归档@2026-12-26 07:28（核验二队销号，从主面板移入）**
 
 | P0-322 | 核验窗（待甲方启动口令） | 比亚迪0米套包勘测漏算电缆费：免费额度=min(freeQuota,套餐米数)。原施工窗勿接 | 分支 task/2026-12-26-P0-322-survey-cable-quota-min@42e99617f45c+delivery: specs/2026-12-26-P0-322-survey-cable-quota-min/delivery.md | ✅销号已部署@12-26 07:28（核验二队销号：merge 27fd01c0672/run 51863905043 success/**线上版本号 27fd01c 实测对拍**/验收=quota取小值恰1行/Math.min全仓唯一/样本A 895+B C现网逐分一致/deploy build三连过） |
+
+---
+
+**归档@2026-12-26 07:56（核验二队销号，从主面板移入）**
+
+| P0-324 | 核验窗（待甲方启动口令） | 删区域树整组件+地址隔离规则5收窄（省市区结构/小区锚点豁免，误伤三单出区） | 分支 task/2026-12-26-P0-324-remove-regiontree-addr-fix@92110769718e+delivery: specs/2026-12-26-P0-324-remove-regiontree-addr-fix/delivery.md | ✅销号已部署@12-26 07:56（核验二队销号：merge a9666722447/run 51866872705 success/**线上版本号 a966672 实测对拍**/验收=RegionTree整删引用零/OrderList三处摘除/地址豁免只加不误伤出区/deploy build三连过） |
