@@ -1,6 +1,6 @@
 # P0-322 交付 · 勘测弹窗 0米套包电缆费入预估（免费额度取小值）
 
-- 分支：task/2026-12-26-P0-322-survey-cable-quota-min（基线 main@1cba3d69f2f96d0ae1b72fa7afe104eca11959ed）
+- 分支：task/2026-12-26-P0-322-survey-cable-quota-min（基线 main@e367cbabdded18738774e8fb40a512b36ff0c754（推码时实时 HEAD；交付后查窗注记））
 - 载荷：src/features/order/hooks/useSurvey.ts（1 行）+ specs/2026-12-26-P0-322-survey-cable-quota-min/samples.md（新增）
 - 交付时间：2026-12-26（新施工队窗口首单）
 
