@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#3b82f6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="充电桩订单助手" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>充电桩订单助手</title>
+    <!-- P0-294 启动骨架屏：纯内联零外链，JS 就绪前立即可见，杜绝空腹白屏 -->
+    <style>
+      #cdz-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f9fafb;font-family:system-ui,-apple-system,sans-serif;z-index:9999}
+      #cdz-splash .cdz-splash-logo{font-size:20px;font-weight:700;color:#1f2937;margin-bottom:20px}
+      #cdz-splash .cdz-splash-spinner{width:36px;height:36px;border:4px solid #dbeafe;border-top-color:#3b82f6;border-radius:50%;animation:cdz-splash-spin 0.9s linear infinite;margin-bottom:16px}
+      #cdz-splash .cdz-splash-text{font-size:13px;color:#6b7280}
+      @keyframes cdz-splash-spin{to{transform:rotate(360deg)}}
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="cdz-splash">
+        <div class="cdz-splash-spinner"></div>
+        <div class="cdz-splash-logo">充电桩订单助手</div>
+        <div class="cdz-splash-text">正在启动…</div>
+      </div>
+    </div>
+    <!-- P0-317 第六节C：chunk-load 自愈 guard（最后一道网）——捕获阶段 error 监听兜静态主包/资源 404：splash 卡死直接救，自动 reload 一次（sessionStorage 防循环） -->
+    <script>
+      ;(function () {
+        var KEY = 'cdz_chunk_reload_guard'
+        var TTL = 30000
+        try {
+          var t = parseInt(sessionStorage.getItem(KEY) || '0', 10)
+          if (t && Date.now() - t < TTL) return // 刚重载过仍失败：禁循环（防 reload 风暴）
+          window.addEventListener('error', function (e) {
+            var el = e && e.target
+            if (!el || !el.tagName) return
+            if (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK') return // 仅 JS/CSS 资源失败触发（IMG 等不触发）
+            var src = el.src || el.href || ''
+            var last = parseInt(sessionStorage.getItem(KEY) || '0', 10)
+            if (last && Date.now() - last < TTL) return // 事件级防循环：reload 生效前多个资源同败也只救一次
+            try { sessionStorage.setItem(KEY, String(Date.now())) } catch (err) {}
+            console.warn('[P0-317] 资源加载失败，自动重载一次：', src)
+            setTimeout(function () { location.reload() }, 300)
+          }, true) // capture：资源 error 不冒泡，只能捕获阶段拦截
+        } catch (err) {}
+      })()
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
