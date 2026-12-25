@@ -15,6 +15,7 @@
 | 自动识别导入 | BatchParser 页→useBatchParser.parse() | 解析 lib/parser.ts（入口禁改）→组装 parsedItemsToOrders→importOrders；**预处理 forEach 是组装前最后一环（304-R2 根因位）** | features/batchParser/ |
 | 解析引擎 | splitOrderBlocks→parseBlock | 多引擎：parser-core（词表/类型）/parser-engines（主流）/parser-stream（流式）/parser-wanbang（万帮）/parserNormalize（305 新轨对拍） | lib/ |
 | 计算 | 展示层禁自算 | **金额/数量/费率唯一出口 orderCalc.ts**（安装费/扣点/漏保矩阵/利润/出差/补助） | shared/utils/orderCalc.ts |
+| 计算 | 电缆免费额度 | **免费额度=min(freeQuota,套餐米数)**（P0-322 改写 P0-251「freeQuota 优先」：0米套包全收/30米套照旧；fq=0 或无 packageMeters → 套餐口径兜底30） | useSurvey.ts calcCableCost → orderCalc.ts calcOverFee |
 | 预约 | AppointmentModal/日历/BatchAppointment | **唯一读写层 appointment/repository.ts**（readAppointment 区间锚点/appointmentSortTs/purge 清洗） | features/appointment/ |
 | 完工 | completeOrder（完成页提交） | 唯一落库 serviceFee/platformFee/reconciliationProfit/actualProfit/materialCost/laborCost/tripSubsidy | useCompletion.ts |
 | 统计 | Statistics 页 | 聚合唯一 getCompletedOrderFinancials（禁反推）；月报/平台分布/总计 | features/statistics/ |
