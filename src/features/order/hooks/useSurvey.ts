@@ -114,7 +114,7 @@ export function useSurvey(order: Order) {
     // P0-251：显式免费额度（套包外线缆敷设 freeQuota=套餐内含米数）优先于套餐米数；
     // 无额度行仍按套餐米数口径（order.packageMeters 优先，品牌默认兜底，禁组件硬编码）
     const fq = mat?.freeQuota ?? 0
-    const quota = fq > 0 ? fq : resolveOrderPackageMeters(order)
+    const quota = fq > 0 ? Math.min(fq, resolveOrderPackageMeters(order)) : resolveOrderPackageMeters(order)
     const { overFee } = calcOverFee(distance, quota, unitPrice)
     return overFee
   }
