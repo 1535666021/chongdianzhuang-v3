@@ -16,7 +16,7 @@
 
 | 单号 | 现在该谁 | 要干什么 | 东西在哪 | 状态 |
 |---|---|---|---|---|
-| P0-319 | 施工队（自由接单自标） | APK打包·Capacitor本地壳（甲方12-25 05:02问+05:05拍板方案A：dist全内置离线可用/更新链门控环境条件化/数据迁移说明书/keystore交付甲方保管禁入仓） | 分支 task/2026-12-25-P0-319-apk-packaging@f69656e5 + delivery: specs/2026-12-25-P0-319-apk-packaging/delivery.md（APK/keystore 经附件直发甲方） | 已交付待验@12-25 08:00 |
+| P0-319 | 施工队（自由接单自标） | APK打包·Capacitor本地壳（甲方12-25 05:02问+05:05拍板方案A：dist全内置离线可用/更新链门控环境条件化/数据迁移说明书/keystore交付甲方保管禁入仓） | 分支 task/2026-12-25-P0-319-apk-packaging@f69656e5 + delivery: specs/2026-12-25-P0-319-apk-packaging/delivery.md（APK/keystore 经附件直发甲方） | 复验中@12-25 08:00 |
 
 
 ## 历史流水（已销号归档区）
