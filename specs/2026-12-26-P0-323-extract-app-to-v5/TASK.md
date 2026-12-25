@@ -3,7 +3,7 @@
 【首令】本窗上岗首单：①逐字读 MEMORY.md ②读 RULES.md ③读 PLAYBOOK.md ④读 .monkeycode/WINDOW-SYNC.md 顶部当前任务面板找到本行 ⑤读本 TASK.md。纪律：禁凭记忆施工；动仓前查实况；发书与图增补同仓一次提交；网络三级自证首单必做。
 
 【仓库】github.com/1535666021/chongdianzhuang-v3（main）。访问姿势：GitHub Contents API + 令牌（env 注入，禁明文回显）。
-【前置条件（甲方侧，未完成前施工队只做件1准备）】甲方自建空仓 github.com/1535666021/chongdianzhuang-v5 并把 v5 写令牌交给施工队 env 注入。
+【前置条件（已就绪·监理 12-26 06:58 建仓）】v5 空仓已由监理建成：github.com/1535666021/chongdianzhuang-v5（public，与 v3 同 owner）；v3 同一令牌对 v5 有写权，施工队直接用现有 env 令牌访问 v5。
 
 一、需求（甲方 12-26 06:52 令）
 APP（APK）整线撤出 v3，V5 独立仓专装 APP 壳与打包；v3 只留纯网页版。杜绝 APP 施工污染 v3 主代码。
