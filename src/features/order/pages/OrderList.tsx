@@ -24,7 +24,6 @@ import { Recycle, Plus, FileText, PackagePlus, CalendarPlus, Boxes } from 'lucid
 import { useInventoryStore } from '@/stores/inventoryStore'
 import { EmptyState } from '@/shared/components/EmptyState'
 import { useOrderStore } from '@/stores/orderStore'
-import RegionTree from '@/features/order/components/RegionTree' // P0-265-C
 import { matchRegionPath } from '@/features/order/components/regionTreeModel'
 import type { CompanyKey } from '@/shared/utils/company'
 import { useUIStore } from '@/stores/uiStore' // P0-222
@@ -114,7 +113,6 @@ export default function OrderList({ fixedStatus }: Props) {
   // P0-265-A：公司档位改本地会话态（默认全部，不读不写 cdz_current_company_v1，手动筛选不落库）
   const [currentCompany, setCurrentCompany] = useState<CompanyKey>('all')
   const [regionPath, setRegionPath] = useState<string[] | null>(null) // P0-265-C：区域树选中路径（null=不过滤）
-  const isHome = useMemo(() => window.location.pathname === '/', [])
   const knownPlatforms = getKnownPlatforms()
 
   const today = todayLocal() // P0-228：本地时区今日判定（isToday 比较逻辑不动）
@@ -276,14 +274,6 @@ export default function OrderList({ fixedStatus }: Props) {
         initialSortBy={fixedStatus === '已完成' ? 'completeDate' : 'appointmentDate'} // P0-304-R2：排序条初始维度同步（首页=预约时间）
         onFilterChange={setFilter}
       />
-
-      {/* P0-265-C：区域层级树（逐级下钻，计数，父级可收起）——首页挂载，选中路径过滤列表 */}
-      {isHome && (
-        <RegionTree
-          orders={companyOrders}
-          onSelectRegion={(p) => setRegionPath(p)}
-        />
-      )}
 
       {/* 订单列表：P0-145-R1 骨架与列表互斥渲染——数据就绪即整区切真实列表，零残留占位 */}
       <div className="order-list__content">
