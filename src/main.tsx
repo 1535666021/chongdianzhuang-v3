@@ -26,7 +26,7 @@ window.addEventListener('unhandledrejection', (e) => { if ((e as PromiseRejectio
 
 // 注册 Service Worker（PWA离线支持）
 // 注意：必须用相对路径 './sw.js'，GitHub Pages子目录部署下根路径'/sw.js'会404
-if ('serviceWorker' in navigator) {
+if (!__APP_SHELL__ && 'serviceWorker' in navigator) { // P0-319：壳内不注册 SW（更新链/SW 提示零启动）
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js', { updateViaCache: 'none' }) // P0-309（增补八）：禁 SW 脚本/更新检查走 HTTP 缓存——每次 update() 真比对服务器，防旧版被缓存挡住

@@ -157,6 +157,7 @@ export function useVersionCheck() {
 
   /** P0-306：静默下载统一入口（自动检查与手动点按复用）。家庭网门在最前；幂等（下载中不重入）；相位全程驱动 UI。 */
   const startSilentDownload = useCallback(async () => {
+    if (__APP_SHELL__) return // P0-319：APK 壳内禁用自动更新链（零请求零下载零横幅）
     if (!(await isAllowedNetwork())) {
       useUIStore.getState().showToast('仅家庭网络（xiaoli/xiaoli1）可更新', 'info')
       return
@@ -180,6 +181,7 @@ export function useVersionCheck() {
   }, [])
 
   const checkVersion = useCallback(async (force = false) => {
+    if (__APP_SHELL__) return false // P0-319：壳内不查更
     if (!(await isAllowedNetwork())) return false // 第一门：非家庭网络零请求零下载零提示
     const today = new Date().toISOString().slice(0, 10)
     if (!force && localStorage.getItem(CHECK_DATE_KEY) === today) return false
@@ -215,6 +217,7 @@ export function useVersionCheck() {
 
   // P0-318 件3：SW waiting 探测恢复——重进 App 恢复持久态并判定相位（家庭网门内才恢复：蜂窝/外出零提示零下载，P0-300/301 门语义零变化）
   useEffect(() => {
+    if (__APP_SHELL__) return // P0-319：壳内不恢复更新态
     const persisted = loadUpdateState()
     if (!persisted?.updateInfo) return
     // 已切到新版（localStorage 跨版本存活）→ 清残留态，不恢复旧提示
