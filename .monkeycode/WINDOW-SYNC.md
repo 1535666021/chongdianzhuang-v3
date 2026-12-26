@@ -18,7 +18,7 @@
 
 | 单号 | 现在该谁 | 要干什么 | 东西在哪 | 状态 |
 |---|---|---|---|---|
-| P0-329 | 施工队（自由接单） | 死代码清理+幽灵引用全仓扫描（防328类事故复发，保守边界） | specs/2026-12-26-P0-329-dead-code-ghost-scan/TASK.md｜分支task/2026-12-26-P0-329-dead-code-ghost-scan@ce588ada74｜delivery+audit: specs/2026-12-26-P0-329-dead-code-ghost-scan/{delivery,audit}.md | 已交付@12-26 11:53 待验（施工队-329） |
+| P0-329 | 施工队（自由接单） | 死代码清理+幽灵引用全仓扫描（防328类事故复发，保守边界） | specs/2026-12-26-P0-329-dead-code-ghost-scan/{TASK,delivery,audit}.md｜合并0231861b4625 | ✅销号已部署@12-26 12:24（V5核验窗二甲方12:06改派核验三扫全过：31运行码文件纯减法-667行+红线零触碰+16符号词边界零引用独立复证+Order68字段覆盖吻合+本地构建全链绿tsc0/invariants/vite/后置检查；deploy run51896195285 success→线上version.json实测=d949565@04:24:08，ancestor对拍0231861b4625 behind=0）|
 | P0-328 | V5施工队一（11:12 自标接单） | 客户付费口径统一+老数据洗澡（幽灵字段废用+快照禁读） | specs/2026-12-26-P0-328-customer-fee-unify/TASK.md｜件1b/c已交付@60668340b2（分支+delivery同目录）｜【疑问待甲方裁决】件1a/件2暂停：surveyActualReceive非幽灵字段（SurveyModal.tsx:148有写入/P0-272设计背书），废字段将删在用功能，三选项见delivery.md，裁决口令到即续 | 施工中@12-26 11:30（V5施工队一自标） |
 
 
