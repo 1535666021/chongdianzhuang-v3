@@ -44,6 +44,8 @@
 
 | P0-333 删除订单归堆面板（=P0-330终审落地：330销号行载「可折叠归堆面板待甲方终审」→甲方12-26 18:39真机画圈+口令「胶囊不动只删画圈部分」终审=整段移除） | ✅销号@1a6fc47（12-26 20:22 甲方「你核验330啊」+「继续」口令收尾） | 复验全过：①分支扫5文件全边界内（RegionGroupTree整块删+OrderList纯删4行恰画圈对象+releaseNotes+1行+2文书；胶囊链/公司Tab/筛选栏/列表本体零触碰）②双断言②sha256对拍PASS（OrderList=d804ada27195061a…/releaseNotes=4c0df59c3d2fb030…）③全仓幽灵扫308文件RegionGroupTree零命中；死链留档L27 import/L125 state/L157过滤/L160 deps与任务书逐行一致④行为红线=regionPath恒null→matchRegionClass(null)恒true→过滤恒全量一条不少⑤本地构建全链绿（tsc0错/invariants/vite5.49s/双BUILD CHECK过）；合并1a6fc4759a7b（载荷2797a63a507b)→dispatch run 51946858412 success→线上version.json实测=1a6fc47@12:21:45对拍；**330终审闭环并入本行**；待甲方真机走查=列表页归堆面板消失+胶囊链保留+订单一条不少；死链引擎待R单 |
 
+| P0-326-件5 正式APK发布（甲方12-27 06:13令「出正式APK=发布动作」+06:24「直接修」） | ✅发布@run20（12-27 06:35，v3核验窗·直令自标例外已记） | 全链实证：根因=件2撤壳（3e39405f）摘v3的@capacitor/cli→v5工作流cap sync必挂（run51914291932 could-not-determine-executable）→修v5仓b7daad60bf（sync前显式npm i --no-save cli+android）→debug冒烟52017933686绿→release 52018390977绿→Release v5-formal-run20（3,578,580B）→验签CN=CDZ Order App/SHA256withRSA三证闭合→包内version.json=d5644c99（=v3 main@build，增量=ba31b343销号翻牌+d5644c99监理交接包，纯文书零代码）→待甲方真机走查；甲方13:20「全部合并后一次性出包」令兑现 |
+
 ### 待办
 - P0-247 v4/249：甲方裁暂停（不提示不重提）；P0-248 待施工；V4 优化单挂起等甲方补图。
 
