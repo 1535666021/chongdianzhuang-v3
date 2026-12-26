@@ -25,7 +25,6 @@ import { useInventoryStore } from '@/stores/inventoryStore'
 import { EmptyState } from '@/shared/components/EmptyState'
 import { useOrderStore } from '@/stores/orderStore'
 import { matchRegionClass } from '@/shared/utils/regionGroup' // P0-330：三级归堆过滤（替代 324 已删区域树的 matchRegionPath 字符串匹配）
-import RegionGroupTree from '../components/RegionGroupTree'
 import type { CompanyKey } from '@/shared/utils/company'
 import { useUIStore } from '@/stores/uiStore' // P0-222
 import { companyHit } from '@/shared/utils/company' // P0-222
@@ -287,9 +286,6 @@ export default function OrderList({ fixedStatus }: Props) {
           </span>
         )}
       </div>
-
-      {/* P0-330：订单归堆三级视图（数据源=当前公司口径订单，点级=regionPath 过滤与筛选/排序共存） */}
-      <RegionGroupTree orders={companyOrders} selected={regionPath} onSelect={setRegionPath} />
 
       {/* 多维筛选与分组 */}
       <OrderFilterBar
