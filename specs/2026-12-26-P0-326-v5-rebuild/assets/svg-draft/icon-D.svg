@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <!-- P0-326 件8 候选D·负形极简（SVG 矢量稿 v1，待甲方挑定后精修） -->
   <rect width="1024" height="1024" rx="210" fill="#2563eb"/>
-  <!-- 充电枪+电缆（右侧） -->
-  <path d="M 762 560 C 762 700 706 756 668 720 C 644 698 652 652 688 644" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
-  <path d="M 692 428 h 88 l 44 60 v 62 h -64 l -22 -34 h -46 Z" fill="#ffffff"/>
+  <!-- 充电枪+电缆（右侧）：枪身横置+斜握把+下垂电缆环 -->
+  <path d="M 742 566 C 748 700 694 762 656 718 C 632 690 644 648 682 642" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <rect x="688" y="432" width="122" height="64" rx="18" fill="#ffffff"/>
+  <path d="M 810 444 l 34 14 v 28 l -34 14 Z" fill="#ffffff"/>
+  <rect x="714" y="482" width="42" height="102" rx="18" fill="#ffffff" transform="rotate(16 735 482)"/>
   <!-- 白色桩体剪影 -->
   <path d="M 352 770 V 372 a 108 108 0 0 1 108 -108 h 104 a 108 108 0 0 1 108 108 v 398 Z" fill="#ffffff"/>
   <rect x="320" y="748" width="384" height="68" rx="24" fill="#ffffff"/>
