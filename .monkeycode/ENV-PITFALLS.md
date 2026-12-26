@@ -56,3 +56,8 @@
 - 现象：`PUT /contents/<path>`（带最新 sha、正确载荷）连续两次回 `{"message":"Not Found"}`——非 409（非 sha 过期），同令牌 GET/POST/PATCH 全通。
 - 根因：环境出口对 PUT 方法处理异常（代理层），GitHub 侧无此路径 404 语义。
 - 处置定式：PUT 404 勿重试第三次，直接切 git database API 链（本窗实证全通）：POST git/blobs → POST git/trees(base_tree=**最新远端 HEAD 的 tree**，远端多窗并行须先重查 HEAD) → POST git/commits(parents=[40位全SHA]) → PATCH git/refs/heads/main。 parents 短 SHA 会被 422 拒（须 40 位）。
+
+## 环境坑·fine-grained 令牌写姿势（2026-12-27 监理窗实证）
+- 症状：Contents=Read and write 的 fine-grained 令牌，POST /git/blobs|trees|commits 一律 404 Not Found（GitHub 对无权限点端点的标准伪装），PUT /contents/{path} 与 DELETE 正常（201/200）。
+- 结论：**fine-grained 令牌写仓只走 Contents API（PUT/DELETE contents），git 低层三件套（blob→tree→commit）不开放**；单 commit 打包多文件不可行，按文件各一次 PUT 直达 main（面板翻牌纪律允许）。
+- 另：裸读 version.json/raw 会被读通道缓存返回旧档，对拍必带 cache-buster 查询参数（本窗两次被坑实证）。
