@@ -42,6 +42,8 @@
 | P0-310 SW更新网络门（流量零更新零后台流量） | ✅销号@230b339（19:17甲方「核验310」口令收尾=真机走查判据，同304-R2先例） | 复验全过（16:43已预约页弱5G 1-8KB/s刷新卡死6次·甲方17:20令「今晚必须解决」）：①diff恰2文件=验收口径（sw.js+App.tsx，useVersionCheck零改复用isAllowedNetwork）②门机制面核：updateGate默认closed(L76)/SET_UPDATE_GATE监听(L174)/门控四路[补下载L104/后台ETag比对+307原子换版L179,249/SWR刷新L301]/PRECACHE_NOW双保险L180带failedReason/App挂载postMessage(L88)+visibilitychange重同步(L93-4)③不过门原则=缓存优先本地服务照常用（甲方复制/点击恢复前提）④三连0错+闸7/7；**施工披露并修复309已销号码真bug**：caches.open(CACHE_NAME).match漏Promise过渡→TypeError使导航缓存优先全废裸走网络（=甲方12-24晨蜂窝刷新转圈半个根因），310内最小diff修2处[.then(c=>c.match)]，处置得当采信；**核验窗自报漏检**：309复验grep到锚未验链路可执行性漏此bug，按计分制属本窗坑待监理扣；stub四场景采信施工存档（vm沙箱全真源码驱动，未自跑，披露）；合并230b339952 API直过；部署run 51566459129 success；version.json对拍230b339；待甲方飞行模式走查：飞行模式开App秒开本地+蜂窝刷新不转圈→绿翻✅ |
 
 
+| P0-333 删除订单归堆面板（=P0-330终审落地：330销号行载「可折叠归堆面板待甲方终审」→甲方12-26 18:39真机画圈+口令「胶囊不动只删画圈部分」终审=整段移除） | ✅销号@1a6fc47（12-26 20:22 甲方「你核验330啊」+「继续」口令收尾） | 复验全过：①分支扫5文件全边界内（RegionGroupTree整块删+OrderList纯删4行恰画圈对象+releaseNotes+1行+2文书；胶囊链/公司Tab/筛选栏/列表本体零触碰）②双断言②sha256对拍PASS（OrderList=d804ada27195061a…/releaseNotes=4c0df59c3d2fb030…）③全仓幽灵扫308文件RegionGroupTree零命中；死链留档L27 import/L125 state/L157过滤/L160 deps与任务书逐行一致④行为红线=regionPath恒null→matchRegionClass(null)恒true→过滤恒全量一条不少⑤本地构建全链绿（tsc0错/invariants/vite5.49s/双BUILD CHECK过）；合并1a6fc4759a7b（载荷2797a63a507b)→dispatch run 51946858412 success→线上version.json实测=1a6fc47@12:21:45对拍；**330终审闭环并入本行**；待甲方真机走查=列表页归堆面板消失+胶囊链保留+订单一条不少；死链引擎待R单 |
+
 ### 待办
 - P0-247 v4/249：甲方裁暂停（不提示不重提）；P0-248 待施工；V4 优化单挂起等甲方补图。
 
