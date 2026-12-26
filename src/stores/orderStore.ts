@@ -26,6 +26,8 @@ interface OrderState {
   emptyRecycleBin: () => void
   setFilter: (filter: OrderFilter) => void
   importOrders: (orders: Order[]) => { added: number; skipped: number; updated: number }
+  /** P0-325 全量导入：按 id 去重、新值覆盖、幂等；冲突清单=同 id 且内容有差异（已按新值覆盖落库） */
+  importFullSyncOrders: (orders: Order[]) => { added: number; overwritten: number; conflicts: { id: string; orderNo: string }[] }
   importFromLegacy: (legacyOrders: any[]) => void
 }
 
@@ -168,6 +170,36 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     initMaterialFrequency(merged)
     registerFrequencyOrdersProvider(() => merged)
     return { added, skipped, updated }
+  },
+  // P0-325 全量导入：按 id 去重、新值覆盖、幂等（重复导入结果不变）；冲突=同 id 且内容差异（已覆盖，留痕报告）
+  importFullSyncOrders: (incoming) => {
+    const existing = get().orders
+    const merged = [...existing]
+    const indexById = new Map(merged.map((o, i) => [String((o as any).id), i]))
+    let added = 0
+    let overwritten = 0
+    const conflicts: { id: string; orderNo: string }[] = []
+    for (const order of incoming) {
+      const oid = String((order as any).id ?? '')
+      if (!oid) continue // 无 id 条目拒收（导出端必生成，异常包防御）
+      const idx = indexById.get(oid)
+      if (idx === undefined) {
+        merged.push(order)
+        indexById.set(oid, merged.length - 1)
+        added++
+        continue
+      }
+      const current = merged[idx] as any
+      const next = { ...current, ...(order as any) }
+      if (JSON.stringify(current) !== JSON.stringify(next)) {
+        conflicts.push({ id: oid, orderNo: String((order as any).orderNo ?? current.orderNo ?? '') })
+      }
+      merged[idx] = next
+      overwritten++
+    }
+    storage.set('list', merged)
+    set({ orders: merged })
+    return { added, overwritten, conflicts }
   },
   importFromLegacy: (legacyOrders) => {
     console.log('Import legacy orders:', legacyOrders.length)
