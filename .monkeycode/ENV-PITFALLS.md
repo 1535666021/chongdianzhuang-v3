@@ -51,3 +51,8 @@
 - 根因：这是 GitHub Pages 服务端创建 deployment 失败，不是构建坏、不是 artifact 缺失、也不是 P0-255 代码问题。
 - 判别：若 annotation 是 `Failed to create deployment (status: 500)`，按 GitHub 服务端故障处理；若是 `No artifacts named github-pages`，才查 artifact/actions read。
 - 处理：稍后在核验窗口 Re-run deploy；持续失败看 githubstatus Pages/Actions；不要因单次 500 改代码或 workflow。
+
+## Contents API PUT 404 坑（2026-12-26 V5核验窗一首案）
+- 现象：`PUT /contents/<path>`（带最新 sha、正确载荷）连续两次回 `{"message":"Not Found"}`——非 409（非 sha 过期），同令牌 GET/POST/PATCH 全通。
+- 根因：环境出口对 PUT 方法处理异常（代理层），GitHub 侧无此路径 404 语义。
+- 处置定式：PUT 404 勿重试第三次，直接切 git database API 链（本窗实证全通）：POST git/blobs → POST git/trees(base_tree=**最新远端 HEAD 的 tree**，远端多窗并行须先重查 HEAD) → POST git/commits(parents=[40位全SHA]) → PATCH git/refs/heads/main。 parents 短 SHA 会被 422 拒（须 40 位）。
