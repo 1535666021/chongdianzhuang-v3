@@ -1,6 +1,6 @@
 import { BRAND_NAMES, getBrandLabel } from '@/constants/brands'
-import { useNavigate } from 'react-router-dom'
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useNavigate, useOutletContext } from 'react-router-dom'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import type { Order, OrderFilter, OrderStatus } from '@/types'
 import { useOrderList } from '../hooks/useOrderList'
 import OrderCard from '../components/OrderCard'
@@ -30,6 +30,7 @@ import { useUIStore } from '@/stores/uiStore' // P0-222
 import { companyHit } from '@/shared/utils/company' // P0-222
 import { getKnownPlatforms } from '@/shared/storage/platformStorage'
 import { todayLocal } from '@/constants/availableWindow' // P0-228
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh' // P0-326 件1-7 下拉刷新
 import '../../../shared/components/OrderList.css'
 
 // P0-144：滚动记忆——三个Tab各自独立（模块级映射，SPA会话内有效）
@@ -95,6 +96,15 @@ export default function OrderList({ fixedStatus }: Props) {
   // 置位链：同步存储源=挂载即置 dataReady；异步源接入时改在其数据就绪回调内置位（保留扩展位）。
   const SKELETON_DELAY_MS = 300
   const [dataReady, setDataReady] = useState(false)
+
+  // P0-326 件1-7 下拉刷新：顶部下拉满程松开 → 轻震+版本检查+完成反馈（数据本即 store 实时，无 stale 可刷）
+  const outletCtx = useOutletContext<{ checkNow?: () => Promise<unknown> }>()
+  const handlePullRefresh = useCallback(async () => {
+    hapticVibrate()
+    try { await outletCtx?.checkNow?.() } catch { /* 查更失败不阻塞刷新反馈 */ }
+    toast.success('已刷新')
+  }, [outletCtx])
+  const ptr = usePullToRefresh(handlePullRefresh)
   const [slowLoading, setSlowLoading] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setSlowLoading(true), SKELETON_DELAY_MS)
@@ -185,6 +195,18 @@ export default function OrderList({ fixedStatus }: Props) {
 
   return (
     <div className="order-list-page">
+      {/* P0-326 件1-7 下拉刷新指示器（下拉过程随进度下移，松手或刷新中淡出） */}
+      {ptr.pull > 0.05 && (
+        <div className="cdz-ptr">
+          <div
+            className="cdz-ptr__inner"
+            style={{ transform: `translateY(${(Math.min(ptr.pull, 1.2) - 1) * 44}px)`, opacity: Math.min(1, ptr.pull * 1.6) }}
+          >
+            {ptr.refreshing ? <span className="cdz-ptr__spinner" /> : null}
+            <span>{ptr.refreshing ? '刷新中…' : ptr.pull >= 1 ? '松开刷新' : '下拉刷新'}</span>
+          </div>
+        </div>
+      )}
       {/* 操作按钮 */}
       <div className="order-list__toolbar">
         {/* P0-222：完成页页头公司胶囊（统计页同款引用；其余 Tab 不渲染） */}
