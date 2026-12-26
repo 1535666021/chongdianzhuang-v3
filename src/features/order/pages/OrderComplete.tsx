@@ -11,6 +11,7 @@ import { buildScriptVarsFromCompletionForm, renderScript } from '../hooks/useScr
 import { useState, useEffect, useCallback } from 'react'
 import { useToast } from '@/shared/hooks/useToast'
 import { InfoSection, InfoItem } from '@/shared/components/InfoSection'
+import { copyText } from '@/shared/utils/copyText' // P0-331：跨页复制出口（327 四层写链同源）
 import { CollapsePanel } from '@/shared/components/CollapsePanel'
 import { getBrandLabel } from '@/constants/brands'
 import { isChangchengOrder } from '@/constants/addonPrice_changcheng' // P0-287
@@ -106,7 +107,9 @@ export default function OrderComplete() {
         <div className="order-complete__content">
           {/* 订单基本信息 */}
           <InfoSection title="订单信息">
-            <InfoItem label="客户" value={order.customerName} />
+            <InfoItem label="客户" value={order.customerName} copyable onClick={() => void copyText(order.customerName, `已复制：${order.customerName}`)} />
+            {/* P0-331：电话行补齐（显示+复制钮，313/314 语言）；空电话显示占位、复制空串静默跳过 */}
+            <InfoItem label="电话" value={order.phone || '未填写'} copyable onClick={() => void copyText(order.phone, `已复制：${order.phone}`)} />
             <InfoItem 
               label="平台" 
                 value={getPlatformLabel(order.platformName || order.platform)}

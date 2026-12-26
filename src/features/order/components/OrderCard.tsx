@@ -239,9 +239,9 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
             <span>{order.customerName || '未填写姓名'}</span> {isDaomeiOrder(order) && (
               <span style={{ marginLeft: 6, padding: '1px 5px', borderRadius: 4, background: '#2563eb', color: '#fff', fontSize: 10, lineHeight: '14px', flexShrink: 0 }}>到</span>
             )}
-            {/* P0-313：已完成/已预约卡片姓名后复制钮（甲方"多多空一点"=margin-left 10px；首页/待办不显示=书外范围）；
-                stopPropagation=防整行热区重复复制+防卡片跳详情；复制口径/三层兜底/toast/震动全复用 P0-275 copyToClipboard(nameText) */}
-            {(isCompleted || order.status === '已预约') && (
+            {/* P0-313：卡片姓名后复制钮（甲方"多多空一点"=margin-left 10px）；P0-331 起全状态显示（核心=首页「全部」Tab 待处理卡片补齐）；
+                stopPropagation=防整行热区重复复制+防卡片跳详情；复制口径/写链/toast/震动全复用 P0-275 copyToClipboard(nameText) */}
+            {(
               <button
                 type="button"
                 aria-label="复制客户姓名"
