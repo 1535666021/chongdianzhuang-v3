@@ -2,7 +2,7 @@
 
 > 用途：改任何字段/接口/函数前，先查本图确认"通到哪里"，禁靠猜。
 > **先查图后答问铁律（2026-12-22 甲方令）**：监理答甲方任何问题=先查本图+架构篇0+RULES/WINDOW-SYNC，已进图秒答；未进图按方法论现扫后当场增补再答；答问必给文件:行号证据。
-> 数据基准：main @1d1e873 全量 tar 本地逐行 grep（platformName 94 行/33 文件；platform 老字段 69 行/28 文件；platformFee 28 文件）。私有仓 code search 索引不全，**零命中不算证据，一律本地全量 grep**。
+> 数据基准：main @1d1e873 全量 tar 本地逐行 grep（字段篇行号清单）；**P0-332 全功能普查增补（2026-12-26）基准=7adf962cb6，见篇末「全功能普查篇」**（platformName 94 行/33 文件；platform 老字段 69 行/28 文件；platformFee 28 文件）。私有仓 code search 索引不全，**零命中不算证据，一律本地全量 grep**。
 > 维护纪律：每单任务书影响半径节从本图取数；单交付后发现新消费点=本图漏项，监理须当日增补。
 
 ## 架构篇 0：模块全景与唯一出口索引（查"某功能入口出口/是否模块化"查本节，秒答）
@@ -189,3 +189,24 @@
 - src/stores/settingsStore.ts（1处）: 6:platform: string
 - src/types/order.ts（2处）: 21:platform: Platform；119:platform?: string | null
 </details>
+
+## 全功能普查篇（P0-332 增补 2026-12-26 · 基准 main@7adf962cb6）
+
+> 甲方 12-26 13:32 令：补图到全，问"有没有这功能"图上秒答+file:line 实证。
+> 详单（含覆盖域勾选表）= specs/2026-12-26-P0-332-full-feature-census/audit.md；本篇=合并进图的速查表。与架构篇0 已有行互补（本篇给到行级实证，不重复登记模块级出口）。
+
+| 功能 | 入口 | 出口/计算链（file:line 实证） | 铁律/口径 |
+|---|---|---|---|
+| 导入解析·九要素 | BatchParser 页（routes/index.tsx:53） | parser.ts:17 parseOrderTextDetailed→splitOrderBlocks→parsedItemsToOrders(:60)；预处理 forEach=组装前最后一环（304-R2 根因位）；词表 parser-core.ts:87 PHONE_RE/:90 VIN/:94 功率/:96 米数/:126 KV_FIELD_KEYS | 客户付费与安装费永分；标签字段禁导入覆盖（RULES §11）；parser 入口禁改 |
+| 智能分组·四级链 | OrderFilterBar GroupToggle | groupOrdersByTag（OrderFilterBar/utils.ts:51）→areaGroupLabel(:38)→extractAreaChain（shared/utils/groupTags.ts:68 省/市/区县/乡镇四级） | P0-242 点哪级按下一级分/未点最细级/解析不出归「其他」；纯前端双端同源 |
+| 预约·单人/批量 | AppointmentModal / BatchAppointmentDialog | **唯一读写层 appointment/repository.ts**：readAppointment:22（区间锚）/writeAppointment:46/appointmentSortTs:154/isRangeAppointment:160/倒计时:188 | To 空=同日；排序 To+单日优先；徽章按 To（RULES §7）；清洗相位 heal:92/purge:107/backfillCompany:129 |
+| 勘测弹窗·实收框 | 卡片勘测钮→SurveyModal.tsx:37 | 实收态:56；口径:123/:189-192（空=预估）；保存写点:148（surveyNote+surveyActualReceive+品牌补写）；实收编辑行 UI:551-554；计算 useSurvey.ts:22 resolveSurveyFinalFee/:30 validate/:110 calcCableCost | **实收口径=甲方 328 裁A**（实收≤公式为准；异常单=328 域）；金额唯一出口 orderCalc |
+| 完工结算全链 | OrderComplete 页（routes:42-46） | useCompletion.ts:165→orderStore.completeOrder 唯一落库 7 字段（serviceFee/platformFee/reconciliationProfit/actualProfit/materialCost/laborCost/tripSubsidy）；库存扣减:456-480 stockDeducted 防重 | 完工=唯一写入完成数据入口（RULES §6）；出差单 platformFee 落库即 0；删除/取消不回滚 |
+| 话术生成·三场景 | ScriptEditorModal/ScriptPicker（OrderList.tsx:370） | 模板 constants/scripts.ts（19 模板 35 变量）；变量构建唯一出口 useScript.ts：buildScriptVars:24（订单直出）/buildScriptVarsFromSurveyForm:111（勘测）/buildScriptVarsFromCompletionForm:134（完工）；renderScript:84 {{}}替换 | 存量模板在用户 localStorage（scriptStorage.ts），改默认模板必须带存量迁移；模板与构建表禁碰 |
+| 统计页 | Statistics.tsx:40 | useStatistics.ts:79→getCompletedOrderFinancials 聚合唯一出口（orderCalc） | 首行三格口径（RULES §8）；月报/平台分布禁反推 |
+| 库存 | 材料 Tab / ImportMaterialModal / UsageForm | **adjustStock 唯一出口**（shared/utils/stockCalc.ts:92）；inventoryStore getStock/stockIn/stockOut/setMinStock；预警=RestockAlert 红标+角标 | 组件禁直写；禁负缺口 shortfall；幂等批次哈希；入库三源（补桩复制/手动/批量=期初建账）；删除/取消不回滚（RULES §10） |
+| 设置·导出/导入/出厂/价表 | App.tsx 菜单:169 起 | ExportDataTool/ExportSyncTool/ImportDataTool/ImportRestoreTool/RestoreFactory/CostSheetManager（成本绑定 cdz_cost_mapping_v1）等 26 组件（features/settings/components/） | 导出/导入=云同步协议（id+updatedAt+deleted 软删）；成本价唯一来源 findCostPrice；售价成本体系禁混（RULES §5） |
+| 回收站 | RecycleBinPage.tsx | 软删=Order.deletedAt（types/order.ts）；orderStore.softDeleteOrder/restoreOrder；已完成/统计/查重视不存在 | P0-199-R1 dupQuarantine 隔离箱另列（DupQuarantinePage） |
+| 复制链·OrderCard 各态 | OrderCard 卡片各态 | copyToClipboard OrderCard.tsx:95-111（双通道 execCommand+clipboard，双败弹错 P0-269-C）；姓名行纯姓名:90（P0-275）；品牌+姓名:85（P0-096/101）；手机号钮:46（P0-314） | P0-331 增补域：已预约/已完成展开卡复制钮已有（13:30 真机实证禁动）；缺口=首页「全部」Tab 折叠卡（331 书承载） |
+| 启动维护·dataFix | App.tsx:34-56 runStartupMaintenance | phase try/catch+让出主线程+console.time；启动相位四件：heal/purge/backfillCompany/cleanExpectPowerPollution（App.tsx:19,36-40）；库内修复器 15 件（src/shared/dataFix/ 全清单）；构建闸 check-invariants.mjs→runInvariants | 全部幂等；禁首屏前同步执行；真实数据禁入仓 |
+| 5 Tab 入口 | routes/index.tsx:34-61 | 首页=OrderList 工作台/已预约/已完成（同组件双 key :36-37）/统计:61/我的=设置；子路由：详情 orders/:id、表单 new/edit、完工 complete、勘测 survey、批量导入 batch-parser、库存 materials | 首页=待处理工作台非历史库；「全部(N)」=去重总数；区域展示最高市→区县→乡镇不下钻村（12-28 甲方裁定） |
