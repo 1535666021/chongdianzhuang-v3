@@ -10,6 +10,8 @@ import {
   extractCableMeters,
   DEFAULT_PACKAGE_METERS,
   isGeelyBrand,
+  resolveCustomerReceivable,
+  isFreeQuotaMaterial,
 } from '@/shared/utils/orderCalc'
 import { formatCurrency, formatNumber } from '@/shared/utils/format'
 
@@ -23,6 +25,12 @@ function dedupeAddress(address: string) {
 
 export function buildScriptVars(order: Order, scene: string, settings: { engineerName: string; engineerPhone: string }): Record<string, string> {
   const survey = order.survey
+  // P0-328 件1b：客户付费唯一口径=公式实时重算（增项非免费配额行小计 + 电缆超米费，免费额度 min 规则不变），禁读 order.customerPrice 旧快照
+  const effectiveCable = parseFloat(String(extractCableMeters(order.materials || []) || survey?.cableDistance || '0')) || 0
+  const pkgMetersEarly = order.packageMeters ? parseInt(order.packageMeters) : DEFAULT_PACKAGE_METERS
+  const { overFee: policyCableFee } = calcOverFee(effectiveCable, pkgMetersEarly)
+  const addonSubtotalEarly = calcAddonTotal((order.materials || []).filter((m) => !isFreeQuotaMaterial(m.name)))
+  const policyReceivable = resolveCustomerReceivable(undefined, addonSubtotalEarly, policyCableFee)
   const vars: Record<string, string> = {
     customerName: order.customerName || '',
     phone: order.phone || '',
@@ -34,9 +42,9 @@ export function buildScriptVars(order: Order, scene: string, settings: { enginee
     installer: settings.engineerName || '谢责强',
     appointmentDate: order.appointmentDate || '',
     timeSlot: order.appointmentTime || '',
-    amount: String(order.customerPrice || 0),
+    amount: String(policyReceivable),
     notes: order.notes || '',
-    addonCost: String(order.customerPrice || 0), totalCost: String(order.customerPrice || 0),
+    addonCost: String(policyReceivable), totalCost: String(policyReceivable),
     engineerName: settings.engineerName || '谢责强', engineerPhone: settings.engineerPhone || '15395147568',
     surveyNotes: order.survey?.locationInfo || order.surveyNote || '',
     city: (() => { const a = order.address || ''; const m = REGIONS.find(r => a.includes(r)); return m || '' })(),
@@ -75,7 +83,7 @@ export function buildScriptVars(order: Order, scene: string, settings: { enginee
   vars.overPrice = String(overPrice)
   vars.overFee = formatCurrency(overFee)
 
-  vars.addonSummary = buildAddonSummary(order.customerPrice || 0, order.actualProfit || 0)
+  vars.addonSummary = buildAddonSummary(policyReceivable, order.actualProfit || 0)
   vars.installDetail = survey ? `${survey.installMethod || ''} ${survey.powerSource || ''}` : ''
   vars.propertyAllow = ''
   return vars
@@ -137,10 +145,10 @@ export function buildScriptVarsFromCompletionForm(form: CompletionFormInput, ord
   defaults.completeDate = form.completeDate || defaults.completeDate
   defaults.installer = form.installer || defaults.installer
 
-  let custTotal = form.customerReceivable || order.customerPrice || 0
-  if (!custTotal && form.materials?.length) {
-    const addonSubtotal = form.materials.reduce((s, m) => s + (m.customerSubtotal ?? 0), 0)
-    custTotal = addonSubtotal
+  // P0-328 件1c：客户付费=form.customerReceivable 实时公式值（0 是合法值，|| 会把 0 误判缺失）；禁 order.customerPrice 快照兜底
+  let custTotal = form.customerReceivable
+  if (custTotal === undefined || custTotal === null) {
+    custTotal = form.materials?.length ? form.materials.reduce((s, m) => s + (m.customerSubtotal ?? 0), 0) : 0
   }
 
   const actProfit = form.actualProfit || order.actualProfit || 0
