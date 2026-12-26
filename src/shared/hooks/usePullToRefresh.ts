@@ -21,7 +21,7 @@ export function usePullToRefresh(onRefresh: () => void | Promise<void>) {
     const onStart = (e: TouchEvent) => {
       if (window.scrollY > 0) return
       const el = e.target as HTMLElement | null
-      if (el?.closest?.('.modal-overlay, .app-tabbar, input, textarea')) return
+      if (el?.closest?.('.modal-overlay, .app-tabbar, input, textarea, button, a')) return // P0-327：按钮/链接触控不武装下拉手势
       startYRef.current = e.touches[0].clientY
     }
     const onMove = (e: TouchEvent) => {
