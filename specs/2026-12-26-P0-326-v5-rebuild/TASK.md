@@ -25,6 +25,7 @@
 【第二程·v5 仓】：
   件3 v5 建仓：android/ 壳迁入、capacitor.config（appId 不变）。
   件4 CI 一键出包：GitHub Actions=拉 v3 main→build（注入 __APP_SHELL__=true）→cap sync→APK 挂 Release。
+  【交付渠道双通道（甲方 08:44 问·监理补）】通道①主=v5 Release 资产（github.com/1535666021/chongdianzhuang-v5/releases）；通道②备=v5 开 GitHub Pages 静态下载页放同款 APK（走另一条 CDN 链路，防主通道下载失败——12-25 keystore 附件下载失败教训）。验收加一条：两通道甲方手机各实测下载成功一次。
   件5 正式签名（原 325 件3 划归本书）：keytool 正式 keystore，密码随机、文件挂 Release 附件、密码单独通道给甲方，禁入任何仓。正式包必须含 324（删树+地址）+325（导出+导入）全部成果。
 
 三、根因
