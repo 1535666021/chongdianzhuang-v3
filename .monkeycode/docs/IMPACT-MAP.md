@@ -9,6 +9,7 @@
 
 > 一行一模块：入口 → 出口 → 铁律/文件。基准 main@1d1e873。
 
+| 列表分组 | 智能分组（区域归堆）=**现成功能**（GroupToggle+groupOrdersByTag：extractAreaChain 省/市/区县/乡镇四级链；P0-242 点哪级按下一级分、未点按最细级、解析不出归「其他」；胶囊带单数；纯前端无容器分支=双端同源） | 与甲方12-26口径差异：链顶=省（甲方心智以市为顶）；市辖区天然为叶（无乡镇可解析） | OrderFilterBar/GroupToggle.tsx、OrderFilterBar/utils.ts:areaGroupLabel、shared/utils/groupTags.ts extractAreaChain |
 | 业务总纲 | 工单一生八步（导入→归堆→预约→现场→讨价→完工→复制→完单） | RULES.md「业务总纲·工单一生」节=唯一口径（12-26 甲方定版）；顺序不符=打回 | RULES.md 业务总纲 |
 | 功能 | 入口 | 出口（唯一性） | 铁律/文件 |
 |---|---|---|---|
