@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- P0-326 件8 候选D·负形极简（SVG 矢量稿 v1，待甲方挑定后精修） -->
+  <rect width="1024" height="1024" rx="210" fill="#2563eb"/>
+  <!-- 充电枪+电缆（右侧） -->
+  <path d="M 762 560 C 762 700 706 756 668 720 C 644 698 652 652 688 644" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <path d="M 692 428 h 88 l 44 60 v 62 h -64 l -22 -34 h -46 Z" fill="#ffffff"/>
+  <!-- 白色桩体剪影 -->
+  <path d="M 352 770 V 372 a 108 108 0 0 1 108 -108 h 104 a 108 108 0 0 1 108 108 v 398 Z" fill="#ffffff"/>
+  <rect x="320" y="748" width="384" height="68" rx="24" fill="#ffffff"/>
+  <!-- 负形镂空扳手（蓝底透出） -->
+  <rect x="490" y="440" width="44" height="252" rx="22" fill="#2563eb"/>
+  <path fill="#2563eb" fill-rule="evenodd" d="M 512 384 m -58 0 a 58 58 0 1 0 116 0 a 58 58 0 1 0 -116 0 Z M 512 344 l 48 72 h -96 Z"/>
+  <circle cx="512" cy="664" r="16" fill="#ffffff"/>
+</svg>
