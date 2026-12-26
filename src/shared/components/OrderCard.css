@@ -1,14 +1,19 @@
+/* P0-326 件1-5 卡片视觉升级：圆角收紧 14px+多层柔和投影+悬浮加深；描边单色化更干净 */
 .order-card {
   background: var(--color-bg-card);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: var(--space-md);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-border-light);
-  border-bottom-color: var(--color-border);
+  box-shadow: var(--shadow-card, var(--shadow-sm));
+  border: 1px solid rgba(229, 229, 234, 0.7);
   margin-bottom: 12px;
-  transition: transform 150ms;
+  transition: transform 150ms, box-shadow 200ms ease;
   cursor: pointer;
   position: relative;
+}
+@media (hover: hover) {
+  .order-card:hover {
+    box-shadow: 0 4px 10px rgba(31, 41, 55, 0.07), 0 14px 30px rgba(31, 41, 55, 0.08);
+  }
 }
 
 .order-card:active {

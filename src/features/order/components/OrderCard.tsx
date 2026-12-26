@@ -75,6 +75,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   const [showConfirmDelete, setShowConfirmDelete] = useState(false)
   const [showFullRemark, setShowFullRemark] = useState(false)
   const [showRawView, setShowRawView] = useState(false)
+  const [showQuickMenu, setShowQuickMenu] = useState(false) // P0-326 件1-7：长按卡面空白区快捷菜单
   const longPressFiredRef = useRef(false)
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingCopyTextRef = useRef<string | undefined>(undefined) // P0-269-B：定时器只置位，复制在松手时执行
@@ -161,6 +162,30 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
     const t = e.touches[0]; if (t) touchStartPosRef.current = { x: t.clientX, y: t.clientY }; if (phone) handleLongPressStart(phone)
   }, [handleLongPressStart])
 
+  // P0-326 件1-7 长按快捷手势：卡面空白区（非按钮/输入/已有长按复制热区）长按 550ms 弹快捷菜单
+  const quickPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const clearQuickPressTimer = useCallback(() => {
+    if (quickPressTimerRef.current) clearTimeout(quickPressTimerRef.current)
+    quickPressTimerRef.current = null
+  }, [])
+  const QUICK_SKIP_SELECTOR = 'button, input, textarea, a, .order-card__header, .order-card__phone, .order-card__phone-group, .order-card__address, .order-card__actions, .order-card__appointment, .order-card__remark, .order-card__profit, .order-card__tags, .order-card__btn'
+  const handleCardTouchStart = useCallback((event: React.TouchEvent) => {
+    const t = event.touches[0]
+    if (t) touchStartPosRef.current = { x: t.clientX, y: t.clientY }
+    const el = event.target as HTMLElement | null
+    if (el?.closest(QUICK_SKIP_SELECTOR)) return // 交互元素已有自己的行为，不劫持
+    clearQuickPressTimer()
+    quickPressTimerRef.current = setTimeout(() => {
+      quickPressTimerRef.current = null
+      hapticVibrate()
+      setShowQuickMenu(true)
+    }, 550)
+  }, [clearQuickPressTimer])
+  const handleCardTouchMove = useCallback((event: React.TouchEvent) => {
+    const st = touchStartPosRef.current, t = event.touches[0]
+    if (st && t && (Math.abs(t.clientX - st.x) > 10 || Math.abs(t.clientY - st.y) > 10)) clearQuickPressTimer() // 滑动超10px取消
+  }, [clearQuickPressTimer])
+
   const openRawModal = useCallback((e: React.MouseEvent) => {
     e.stopPropagation()
     setEditRawText(order.rawText || '')
@@ -179,6 +204,10 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
         onClick={() => onClick?.()}
         className={`order-card ${isToday ? 'order-card--today' : ''} ${isCompleted ? 'order-card--completed' : ''}`}
         data-status={order.status}
+        onTouchStart={handleCardTouchStart}
+        onTouchMove={handleCardTouchMove}
+        onTouchEnd={clearQuickPressTimer}
+        onTouchCancel={clearQuickPressTimer}
       >
         {/* 第一行：姓名 + 状态 —— P0-118：复制热区扩至整行（姓名+状态标签横条）；状态标签为纯展示无独立点击，随热区一并覆盖 */}
         <div
@@ -478,6 +507,23 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
       )}
 
       {showAppointment && <AppointmentModal order={order} onClose={() => setShowAppointment(false)} />}
+
+      {/* P0-326 件1-7 长按快捷菜单：拨号/导航/复制地址/改约/删除（空白区长按触发） */}
+      {showQuickMenu && (
+        <div className="modal-overlay" onClick={() => setShowQuickMenu(false)}>
+          <div className="modal-content" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-header"><h3 className="modal-title">快捷操作</h3></div>
+            <div className="modal-body">
+              <button className="modal-btn modal-btn--secondary w-full mb-2" onClick={() => { setShowQuickMenu(false); if (order.phone) window.location.href = `tel:${order.phone}` }}>拨打电话</button>
+              <button className="modal-btn modal-btn--secondary w-full mb-2" onClick={() => { setShowQuickMenu(false); window.open(`https://uri.amap.com/search?keyword=${encodeURIComponent(displayAddress)}&callnative=1`, '_blank') }}>导航到地址</button>
+              <button className="modal-btn modal-btn--secondary w-full mb-2" onClick={() => { setShowQuickMenu(false); void copyToClipboard(displayAddress, '已复制地址') }}>复制地址</button>
+              <button className="modal-btn modal-btn--secondary w-full mb-2" onClick={() => { setShowQuickMenu(false); setShowAppointment(true) }}>改约时间</button>
+              <button className="modal-btn w-full mb-2" style={{ background: '#dc2626', color: '#fff' }} onClick={() => { setShowQuickMenu(false); setShowConfirmDelete(true) }}>删除订单</button>
+              <button className="modal-btn modal-btn--secondary w-full" onClick={() => setShowQuickMenu(false)}>取消</button>
+            </div>
+          </div>
+        </div>
+      )}
 
 
       {showConfirmDelete && (

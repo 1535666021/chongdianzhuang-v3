@@ -230,3 +230,81 @@ body {
 body.modal-open .app-tabbar { visibility: hidden; }
 /* P0-173：返回顶部钮让位 Tab 栏 */
 .back-to-top { bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
+
+
+/* ===== P0-326 件1 体验升级（V5施工队一 UI 窗）===== */
+
+/* 件1-3 沉浸式状态栏：页面顶到刘海，#root 顶padding吃安全区（Tab栏在底部不受影响） */
+#root { padding-top: env(safe-area-inset-top, 0px); }
+
+/* 件1-3 顶置浮条（更新横幅等 fixed top-0）随安全区下移，不压刘海 */
+.fixed.inset-x-0.top-0 { top: env(safe-area-inset-top, 0px); }
+
+/* 件1-6 全局字体排版层级：系统栈+抗锯齿+统一行高字距（body 级，覆盖旧声明） */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'HarmonyOS Sans SC', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+/* 件1-5 卡片视觉令牌：多层柔和阴影（.order-card 等挂 --shadow-card） */
+:root {
+  --shadow-card: 0 2px 6px rgba(31, 41, 55, 0.05), 0 8px 20px rgba(31, 41, 55, 0.06);
+}
+
+/* 件1-4 页面转场：进场滑入；Tab 反向切换用 --back（左滑入） */
+@keyframes cdz-page-in-right {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes cdz-page-in-left {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.cdz-route-anim {
+  animation: cdz-page-in-right 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  min-height: 100%;
+}
+.cdz-route-anim--back { animation-name: cdz-page-in-left; }
+
+/* 件1-4 Tab 图标过渡：颜色渐变+选中微浮弹（美团级触感） */
+.app-tabbar__item { transition: color 180ms ease; }
+.app-tabbar__icon { transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.app-tabbar__item.is-active .app-tabbar__icon { transform: translateY(-1px) scale(1.08); }
+
+/* 件1-7 下拉刷新指示器（顶部药丸） */
+@keyframes cdz-ptr-spin { to { transform: rotate(360deg); } }
+.cdz-ptr {
+  position: fixed;
+  left: 0; right: 0;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 9990;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.cdz-ptr__inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-card);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  will-change: transform, opacity;
+}
+.cdz-ptr__spinner {
+  width: 14px; height: 14px;
+  border: 2px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: cdz-ptr-spin 0.8s linear infinite;
+}

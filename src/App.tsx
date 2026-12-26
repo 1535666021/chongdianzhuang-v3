@@ -1,6 +1,6 @@
 import { useAddressAreaStore } from '@/stores/addressAreaStore'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { orderRepairRepository } from './features/order/repair/repository'
 import { purgeExpiredRecycleBin } from './features/order/utils/recycleBin'
 import { useOrderStore } from '@/stores/orderStore'
@@ -170,6 +170,16 @@ export default function App() {
       .forEach(addKnownPlatform)
   }, [orders])
 
+  // P0-326 件1-4 转场方向：render 期比对前后路径（ref 同步，免 effect 二次渲染）；Tab 序靠左=反向（左滑入），其余统一右滑入
+  const TAB_ORDER = ['/', '/scheduled', '/completed', '/stats', '/mine']
+  const prevPathRef = useRef(location.pathname)
+  let routeBack = false
+  if (prevPathRef.current !== location.pathname) {
+    const pi = TAB_ORDER.indexOf(prevPathRef.current)
+    const ci = TAB_ORDER.indexOf(location.pathname)
+    routeBack = pi >= 0 && ci >= 0 && ci < pi
+    prevPathRef.current = location.pathname
+  }
   const currentCompany = useUIStore((st) => st.currentCompany) // P0-265-B：徽章公司口径
   // 底部气泡：首页=当前公司口径总数（P0-265-B），已预约=已预约数（老系统同款红点提示）
   const badgeMap: Record<string, number> = {
@@ -239,8 +249,11 @@ export default function App() {
       {/* P0-234：更新通知顶部横幅（已读条数比对，增量提示，非遮罩） */}
       <ReleaseNotesBanner />
 
+      {/* P0-326 件1-4：key=路径强制重挂载跑进场动画；方向由 Tab 顺序判定 */}
       <main className="app-main flex-1 overflow-auto">
-        <Outlet context={{ checkNow, toast: appToast }} />
+        <div key={location.pathname} className={`cdz-route-anim${routeBack ? ' cdz-route-anim--back' : ''}`}>
+          <Outlet context={{ checkNow, toast: appToast }} />
+        </div>
       </main>
       {/* P0-173：底部 Tab 栏（抽屉退役；徽章同源=badgeMap；安全区见 .app-tabbar） */}
       <BottomTabBar badgeMap={badgeMap} />
