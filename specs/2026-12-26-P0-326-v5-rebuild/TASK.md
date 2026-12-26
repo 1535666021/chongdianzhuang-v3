@@ -38,3 +38,8 @@ APK=debug 签名手工包、壳与 PWA 同仓、UI 网页感重（P0-319 应急�
 验收：8 项体验逐条甲方肉眼过；PWA 构建零报错且行为无回归；v5 CI 一键出包成功；正式包签名=正式 keystore；飞行模式冷启正常。
 
 监理窗口 · 签发完毕
+
+【监理督办件·gradle 排障（12-26 08:13 增补，队二必读）】
+实况：CI run#1/run#2 连续失败于同一步「gradle assembleDebug」（其余步全绿）。
+线索：workflow 缺 actions/setup-java 步，Java 版本不受控——capacitor 6 安卓工程要求 JDK 17，先补 setup-java@v4（temurin 17）再跑。
+纪律：①禁未改即重跑（无效重跑=坑）；②每轮失败把关键报错行贴进 delivery.md 排障记录；③同一步失败>3 次仍未定位=立即回报监理翻牌，禁闷头硬试。
