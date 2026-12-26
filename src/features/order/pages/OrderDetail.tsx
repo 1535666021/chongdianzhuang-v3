@@ -8,13 +8,14 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useOrderStore } from '@/stores/orderStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { STATUS_COLORS, STATUS_BG_COLORS } from '@/constants/order'
-import { ArrowLeft, Phone, MapPin, Calendar, User, FileText, Zap, ClipboardList, CheckCircle, X, ChevronDown, ChevronUp, Map as MapIcon } from 'lucide-react'
+import { ArrowLeft, Phone, MapPin, Calendar, User, FileText, Zap, ClipboardList, CheckCircle, X, ChevronDown, ChevronUp, Map as MapIcon, Copy } from 'lucide-react'
 import { useGeocode } from '../hooks/useGeocode'
 import OrderMap from '../components/OrderMap'
 import SurveyModal from '../components/SurveyModal'
 import ConfirmModal from '../components/ConfirmModal'
 import { OrderDetailInfoSections } from '../components/OrderDetailInfoSections'
 import { formatCurrency } from '@/shared/utils/format'
+import { copyText } from '@/shared/utils/copyText' // P0-331：跨页复制出口
 
 // P0-194：出差判定来源标注（展示只读，镜像 isBusinessTripOrder 优先级：人工>窗口>启发式，禁改判定链）
 function tripSourceLabel(order: Order): string | null {
@@ -158,10 +159,18 @@ export default function OrderDetail() {
           <div className="flex items-center gap-2">
             <Phone size={14} className="text-gray-400" />
             <span className="font-medium">{order.customerName}</span>
+            {/* P0-331：姓名复制钮（P0-313/314 一套语言：Copy 14px/28px 触达/margin-left 10） */}
+            <button type="button" aria-label="复制客户姓名" title="复制客户姓名" onClick={() => void copyText(order.customerName, `已复制：${order.customerName}`)} style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 4, minWidth: 28, minHeight: 28, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', flexShrink: 0 }}>
+              <Copy size={14} />
+            </button>
           </div>
           <div className="flex items-center gap-2">
             <Phone size={14} className="text-gray-400" />
             <span>{order.phone}</span>
+            {/* P0-331：手机号复制钮（同语言） */}
+            <button type="button" aria-label={`复制手机号 ${order.phone || ''}`} title="复制手机号" onClick={() => void copyText(order.phone, `已复制：${order.phone}`)} style={{ marginLeft: 10, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 4, minWidth: 28, minHeight: 28, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', flexShrink: 0 }}>
+              <Copy size={14} />
+            </button>
           </div>
           <div className="flex items-center gap-2">
             <MapPin size={14} className="text-gray-400" />
