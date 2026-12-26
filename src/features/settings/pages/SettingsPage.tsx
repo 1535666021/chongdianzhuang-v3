@@ -28,6 +28,7 @@ import {
   Tag,
   KeyRound,
   FileDown,
+  FileJson,
   Lock,
   CloudUpload,
   DownloadCloud,
@@ -53,6 +54,8 @@ import BindReconcilePanel from '../components/BindReconcilePanel'
 import BrandManager from '../components/BrandManager'
 import BackupKeyManager from '../components/BackupKeyManager'
 import ExportSyncTool from '../components/ExportSyncTool'
+import ExportDataTool from '../components/ExportDataTool'
+import ImportDataTool from '../components/ImportDataTool'
 import LocalAgeTool from '../components/LocalAgeTool'
 import ChangeQueueTool from '../components/ChangeQueueTool'
 import RepoUploadTool from '../components/RepoUploadTool'
@@ -75,7 +78,7 @@ type SettingSection =
   | 'scripts'
   | 'map'
   | 'salary' | 'areaHints'
-  | 'subbrandfix' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack'
+  | 'subbrandfix' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack' | 'fullexport' | 'fullimport'
   | null
 
 // P0-299 小区区划：只读展示系统学到的映射 + 纠错（纠错权高于学习；不要求录入）
@@ -150,6 +153,8 @@ export default function SettingsPage() {
     { id: 'bindReconcile' as const, label: '绑定对账', icon: Link2, desc: '未绑定增项一次清账' },
     { id: 'backupkey' as const, label: '备份密钥', icon: KeyRound, desc: '生成 age 密钥对：公钥本机保存，私钥只下载一次' },
     { id: 'exportsync' as const, label: '导出同步包', icon: FileDown, desc: '手动导出 JSON 同步包（去重计数）' },
+    { id: 'fullexport' as const, label: '导出数据', icon: FileDown, desc: '全量订单 JSON（云同步协议，可分享/下载，换机重装用）' },
+    { id: 'fullimport' as const, label: '导入数据', icon: FileJson, desc: '选 JSON 校验合并入库，幂等可重复导入' },
     { id: 'localage' as const, label: '本地加解密', icon: Lock, desc: 'age 加密解密同步包（断网可用）' },
     { id: 'changequeue' as const, label: '变更队列', icon: Inbox, desc: '订单变更 30 秒防抖打包今日密文包' },
     { id: 'repoupload' as const, label: '私仓上传', icon: CloudUpload, desc: '上传今日密文包（base+today 两份）' },
@@ -212,6 +217,10 @@ export default function SettingsPage() {
         return <BackupKeyManager />
       case 'exportsync':
         return <ExportSyncTool />
+      case 'fullexport':
+        return <ExportDataTool />
+      case 'fullimport':
+        return <ImportDataTool />
       case 'localage':
         return <LocalAgeTool />
       case 'changequeue':
