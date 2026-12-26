@@ -3,14 +3,15 @@
 【首令】①读 MEMORY.md ②读 RULES.md ③读 PLAYBOOK.md ④读 .monkeycode/WINDOW-SYNC.md 面板找本行 ⑤读本 TASK.md。禁凭记忆施工；动仓前查实况；网络三级自证首单必做。
 【仓库】github.com/1535666021/chongdianzhuang-v3（main）。Contents API+令牌（env 注入，禁明文回显）；禁直连 raw。
 
-一、需求
-甲方真机报：APP（v5 正式包 run16）里**所有页面的复制按钮全哑**——复制姓名、复制手机号（含卡片上全部复制点）点了均无反应。网页版同功能正常（网页版不在本单范围但回归不得弄坏）。
+一、需求（10:24 甲方症状修正）
+甲方真机复测：APP（run16）复制**功能本身可用**（内容能复制上），但**成功无提示**——点了不知道成没成。根因=提示反馈链断，非复制链断。修复=复制成功弹「已复制」提示+失败弹红条，双端全复制点一致。
 
 二、根因方向（已实证起点，按序排查）
 326-A 合并（bc6066342）触及 38 文件，其中 OrderCard.tsx 与 OrderCard.css 被改（件5 卡片视觉+件7 长按手势同动卡片）——复制按钮=OrderCard 内 P0-313/314 的复制姓名/电话。排查序（2026-10-17② 铁律）：
-①件7 长按手势层（usePullToRefresh/长按快捷菜单）是否拦截/覆盖了卡片点击与复制按钮 click——嫌疑最大；
-②件5 卡片视觉重排后复制按钮是否被新元素遮挡或 pointer-events 被 CSS 掐死；
-③复制实现兜底层（focus+400ms 重试）在 Capacitor WebView（http://localhost）下 navigator.clipboard 兼容性——若①②排除，加 @capacitor/clipboard 插件兜底。
+【甲方 10:24 症状修正后·排查序重排】
+①toast 提示组件在 APP 壳里为何不弹（326-A 动过 App.tsx/index.css/全局样式——嫌疑=ToastContainer 被新样式层覆盖/z-index 压低/透明度改没）——现嫌疑最大；
+②复制成功回调到 toast 的调用链在壳内是否触发；
+③复制实现兜底层在 Capacitor WebView（http://localhost）下 navigator.clipboard 兼容性（内容能复制=③大概率排除，仅提示缺失=①②域）。
 
 三、修复件
 件1：定位并修复复制链路（按上序逐环节实证，修最小面）。
