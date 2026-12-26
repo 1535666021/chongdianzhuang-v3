@@ -67,6 +67,26 @@ export function resolveFinalCustomerReceive(params: {
   return params.policyReceivable
 }
 
+// P0-328 件1d：客户付费展示唯一口径——公式实时重算（增项非免费配额行小计 + 电缆超米费，免费额度 min 规则复用 calcOverFee 不动）
+// 裁决链与完工写入链同源（resolveFinalCustomerReceive：实收 > override > 政策）。已完成单 customerPrice 系完工时该链落库终值，
+// 且历史单 override 未持久化、重算会丢手改值，故已完成直读落库终值；未完成单快照可能滞后/被幽灵值劫持，必须实时重算。
+export function calcPolicyReceivable(order: Order): number {
+  const effectiveCable = parseFloat(String(extractCableMeters(order.materials || []) || order.survey?.cableDistance || '0')) || 0
+  const pkgMeters = resolveOrderPackageMeters(order)
+  const { overFee } = calcOverFee(effectiveCable, pkgMeters)
+  const addonSubtotal = calcAddonTotal((order.materials || []).filter((m) => !isFreeQuotaMaterial(m.name)))
+  return Math.round((addonSubtotal + overFee) * 100) / 100
+}
+
+export function calcOrderCustomerReceivable(order: Order): number {
+  if (order.status === '已完成') return order.customerPrice ?? 0
+  return resolveFinalCustomerReceive({
+    surveyActualReceive: order.surveyActualReceive,
+    override: order.customerPriceOverride,
+    policyReceivable: calcPolicyReceivable(order),
+  })
+}
+
 export function getOrderPlatformFee(
   order: Order,
   customerReceivable: number

@@ -50,6 +50,7 @@ import AmapConfig from '../components/AmapConfig'
 import SalaryCalculator from '../components/SalaryCalculator'
 import { useOrderStore } from '@/stores/orderStore'
 import SubBrandFixTool from '../components/SubBrandFixTool'
+import CustomerFeeCleanTool from '../components/CustomerFeeCleanTool'
 import BindReconcilePanel from '../components/BindReconcilePanel'
 import BrandManager from '../components/BrandManager'
 import BackupKeyManager from '../components/BackupKeyManager'
@@ -78,7 +79,7 @@ type SettingSection =
   | 'scripts'
   | 'map'
   | 'salary' | 'areaHints'
-  | 'subbrandfix' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack' | 'fullexport' | 'fullimport'
+  | 'subbrandfix' | 'customerfeeclean' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack' | 'fullexport' | 'fullimport'
   | null
 
 // P0-299 小区区划：只读展示系统学到的映射 + 纠错（纠错权高于学习；不要求录入）
@@ -141,6 +142,7 @@ export default function SettingsPage() {
     { id: 'backup' as const, label: '数据导入', icon: Upload, desc: '从老系统导入订单数据' },
     { id: 'dupcheck' as const, label: '订单查重', icon: ShieldCheck, desc: '铁重/疑重扫描与自动清理（数据全程本地）' },
     { id: 'subbrandfix' as const, label: '子品牌价格修正', icon: Wrench, desc: '子品牌价格批量修正（数据全程本地）' },
+    { id: 'customerfeeclean' as const, label: '客户付费异常清洗', icon: Wrench, desc: '幽灵实收机械清洗，清单本机过目后执行（P0-328）' },
     { id: 'quarantine' as const, label: `重复隔离箱${qCount > 0 ? `（${qCount}）` : ''}`, icon: Inbox, desc: '录入时静默隔离的重复单（主页零污染）' },
     { id: 'dualtrack' as const, label: `对拍差异${dCount > 0 ? `（${dCount}）` : ''}`, icon: GitCompare, desc: '新轨解析 vs 老轨逐字段对拍（业务永远用老轨值）' },
     { id: 'map' as const, label: '地图配置', icon: MapPin, desc: '高德Key、缩放级别' },
@@ -245,6 +247,8 @@ export default function SettingsPage() {
         return <SalaryCalculator />
       case 'subbrandfix':
         return <SubBrandFixTool />
+      case 'customerfeeclean':
+        return <CustomerFeeCleanTool />
       case 'reset':
         return <RestoreFactory />
       case 'about':

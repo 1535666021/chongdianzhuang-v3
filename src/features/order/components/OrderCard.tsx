@@ -10,7 +10,7 @@ import AppointmentModal from './AppointmentModal'
 import ConfirmModal from './ConfirmModal'
 import { STATUS_COLORS } from '@/constants/order'
 import { Calendar, MapPin, Phone, User, ClipboardList, Check, CheckCircle, ChevronDown, ChevronUp, Copy, StickyNote, FileText, X, PenLine, Edit3 } from 'lucide-react'
-import { isGeelyBrand, calcActualProfitByPolicy, calcFullMaterialCost, buildFullMaterialCostInput, getOrderServiceFee, resolveDoneDate, resolveCompleteTime } from '@/shared/utils/orderCalc'
+import { isGeelyBrand, calcActualProfitByPolicy, calcFullMaterialCost, buildFullMaterialCostInput, getOrderServiceFee, resolveDoneDate, resolveCompleteTime, calcOrderCustomerReceivable } from '@/shared/utils/orderCalc'
 import { getPlatformLabel } from '@/constants/platforms'
 import { toast } from '@/shared/hooks/useToast'
 import { Clipboard } from '@capacitor/clipboard' // P0-327：原生剪贴板兜底（Android WebView writeText 假成功/ROM 拒签场景）
@@ -55,7 +55,7 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
 
   // P0-217 G3：成本计算包 useMemo（store 不可变更新，order 引用变化即重算，口径与基准逐字一致）
   const { customerPrice, platformRate, serviceFee, materialCost, profit, platformFee } = useMemo(() => ({
-    customerPrice: order.customerPrice || 0,
+    customerPrice: calcOrderCustomerReceivable(order), // P0-328 件1d：客户应付总额=公式唯一口径（已完成=落库终值，未完成=实时重算），禁快照直读
     platformRate: isGeelyBrand(order.brandName || '') ? 0 : PLATFORM_FEE_RATE, // P0-204：费率唯一来源
     serviceFee: getOrderServiceFee(order),
     materialCost: calcFullMaterialCost(buildFullMaterialCostInput(order)).total, // P0-210 G1：与详情页同源输入同出口实时重算，两屏同数
