@@ -1,6 +1,6 @@
 import { useAddressAreaStore } from '@/stores/addressAreaStore'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { orderRepairRepository } from './features/order/repair/repository'
 import { purgeExpiredRecycleBin } from './features/order/utils/recycleBin'
 import { useOrderStore } from '@/stores/orderStore'
@@ -61,11 +61,8 @@ async function runStartupMaintenance() {
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
-  // P0-306：updatePhase 驱动横幅/操作卡；mount 自动查更（非家庭网内部零请求）
-  const { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase, updateProgress } = useVersionCheck()
-  // P0-306：横幅/操作卡可关闭（关闭不影响后台下载；新一次下载开始时自动复位）
-  const [updateBannerClosed, setUpdateBannerClosed] = useState(false)
-  const [updateCardClosed, setUpdateCardClosed] = useState(false)
+  // P0-334：手动链只经设置页版本号行驱动（App 壳零更新 UI / 零自动触发源）
+  const versionCheck = useVersionCheck()
   const isOffline = useOfflineStatus()
   const orders = useOrderStore((s) => s.orders)
   const { toast: appToast, toasts, removeToast } = useToast()
@@ -73,11 +70,6 @@ export default function App() {
   useEffect(() => {
     startChangeQueue()
   }, [])
-
-  // P0-306（甲方 19:16-19:17 令）：每次刷新（App mount）自动查版本——家庭网内自动下载流；非家庭网 checkVersion 第一门 return，零请求零提示
-  useEffect(() => {
-    void checkNow()
-  }, [checkNow])
 
   // P0-310（甲方 17:20 令）：SW 更新网络门同步——启动 isAllowedNetwork 判定后经 postMessage 同步门值（fire-and-forget）；
   // 回前台再同步（中途可能切流量）；同步失败维持 SW 默认 closed=安全默认。门只挡 SW 更新类网络动作，本地缓存服务任何网络照常用
@@ -94,14 +86,6 @@ export default function App() {
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
-
-  // P0-306：新一次下载开始时复位关闭标记（用户上次点×不遮挡本次进度）
-  useEffect(() => {
-    if (updatePhase === 'downloading') {
-      setUpdateBannerClosed(false)
-      setUpdateCardClosed(false)
-    }
-  }, [updatePhase])
 
   useEffect(() => {
     // P0-294：首屏渲染完成即移除骨架屏（稳定 id，与路由无关）
@@ -150,15 +134,6 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    // P0-301：自动检查全关（甲方令：平时零更新动作）——NEW_VERSION 不再触发任何检查/提示
-    const onSwMessage = (e: MessageEvent) => {
-      void e
-    }
-    navigator.serviceWorker?.addEventListener('message', onSwMessage)
-    return () => navigator.serviceWorker?.removeEventListener('message', onSwMessage)
-  }, [checkNow])
-
-  useEffect(() => {
     const known = getKnownPlatforms()
     orders
       .filter((order) => order.status === '已完成')
@@ -193,56 +168,6 @@ export default function App() {
       {/* 离线状态提示 */}
       <OfflineIndicator />
 
-      {/* P0-306（甲方令）：家庭网刷新自动查更——顶部横幅（下载中/失败），不占焦点不拦截输入 */}
-      {hasUpdate && updateInfo && (updatePhase === 'downloading' || updatePhase === 'failed') && !updateBannerClosed && (
-        <div className="fixed inset-x-0 top-0 z-[1000] px-3 pt-2 pointer-events-none">
-          <div className="pointer-events-auto mx-auto max-w-md rounded-xl bg-blue-600 text-white px-4 py-3 shadow-lg flex items-center gap-2 text-sm">
-            <span className="flex-1">
-              {updatePhase === 'downloading' ? (
-                updateProgress && updateProgress.total > 0 ? (
-                  <>
-                    <span>下载中 {Math.round((updateProgress.done / updateProgress.total) * 100)}% ({updateProgress.done}/{updateProgress.total})</span>
-                    {/* P0-306-R1：横幅内嵌 3px 细进度条，随 PRECACHE_PROGRESS 实时刷新 */}
-                    <span className="block mt-1 h-[3px] w-full rounded bg-white/30 overflow-hidden">
-                      <span className="block h-[3px] rounded bg-white transition-all" style={{ width: `${Math.round((updateProgress.done / updateProgress.total) * 100)}%` }} />
-                    </span>
-                  </>
-                ) : `发现新版本 v${updateInfo.version}，后台下载中…`
-              ) : '新版本下载失败，下次刷新自动重试'}
-            </span>
-            <button type="button" aria-label="关闭" className="opacity-80 px-1 text-lg leading-none" onClick={() => setUpdateBannerClosed(true)}>×</button>
-          </div>
-        </div>
-      )}
-
-      {/* P0-306（甲方令）：下完屏幕中间偏下出操作卡+大按钮（拇指位）；关闭后降级顶部横幅保留入口 */}
-      {hasUpdate && updateInfo && updatePhase === 'ready' && !updateCardClosed && (
-        <div className="fixed inset-x-0 top-[58%] z-[1000] px-6 pointer-events-none">
-          <div className="pointer-events-auto mx-auto max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-gray-100 text-center">
-            <p className="text-base font-bold text-gray-800">更新已就绪</p>
-            <p className="text-xs text-gray-400 mt-1">v{updateInfo.version} 已下载完成</p>
-            <button
-              type="button"
-              onClick={handleUpdate}
-              className="mt-3 w-full h-12 rounded-xl bg-blue-600 text-white text-base font-semibold active:bg-blue-700"
-            >立即更新</button>
-            <button type="button" className="mt-2 text-xs text-gray-400" onClick={() => setUpdateCardClosed(true)}>关闭</button>
-          </div>
-        </div>
-      )}
-      {hasUpdate && updateInfo && updatePhase === 'ready' && updateCardClosed && !updateBannerClosed && (
-        <div className="fixed inset-x-0 top-0 z-[1000] px-3 pt-2 pointer-events-none">
-          <button
-            type="button"
-            onClick={handleUpdate}
-            className="pointer-events-auto mx-auto max-w-md w-full rounded-xl bg-green-600 text-white px-4 py-3 shadow-lg flex items-center gap-2 text-sm"
-          >
-            <span className="flex-1 text-left">更新就绪 · 点我更新（v{updateInfo.version}）</span>
-            <span aria-label="关闭" className="opacity-80 px-1 text-lg leading-none" onClick={(e) => { e.stopPropagation(); setUpdateBannerClosed(true) }}>×</span>
-          </button>
-        </div>
-      )}
-
       {/* Toast 通知 */}
       <ToastContainer toasts={toasts} removeToast={removeToast} />
 
@@ -252,7 +177,7 @@ export default function App() {
       {/* P0-326 件1-4：key=路径强制重挂载跑进场动画；方向由 Tab 顺序判定 */}
       <main className="app-main flex-1 overflow-auto">
         <div key={location.pathname} className={`cdz-route-anim${routeBack ? ' cdz-route-anim--back' : ''}`}>
-          <Outlet context={{ checkNow, toast: appToast }} />
+          <Outlet context={{ versionCheck, toast: appToast }} />
         </div>
       </main>
       {/* P0-173：底部 Tab 栏（抽屉退役；徽章同源=badgeMap；安全区见 .app-tabbar） */}

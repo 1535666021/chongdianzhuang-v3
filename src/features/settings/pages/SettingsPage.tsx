@@ -1,6 +1,7 @@
 import { useAddressAreaStore } from '@/stores/addressAreaStore'
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
+import { useVersionCheck } from '@/shared/hooks/useVersionCheck' // P0-334：版本号行手动链句柄类型源
 import {
   Settings,
   Upload,
@@ -132,12 +133,11 @@ export default function SettingsPage() {
   // P0-305：对拍差异角标=有差异单数
   const dCount = useOrderStore((s) => s.orders).filter((o) => (o.parseDiff ?? []).length > 0).length
   const [activeSection, setActiveSection] = useState<SettingSection>(null)
-  const [isChecking, setIsChecking] = useState(false)
   const navigate = useNavigate()
   const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled)
   const setHapticsEnabled = useSettingsStore((s) => s.setHapticsEnabled)
-  const { checkNow, toast } = useOutletContext<{ checkNow: () => Promise<boolean>; toast: { success: (message: string) => void } }>()
-  const handleVersionCheck = async () => { if (isChecking) return; setIsChecking(true); if (!await checkNow()) toast.success('当前已是最新版本'); window.setTimeout(() => setIsChecking(false), 3000) }
+  // P0-334：手动链整柄（App useVersionCheck 唯一实例）——状态机/进度/确认换版全在 hook 内
+  const { versionCheck } = useOutletContext<{ versionCheck: ReturnType<typeof useVersionCheck> }>()
   const menuItems = [
     { id: 'backup' as const, label: '数据导入', icon: Upload, desc: '从老系统导入订单数据' },
     { id: 'dupcheck' as const, label: '订单查重', icon: ShieldCheck, desc: '铁重/疑重扫描与自动清理（数据全程本地）' },
@@ -258,7 +258,19 @@ export default function SettingsPage() {
               <Settings size={28} className="text-white" />
             </div>
             <h3 className="text-lg font-bold text-gray-800">{APP_NAME}</h3>
-            <button type="button" disabled={isChecking} onClick={handleVersionCheck} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>{isChecking ? '检测中...' : `版本 v${APP_VERSION}`}</button>
+            {/* P0-334：版本号行=唯一更新入口（禁新增行/禁移位/文案样式零变化原则内行内态显示） */}
+            <button type="button" onClick={() => void versionCheck.handleVersionRowClick()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
+              {versionCheck.phase === 'checking' ? '检查中...'
+                : versionCheck.phase === 'downloading'
+                  ? (versionCheck.progress && versionCheck.progress.total > 0
+                    ? `下载中 ${Math.round((versionCheck.progress.done / versionCheck.progress.total) * 100)}% (${versionCheck.progress.done}/${versionCheck.progress.total})`
+                    : (versionCheck.latest ? `发现新版本 v${versionCheck.latest.version}，下载中...` : '下载中...'))
+                  : versionCheck.phase === 'ready'
+                    ? `v${versionCheck.latest?.version} 已就绪，再点一次确认换版`
+                    : versionCheck.phase === 'failed'
+                      ? '下载失败，点重试'
+                      : `版本 v${APP_VERSION}`}
+            </button>
             {APP_BUILD_TIME && <p className="text-xs text-gray-400">构建时间：{APP_BUILD_TIME}</p>}
             {/* P0-102：品牌数据修正手动入口（可重复执行，幂等） */}
             <button type="button" onClick={() => runBrandBackfillManual()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>品牌数据修正</button>

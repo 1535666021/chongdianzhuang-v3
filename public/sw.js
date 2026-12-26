@@ -239,8 +239,8 @@ self.addEventListener('message', (event) => {
   // P0-301+P0-306-R1（甲方 20:07 令）：手动更新令——全套资源下载（新 SW 自己 CACHE_NAME；失败回 PRECACHE_FAIL 带 failedUrls，重试幂等续传）
   // addAll 黑盒改手动并发：6 路并行、单资源 10s 超时、整体 60s 上限（与 P0-307 原子下载同口径）；每完成一个资源 postMessage PROGRESS 进度
   if (event.data?.type === 'PRECACHE_NOW') {
-    // P0-310 双保险：App 层已有家庭网门（P0-300/306 四层门），SW 层再拦一次——closed 直接回失败，零下载零流量
-    if (!updateGate) {
+    // P0-310 双保险（P0-334 改接线不删机制）：门仍挡一切未授权消息；manual=true=用户在设置页版本号行主动点击（三默认②用户主动=授权），放行——updateGate 变量/SET_UPDATE_GATE/install 兜底门零改动
+    if (!updateGate && !event.data?.manual) {
       event.source?.postMessage({ type: 'PRECACHE_FAIL', failedUrls: [], failedReason: 'update-gate-closed' })
       return
     }

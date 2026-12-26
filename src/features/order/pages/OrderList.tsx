@@ -1,5 +1,5 @@
 import { BRAND_NAMES, getBrandLabel } from '@/constants/brands'
-import { useNavigate, useOutletContext } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import type { Order, OrderFilter, OrderStatus } from '@/types'
 import { useOrderList } from '../hooks/useOrderList'
@@ -97,13 +97,12 @@ export default function OrderList({ fixedStatus }: Props) {
   const SKELETON_DELAY_MS = 300
   const [dataReady, setDataReady] = useState(false)
 
-  // P0-326 件1-7 下拉刷新：顶部下拉满程松开 → 轻震+版本检查+完成反馈（数据本即 store 实时，无 stale 可刷）
-  const outletCtx = useOutletContext<{ checkNow?: () => Promise<unknown> }>()
+  // P0-326 件1-7 下拉刷新：顶部下拉满程松开 → 轻震+完成反馈（数据本即 store 实时，无 stale 可刷）
+  // P0-334：查更唯一入口=设置页版本号行，下拉刷新禁触更新链
   const handlePullRefresh = useCallback(async () => {
     hapticVibrate()
-    try { await outletCtx?.checkNow?.() } catch { /* 查更失败不阻塞刷新反馈 */ }
     toast.success('已刷新')
-  }, [outletCtx])
+  }, [])
   const ptr = usePullToRefresh(handlePullRefresh)
   const [slowLoading, setSlowLoading] = useState(false)
   useEffect(() => {

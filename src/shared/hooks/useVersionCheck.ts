@@ -2,16 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { backupLocalData } from '@/shared/storage/dataMigration'
 import { useUIStore } from '@/stores/uiStore'
 
-const CHECK_DATE_KEY = 'cdz_last_update_check'
-// P0-318 件2：更新态持久化 key——hasUpdate/updateInfo/相位落 localStorage（小体积 JSON），重进 App 恢复渲染
+// P0-334：手动链持久化 key（P0-318 件2 口径续态保留——下载中断重进恢复相位显示，续下由用户点击驱动，禁自动）
 const UPDATE_STATE_KEY = 'cdz_update_state_v1'
 const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
 // P0-297：境外仓库弱网挂起兜底——版本检查 3s / SW update 5s，超时快速失败不裸等
 const VERSION_CHECK_TIMEOUT = 3000
 const SW_UPDATE_TIMEOUT = 5000
 
-// P0-306（甲方 12-22 19:16-19:17 令）：下载相位机——横幅/操作卡按相位渲染；failed 永不切通道
-export type UpdatePhase = 'idle' | 'downloading' | 'ready' | 'failed'
+// P0-334：手动链相位（行内进度/确认换版唯一依据；306 自动相位机已随自动链拆除）
+export type UpdatePhase = 'idle' | 'checking' | 'downloading' | 'ready' | 'failed'
 
 // P0-318 件2：持久化助手——读写全 try/catch（隐私模式/配额满静默降级，内存态不受影响）
 type PersistedUpdateState = { hasUpdate: boolean; updateInfo: { version: string; notes: string[] } | null; phase: UpdatePhase }
@@ -26,7 +25,7 @@ function loadUpdateState(): PersistedUpdateState | null {
     if (!parsed || parsed.hasUpdate !== true) return null
     const info = parsed.updateInfo
     if (!info || typeof info.version !== 'string') return null
-    const phase: UpdatePhase = parsed.phase === 'downloading' || parsed.phase === 'ready' || parsed.phase === 'failed' ? parsed.phase : 'idle'
+    const phase: UpdatePhase = parsed.phase === 'checking' || parsed.phase === 'downloading' || parsed.phase === 'ready' || parsed.phase === 'failed' ? parsed.phase : 'idle'
     return { hasUpdate: true, updateInfo: { version: info.version, notes: Array.isArray(info.notes) ? info.notes : [] }, phase }
   } catch { return null }
 }
@@ -40,7 +39,7 @@ function fetchWithTimeout(url: string, ms: number): Promise<Response> {
   return fetch(url, { cache: 'no-store', signal: controller.signal }).finally(() => window.clearTimeout(timer))
 }
 
-// P0-300：仅 WiFi 更新门（甲方 09:47 真机令：蜂窝网纯本地秒开，不查更不下载）
+// P0-300/P0-310：WiFi/家庭网判定底座——手动链不再经此门（三默认②：用户主动=授权），仅保留给 App 的 SET_UPDATE_GATE 同步（310 门机制本体）
 type ConnectionLike = { type?: string; effectiveType?: string }
 export function isWifiNow(): boolean {
   const conn = (navigator as Navigator & { connection?: ConnectionLike }).connection
@@ -51,7 +50,7 @@ export function isWifiNow(): boolean {
   return true
 }
 
-// P0-301 增补（甲方 17:00/17:02 令）：指定家庭网络才可更新（xiaoli/xiaoli1）
+// P0-301：家庭网络判定（310 SW 更新门同步专用；手动更新链不走此门）
 const GATEWAY_CANDIDATES = ['192.168.1.1', '192.168.0.1', '192.168.31.1', '192.168.2.1', '10.0.0.1', '192.168.3.1']
 const GATEWAY_STORE_KEY = 'cdz_home_gateway_v1'
 export async function isAllowedNetwork(): Promise<boolean> {
@@ -72,13 +71,12 @@ export async function isAllowedNetwork(): Promise<boolean> {
   return false
 }
 
-/** P0-306：下载主体（原 handleUpdate 的 backup→update()→等 installed→PRECACHE_NOW→DONE/FAIL 全链）。
+/** P0-306：下载主体——P0-334 起仅手动链调用（自动触发源全摘）。
  *  纯模块级函数，只依赖注入的相位回调；返回 true=资源全量落库（可切通道），false=失败（旧版原地继续用）。
- *  铁律：本函数绝不 SKIP_WAITING / 绝不 reload——切通道只在用户点「立即更新」后发生。 */
+ *  铁律：本函数绝不 SKIP_WAITING / 绝不 reload——切通道只在用户点确认后发生（310/317 机制复用）。 */
 /** P0-306-R1：onProgress 逐资源进度回调（SW PRECACHE_PROGRESS 消息驱动）；导出供 stub 单测直接断言 */
 export async function runSilentDownloadBody(onProgress?: (done: number, total: number) => void): Promise<boolean> {
   backupLocalData()
-  localStorage.removeItem(CHECK_DATE_KEY)
   if (!('serviceWorker' in navigator)) return false
   const registration = await navigator.serviceWorker.getRegistration()
   const updateOk = registration
@@ -101,7 +99,7 @@ export async function runSilentDownloadBody(onProgress?: (done: number, total: n
       target.addEventListener('statechange', onState)
       onState()
     })
-    // P0-306-R1：等待段新增 PRECACHE_PROGRESS 监听——逐资源进度实时上报页面进度条（done 单调递增由 SW 保证）
+    // P0-306-R1：等待段新增 PRECACHE_PROGRESS 监听——逐资源进度实时上报行内进度（done 单调递增由 SW 保证）
     const precacheOk = await new Promise<boolean>((resolve) => {
       const onMsg = (e: MessageEvent) => {
         const data = e.data as { type?: string; done?: number; total?: number } | undefined
@@ -113,25 +111,26 @@ export async function runSilentDownloadBody(onProgress?: (done: number, total: n
         if (type === 'PRECACHE_FAIL') { navigator.serviceWorker.removeEventListener('message', onMsg); resolve(false) }
       }
       navigator.serviceWorker.addEventListener('message', onMsg)
-      target.postMessage({ type: 'PRECACHE_NOW' })
+      // P0-334：手动链标记——SW 端 310 更新门对 manual 消息放行（用户主动=授权，三默认②），门机制本体零改动
+      target.postMessage({ type: 'PRECACHE_NOW', manual: true })
     })
     return precacheOk // 中途失败：重试时 PRECACHE_NOW 幂等续传
   }
   return true
 }
 
-/** P0-306：切通道（仅 phase==='ready' 后用户点「立即更新」触发；语义同补3b 双通道 SKIP_WAITING） */
+/** P0-334：就地换版（仅 phase==='ready' 后用户第二次点击确认触发；310 SET_UPDATE_GATE / 317 换版闸机制复用） */
 async function activateNewVersion(): Promise<void> {
   const reload = () => window.location.reload()
   if (!('serviceWorker' in navigator)) return reload()
   navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true })
-  // P0-317：激活完整性闸拦截（SW 回 PRECACHE_FAIL/failedReason='activate-verify-failed'）→ 可感知提示+回旧版重载（下载链下次自动重试）；门控语义零变化
+  // P0-317：激活完整性闸拦截（SW 回 PRECACHE_FAIL/failedReason='activate-verify-failed'）→ 可感知提示+回旧版重载（下载链下次手动重试）；门控语义零变化
   const onBlocked = (e: MessageEvent) => {
     const d = e.data as { type?: string; failedReason?: string } | undefined
     if (d?.type === 'PRECACHE_FAIL' && d?.failedReason === 'activate-verify-failed') {
       navigator.serviceWorker.removeEventListener('controllerchange', reload)
       navigator.serviceWorker.removeEventListener('message', onBlocked)
-      useUIStore.getState().showToast('资源未下载完整，已停止切换，稍后自动重试', 'error')
+      useUIStore.getState().showToast('资源未下载完整，已停止切换，点版本号重试', 'error')
       window.setTimeout(reload, 2000)
     }
   }
@@ -144,129 +143,109 @@ async function activateNewVersion(): Promise<void> {
 }
 
 export function useVersionCheck() {
-  const [hasUpdate, setHasUpdate] = useState(false)
-  const [updateInfo, setUpdateInfo] = useState<{ version: string; notes: string[] } | null>(null)
-  // P0-306：下载相位（横幅/操作卡渲染唯一依据；failed 状态下 handleUpdate 不得切通道）
-  const [updatePhase, setUpdatePhase] = useState<UpdatePhase>('idle')
-  // P0-306-R1：下载进度（SW PRECACHE_PROGRESS 驱动；横幅进度条数据源）
-  const [updateProgress, setUpdateProgress] = useState<{ done: number; total: number } | null>(null)
+  const [phase, setPhase] = useState<UpdatePhase>('idle')
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const [latest, setLatest] = useState<{ version: string; notes: string[] } | null>(null)
   const phaseRef = useRef<UpdatePhase>('idle')
-  const checkingRef = useRef(false)
-  // P0-318 件2：updateInfo 镜像 ref——供下载流相位持久化取值（不增 hook 依赖面）
-  const updateInfoRef = useRef<{ version: string; notes: string[] } | null>(null)
+  const busyRef = useRef(false)
 
-  /** P0-306：静默下载统一入口（自动检查与手动点按复用）。家庭网门在最前；幂等（下载中不重入）；相位全程驱动 UI。 */
-  const startSilentDownload = useCallback(async () => {
-    if (__APP_SHELL__) return // P0-319：APK 壳内禁用自动更新链（零请求零下载零横幅）
-    if (!(await isAllowedNetwork())) {
-      useUIStore.getState().showToast('仅家庭网络（xiaoli/xiaoli1）可更新', 'info')
+  /** P0-334：手动下载（唯一下载触发源——用户点版本号；蜂窝即下不加网门=用户主动授权）。
+   *  __APP_SHELL__ 壳内无 SW，结构性不可达：如实提示（壳内就地换版=capacitor 插件级+v5 线二期，见 delivery） */
+  const startManualDownload = useCallback(async (info: { version: string; notes: string[] }) => {
+    if (__APP_SHELL__) {
+      useUIStore.getState().showToast(`发现新版本 v${info.version}，壳内就地换版通道建设中，请向甲方索取新安装包`, 'info')
+      phaseRef.current = 'idle'
+      setPhase('idle')
       return
     }
     if (phaseRef.current === 'downloading') return
     phaseRef.current = 'downloading'
-    setUpdatePhase('downloading')
-    setUpdateProgress(null)
-    if (updateInfoRef.current) saveUpdateState({ hasUpdate: true, updateInfo: updateInfoRef.current, phase: 'downloading' })
+    setPhase('downloading')
+    setProgress(null)
+    saveUpdateState({ hasUpdate: true, updateInfo: info, phase: 'downloading' })
     let ok = false
     try {
-      ok = await runSilentDownloadBody((done, total) => setUpdateProgress({ done, total }))
+      ok = await runSilentDownloadBody((done, total) => setProgress({ done, total }))
     } catch {
-      // P0-309（增补六①）：下载链异常兜底——异常（如下载中 storage 配额错误未被内层捕获）落 failed 相位走既有失败提示
-      ok = false
+      ok = false // P0-309 增补六①：异常兜底落 failed
     }
     phaseRef.current = ok ? 'ready' : 'failed'
-    setUpdatePhase(ok ? 'ready' : 'failed')
-    if (updateInfoRef.current) saveUpdateState({ hasUpdate: true, updateInfo: updateInfoRef.current, phase: ok ? 'ready' : 'failed' })
-    if (!ok) useUIStore.getState().showToast('新版本下载失败，下次刷新自动重试', 'error')
+    setPhase(ok ? 'ready' : 'failed')
+    saveUpdateState({ hasUpdate: true, updateInfo: info, phase: ok ? 'ready' : 'failed' })
+    if (!ok) useUIStore.getState().showToast('新版本下载失败，点版本号重试', 'error')
   }, [])
 
-  const checkVersion = useCallback(async (force = false) => {
-    if (__APP_SHELL__) return false // P0-319：壳内不查更
-    if (!(await isAllowedNetwork())) return false // 第一门：非家庭网络零请求零下载零提示
-    const today = new Date().toISOString().slice(0, 10)
-    if (!force && localStorage.getItem(CHECK_DATE_KEY) === today) return false
-    if (!navigator.onLine) return false
+  /** P0-334：手动检查（唯一检查触发源——用户点版本号）。
+   *  永远真查：带 cache-buster（裸读 version.json 会被通道缓存返回旧档）+ 无日期去重（手动语义=每次点击都是真意查询）+ 无网络门（三默认②） */
+  const checkVersion = useCallback(async () => {
+    if (busyRef.current) return false
+    busyRef.current = true
+    phaseRef.current = 'checking'
+    setPhase('checking')
     try {
-      const url = force ? `${VERSION_URL}?t=${Date.now()}` : VERSION_URL
-      const response = await fetchWithTimeout(url, VERSION_CHECK_TIMEOUT)
-      if (!response.ok) return false
+      if (!navigator.onLine) {
+        phaseRef.current = 'idle'
+        setPhase('idle')
+        useUIStore.getState().showToast('网络不可用，联网后点版本号重试', 'info')
+        return false
+      }
+      const response = await fetchWithTimeout(`${VERSION_URL}?t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
+      if (!response.ok) throw new Error('bad response')
       const { version, notes } = await response.json() as { version?: string; notes?: string[] }
       const hasNewVersion = Boolean(version && version !== __APP_VERSION__)
-      // P0-318 件1：去重钥匙条件化——查到新版不写 CHECK_DATE（当天重进不被去重误杀，提示可再现）；无新版才写
       if (!hasNewVersion) {
-        localStorage.setItem(CHECK_DATE_KEY, today)
-        clearUpdateState() // 已是最新/无事：清残留持久态
+        clearUpdateState() // 已是最新：清残留持久态
+        setLatest(null)
+        phaseRef.current = 'idle'
+        setPhase('idle')
+        return false
       }
-      if (hasNewVersion) {
-        const info = { version: version!, notes: Array.isArray(notes) ? notes : [] }
-        setHasUpdate(true)
-        setUpdateInfo(info)
-        updateInfoRef.current = info
-        // P0-318 件2：持久化 hasUpdate+updateInfo，重进 App 即恢复横幅/更新卡渲染
-        saveUpdateState({ hasUpdate: true, updateInfo: info, phase: 'downloading' })
-        // P0-306（甲方令）：发现新版→顶部横幅+后台静默下载同时开始，用户不用再点任何东西
-        void startSilentDownload()
-      }
+      const info = { version: version!, notes: Array.isArray(notes) ? notes : [] }
+      setLatest(info)
       navigator.serviceWorker?.getRegistration().then((registration) => registration?.update())
-      return hasNewVersion
+      // 一次点击=查+下：发现新版即开始下载（行内进度），下完提示再点一次确认换版
+      void startManualDownload(info)
+      return true
     } catch {
-      // P0-318 件1：失败≠无新版，不抢写去重钥匙（口径：无新版才写）
-      return false
-    }
-  }, [startSilentDownload])
-
-  // P0-318 件3：SW waiting 探测恢复——重进 App 恢复持久态并判定相位（家庭网门内才恢复：蜂窝/外出零提示零下载，P0-300/301 门语义零变化）
-  useEffect(() => {
-    if (__APP_SHELL__) return // P0-319：壳内不恢复更新态
-    const persisted = loadUpdateState()
-    if (!persisted?.updateInfo) return
-    // 已切到新版（localStorage 跨版本存活）→ 清残留态，不恢复旧提示
-    if (persisted.updateInfo.version === __APP_VERSION__) { clearUpdateState(); return }
-    void (async () => {
-      if (!(await isAllowedNetwork())) return // 非家庭网：零提示零下载
-      updateInfoRef.current = persisted.updateInfo
-      setHasUpdate(true)
-      setUpdateInfo(persisted.updateInfo)
-      const registration = await navigator.serviceWorker?.getRegistration()
-      if (registration?.waiting) {
-        // 新 SW 已全量落库并 waiting=资源就绪 → 「立即更新」卡恢复
-        phaseRef.current = 'ready'
-        setUpdatePhase('ready')
-        saveUpdateState({ hasUpdate: true, updateInfo: persisted.updateInfo, phase: 'ready' })
-        return
-      }
-      if (persisted.phase === 'downloading' || persisted.phase === 'ready') {
-        // 下载中/就绪但 SW 不在 waiting（重进被杀/极端回收）→ 幂等重入续传，进度条重新挂上
-        void startSilentDownload()
-        return
-      }
-      phaseRef.current = 'failed'
-      setUpdatePhase('failed')
-      saveUpdateState({ hasUpdate: true, updateInfo: persisted.updateInfo, phase: 'failed' })
-    })()
-  }, [startSilentDownload])
-
-  const checkNow = useCallback(async () => {
-    if (checkingRef.current) return false
-    checkingRef.current = true
-    try {
-      return await checkVersion(true)
-    } finally {
-      window.setTimeout(() => { checkingRef.current = false }, 3000)
-    }
-  }, [checkVersion])
-
-  /** P0-306：用户点「立即更新」——仅 ready 相位切通道；其余相位走静默下载流（内部有家庭网门+toast） */
-  const handleUpdate = useCallback(async () => {
-    if (phaseRef.current === 'ready') {
       phaseRef.current = 'idle'
-      setUpdatePhase('idle')
-      clearUpdateState() // P0-318：切通道即清持久态（双保险，版本匹配守卫在恢复段另有兜底）
+      setPhase('idle')
+      return false
+    } finally {
+      window.setTimeout(() => { busyRef.current = false }, 3000)
+    }
+  }, [latest, startManualDownload])
+
+  /** P0-334：版本号行点击总入口（SettingsPage 使用）。
+   *  状态机：idle/checking→查；downloading→忽略（防重入）；ready→确认换版；failed→重试下载 */
+  const handleVersionRowClick = useCallback(async () => {
+    if (phaseRef.current === 'ready' && latest) {
+      const info = latest
+      phaseRef.current = 'idle'
+      setPhase('idle')
+      clearUpdateState() // 切通道即清持久态
       await activateNewVersion()
+      void info
       return
     }
-    void startSilentDownload()
-  }, [startSilentDownload])
+    if (phaseRef.current === 'downloading' || phaseRef.current === 'checking') return
+    await checkVersion()
+  }, [latest, checkVersion])
 
-  return { hasUpdate, updateInfo, handleUpdate, checkNow, updatePhase, updateProgress }
+  // P0-318 件3（P0-334 改造）：重进恢复持久态=只恢复显示相位，绝不自动下载/自动检查（禁自动链）
+  useEffect(() => {
+    const persisted = loadUpdateState()
+    if (!persisted?.updateInfo) return
+    if (persisted.updateInfo.version === __APP_VERSION__) { clearUpdateState(); return }
+    setLatest(persisted.updateInfo)
+    if (persisted.phase === 'ready') {
+      phaseRef.current = 'ready'
+      setPhase('ready') // 资源已全量落库：行内提示「再点一次确认换版」
+      return
+    }
+    // downloading/failed/checking 中断：落 failed 显示态，续下由用户点版本号驱动
+    phaseRef.current = 'failed'
+    setPhase('failed')
+  }, [])
+
+  return { phase, progress, latest, handleVersionRowClick }
 }
