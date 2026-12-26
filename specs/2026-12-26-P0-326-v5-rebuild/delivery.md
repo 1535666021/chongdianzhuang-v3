@@ -19,7 +19,13 @@
 | 7 下拉刷新 | 顶部下拉药丸指示器（下拉/松开刷新/刷新中三态），满程触发=轻震+版本检查；新钩子 usePullToRefresh（事件回调存 ref，re-render 不重复解绑） | `src/shared/hooks/usePullToRefresh.ts`；`src/features/order/pages/OrderList.tsx:102-107,200-211`；实拍 `assets/ptr_after.png` |
 | 7 长按快捷 | 卡面空白区长按 550ms 弹快捷菜单（拨号/导航/复制地址/改约/删除）；QUICK_SKIP_SELECTOR 与既有长按复制热区互斥；滑动超 10px 取消 | `src/features/order/components/OrderCard.tsx:78,171-184,512-528`；实拍 `assets/quickmenu_after.png` |
 
-## 件8 图标设计件（候选 3 版，待甲方挑 1 版）
+## 件8 图标设计件（✅ 已定稿=D，已进包）
+
+- **甲方 12-26 08:30 挑定 D 版（负形极简：白桩侧影+镂空扳手+充电枪）**；矢量稿 `assets/svg-draft/icon-D.svg`
+- 全套尺寸已进 `public/`：icon-72/144/192/512/1024.png（manifest icons 五档齐备，theme_color 归 #2563eb）
+- 启动屏联动：`index.html #cdz-splash` 已内联 D 版白稿 logo（实拍 `splash_final.png` 见 assets）
+- 48px 缩小自验：`assets/svg-draft/render-D-48.png` 可辨
+- 原候选 A/C 及 AI 稿存档于 `assets/svg-draft/`（未进包）
 
 - A 主体叠加：`assets/icon-A-zhutidiejia.png`（桩体+斜扳手+插头）
 - C 房屋+桩：`assets/icon-C-fangwu.png`（上门语义）
@@ -41,7 +47,7 @@
 
 ## 遗留与待甲方
 
-- 件8 等甲方挑版口令 → SVG 全套尺寸 → 进包+启动屏联动。
+- ~~件8 等甲方挑版~~（已收官，见上节）。
 - 真机验收建议：APK 侧沉浸式状态栏与下拉刷新需真机触控走查（浏览器合成事件已验逻辑，真机手感待 324+ 正式包）。
 
 V5施工队一 · 2026-12-26
