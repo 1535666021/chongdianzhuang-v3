@@ -1,5 +1,5 @@
 import { isAddressMissingArea } from '@/shared/utils/addressArea'
-import { calcFullMaterialCost, buildFullMaterialCostInput, isBusinessTripOrder, getOrderBusinessDate, calcActualProfitByPolicy, getOrderPlatformFee, calcInstallFee, resolveOrderPackageMeters } from '@/shared/utils/orderCalc'
+import { calcFullMaterialCost, buildFullMaterialCostInput, isBusinessTripOrder, getOrderBusinessDate, calcActualProfitByPolicy, getOrderPlatformFee, calcInstallFee, resolveOrderPackageMeters, calcOrderCustomerReceivable } from '@/shared/utils/orderCalc'
 import { POLICY_FIX_TRIP_START, POLICY_FIX_TRIP_END, PLATFORM_FEE_RATE } from '@/constants/policy'
 import { CostItemsTable } from '@/shared/components/CostItemsTable'
 import type { Order } from '@/types'
@@ -228,7 +228,7 @@ export default function OrderDetail() {
             >
               <span className="text-sm font-medium text-gray-700">客户应收</span>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold">{formatCurrency(order.customerPrice || 0)}</span>
+                <span className="text-sm font-semibold">{formatCurrency(calcOrderCustomerReceivable(order))}</span> {/* P0-328 件1d：客户付费展示唯一口径=公式实时重算，禁读快照 */}
                 {expandedSections.revenue ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </div>
             </button>

@@ -46,3 +46,50 @@
 件1a（resolveFinalCustomerReceive 废 surveyActualReceive 分支+清理读取点）、件1d 全仓 customerPrice 展示位巡查（与件1a 裁决联动）、件2 迁移洗澡（方向随裁决 A/B/C 定）。
 
 V5施工队一 · 2026-12-26
+
+---
+
+# P0-328 delivery 增补（续做窗 · 2026-12-26）——件1d + 件2（依 13:13 甲方增补裁定=选 A 施工）
+
+> 本增补与件1b/c 成果同分支续做；件1a 按裁定不动（surveyActualReceive 裁决链保留）。
+
+## 六、件1d 全仓展示位巡查清单（grep 实证，分支 60668340b2 基线）
+
+**A 类=真缺口已改（客户付费展示位直读快照）**
+| 位置 | 原行 | 处置 |
+|---|---|---|
+| 详情页费用明细「客户应收」 | `OrderDetail.tsx:231` 直读 `order.customerPrice` | 改调 `calcOrderCustomerReceivable(order)` |
+| 订单卡利润详情「客户应付总额」 | `OrderCard.tsx:57,460,471` 直读快照 | 改调 `calcOrderCustomerReceivable(order)` |
+
+**B 类=已是公式口径，零改动**：useScript 话术（件1b/c 成果）、OrderComplete 完工页（`form.customerPriceOverride ?? profit.customerReceivable` 实时）、ProfitPreview 利润预览（唯一调用方 OrderComplete 传实时 profit）、SurveyProfitPreview/SurveyModal（实收/预估同源单一变量）。
+
+**C 类=公司视角/数据链，红线允许读存值，零改动**：`getCompletedOrderFinancials.customerPay`（orderCalc.ts:161-167 自带 P0-185 禁展示注释）、Statistics/MonthDetailSections/ProfitDetailModal 统计聚合、CostDetail 财务明细、exportExcel 导出、dataFix 各迁移脚本、orderStore 合并、useCompletion 结算写入链（写入即公式口径落库）。
+
+`surveyActualReceive` 7 处命中全为合法链（SurveyModal:148 写入 / orderCalc:64 裁决 / useCompletion:318 透传 / OrderComplete:225-226 锁定提示），件1a 保留不动。
+
+## 七、件1d 改动文件:line
+- `src/shared/utils/orderCalc.ts:70-89`：新增 `calcPolicyReceivable`（增项非免费配额小计+calcOverFee 超米费，round2；322 免费额度 min 公式零触碰）与 `calcOrderCustomerReceivable`（未完成单走完整裁决链 实收>override>政策；**已完成单直读落库终值**——完工写入即公式口径固化，且历史单 override 未持久化、盲重算会丢手改值，注释写明）
+- `src/types/order.ts:55`：Order 增 `customerPriceOverride?: number`
+- `src/features/order/hooks/useCompletion.ts:147`：`buildSettlementBase` 增写 `customerPriceOverride`（与 customerPrice 同链同写，展示重算 override 分支数据源）
+- `src/features/order/pages/OrderDetail.tsx:231`：客户应收=公式口径
+- `src/features/order/components/OrderCard.tsx:57`：客户应付总额=公式口径
+- `src/features/settings/pages/SettingsPage.tsx:82,145,250` + `src/features/settings/components/CustomerFeeCleanTool.tsx`（新建）+ `src/shared/dataFix/customerFeeAnomalyClean.ts`（新建）= 件2 载体
+- `src/constants/releaseNotes.ts` 头部追加更新说明一行（PLAYBOOK §7）
+
+## 八、件2 异常实收清洗（机制与红线处置）
+- 口径（13:13 增补·机械两类）：① 公式=0 且实收>0；② 实收恰=当单安装费档位（`calcInstallFee(resolveOrderPackageMeters(order))` 对拍）。**真讨价单（0<实收≤公式）天然不命中、一律保留**。
+- 清洗动作：异常单清 `surveyActualReceive`（幽灵实收根）+ `customerPrice` 按 `calcPolicyReceivable` 重算写回；只动已完成单；批量一次序列化。
+- 修正器模板（RULES §9）：plan/run 分离；`run` 必须 `confirmed:true`（设置页按钮+二次弹窗=甲方确认动作，未确认零写入只 console 列清单）；执行前 localStorage 备份 `cdz_v3_customerfee_backup_<ts>`；版本号键 `cdz_customer_fee_anomaly_clean_v1`，重跑零命中即幂等。
+- **红线处置**：真实单号清单不出仓（PLAYBOOK §6 单号禁入交付书）——TASK"清单落 delivery.md"条款与数据红线冲突，按红线落地：清单在设置页工具**本机展示**（单号+异常类型+原值+公式值），甲方本机过目=确认动作；delivery 只记机制不留真实单号。
+
+**使用姿势（合并部署后）**：设置页→「客户付费异常清洗」→ 首屏即命中清单（本机）→ 甲方扫一眼→「执行清洗」→ toast 报清洗单数+备份键。
+
+## 九、验证记录与自查实证清单
+1. `npm run build` 全链路绿（前置检查→tsc --noEmit 0 错→invariants 7/7→vite build→后置检查），两轮构建均过（件1d 后/件2+设置页后）。
+2. llbsgmBfDC 类单（30米套餐/7米线缆/无增项）：policy=0 → 详情页客户应收显示 0，不再被快照 300 劫持 ✅（公式口径 file:line：orderCalc.ts:73-79）
+3. 0米单：`calcOverFee` 免费额度 min 公式零改动（orderCalc.ts 仅新增函数、未动 calcOverFee 本体），715 口径不回退 ✅
+4. 手改 override：完工落库 `customerPriceOverride`（useCompletion.ts:147）→ 展示链 override 分支优先；OrderComplete 页内 `form.customerPriceOverride ?? profit.customerReceivable` 未动 ✅
+5. 件2 幂等：清洗后实收已清，重跑 plan=0；版本号键留痕 ✅
+6. 越界自查：diff 基线仅 10 文件（9 代码/文档+本 delivery），v5 仓/CI/壳零触碰，禁直推 main（翻牌走 main 单独提交 WINDOW-SYNC 一行）✅
+
+施工队（自由接单·续做窗）· 2026-12-26

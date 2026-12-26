@@ -51,6 +51,8 @@ export interface Order extends BaseEntity {
   track2?: import('../lib/parser-core').Track2Fields
   actualInstallDate?: string
   customerPrice?: number
+  /** P0-328 件1d：完工落库客户付费手改值（客户付费展示重算裁决链用，与 customerPrice 成对写入） */
+  customerPriceOverride?: number
   serviceFee?: number
   installer?: string
   materials?: OrderMaterialItem[]

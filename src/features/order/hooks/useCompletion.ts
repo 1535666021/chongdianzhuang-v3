@@ -143,6 +143,8 @@ function buildSettlementBase(form: CompletionFormData, profit: ProfitPreview, sa
     platformFee: profit.platformFee,
     actualProfit: profit.actualProfit,
     customerPrice: profit.customerReceivable,
+    // P0-328 件1d：手改客户付费值随单落库——展示重算裁决链 override 分支数据源（与 customerPrice 同链同写）
+    customerPriceOverride: form.customerPriceOverride,
     serviceFee: profit.serviceFee,
     // P0-181：手改特批覆盖留痕（输入框override非空时置真）
     isServiceFeeOverridden: form.serviceFeeOverride !== undefined && String(form.serviceFeeOverride).trim() !== '',
