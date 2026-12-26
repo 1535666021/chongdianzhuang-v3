@@ -9,6 +9,7 @@
 
 > 一行一模块：入口 → 出口 → 铁律/文件。基准 main@1d1e873。
 
+| 业务总纲 | 工单一生八步（导入→归堆→预约→现场→讨价→完工→复制→完单） | RULES.md「业务总纲·工单一生」节=唯一口径（12-26 甲方定版）；顺序不符=打回 | RULES.md 业务总纲 |
 | 功能 | 入口 | 出口（唯一性） | 铁律/文件 |
 |---|---|---|---|
 | 订单展示/操作 | OrderList/OrderDetail/OrderForm/OrderComplete/OrderSurvey 5 页面 | 写回唯一 orderStore.updateOrder/setOrders/importOrders（禁直改 localStorage） | stores/orderStore.ts |
