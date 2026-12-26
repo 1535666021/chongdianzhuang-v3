@@ -37,3 +37,7 @@
 **归档@2026-12-26 11:58（V5核验窗一销号，从主面板移入）**
 
 | P0-327 | 施工队（自由接单自标） | 【甲方10:17真机报障】症状修正10:24:复制功能通但成功无提示(toast链断)——排查序:①Toast组件被326-A样式层覆盖/z-index②成功回调→toast链③clipboard兼容已排除 | TASK.md: specs/2026-12-26-P0-327-app-copy-fix/TASK.md | ✅销号已部署@12-26 11:58（V5核验窗一·甲方11:48口令改派核验：merge d0df96f4242c/run 51892850480(run#1007) success/线上版本号 d0df96f 实测对拍（version.json"version":"d0df96f","buildTime":"2026/12/26 03:52:22"）/验收=三扫全绿[分支扫5文件恰3代码件+lock(四层写链writeText→Clipboard原生→execCommand→400ms重试/usePullToRefresh豁免补button,a/其余9复制点零diff零回退)/文书扫三件齐(根因链三层排除实证:手势→CSS→WebView假成功实锤)/构建扫rc=0 tsc0错bundle含Clipboard×5]/红线全过[324/325/322零触碰/网页端writeText首层不变]【待甲方真机复测：APP端卡片复制姓名/电话粘贴实证=验收终裁以甲方为准，网页端已在线可验】|
+
+**归档@2026-12-26 16:04（V5核验三窗销号，从主面板移入）**
+
+| P0-328 | 核验窗 | 客户付费口径统一：件1b/c✅（原队一）+件1d+件2✅（续做窗交付）——件1d 客户付费展示位全仓统一公式口径；件2 异常实收清洗修正器（plan/run+本机确认门+备份+幂等）。验收条款：件2 实际清洗=甲方设置页「客户付费异常清洗」本机确认执行（清单本机过目，单号不出仓） | 分支task/2026-12-26-P0-328-customer-fee-unify@09460ce5b7｜delivery=specs/2026-12-26-P0-328-customer-fee-unify/delivery.md | ✅销号已部署@12-26 16:04（V5核验三窗：复验全过——diff面10文件与delivery声明逐字吻合（329文书2笔=监理签书笔且与main同文非越界）/件1b/c useScript.ts:29-33公式实时重算+三处快照读全废、:148-157删兜底修0值暗坑/件1d orderCalc:73-88双函数+OrderDetail:231+OrderCard:57,460,471全改公式口径/件1a P0-272裁决链保留/calcOverFee零触碰322口径不回退/件2修正器plan/run分离+confirmed门+备份键+版本号幂等+单号不出仓红线遵守/本地build全链绿tsc0+后置检查过；merge e7fb77b43a→deploy run 51919192841 success→线上version.json实测e7fb77b@16:04:41对拍）【待甲方：部署后设置页本机执行「客户付费异常清洗」=验收动作，清单本机过目】|
