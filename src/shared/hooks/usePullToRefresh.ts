@@ -21,7 +21,7 @@ export function usePullToRefresh(onRefresh: () => void | Promise<void>) {
     const onStart = (e: TouchEvent) => {
       if (window.scrollY > 0) return
       const el = e.target as HTMLElement | null
-      if (el?.closest('.modal-overlay, .app-tabbar, input, textarea')) return
+      if (el?.closest?.('.modal-overlay, .app-tabbar, input, textarea')) return
       startYRef.current = e.touches[0].clientY
     }
     const onMove = (e: TouchEvent) => {
@@ -29,7 +29,7 @@ export function usePullToRefresh(onRefresh: () => void | Promise<void>) {
       const dy = e.touches[0].clientY - startYRef.current
       if (dy > 0 && window.scrollY <= 0) {
         if (dy > 10 && e.cancelable) e.preventDefault() // 接管顶部下拉，禁原生 overscroll 回弹
-        pullRef.current = Math.min(1.2, dy / DISTANCE)
+        pullRef.current = Math.min(1.2, dy / DISTANCE); 
         setPull(pullRef.current)
       } else {
         startYRef.current = null
