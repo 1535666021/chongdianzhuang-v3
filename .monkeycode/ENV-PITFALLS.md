@@ -61,3 +61,7 @@
 - 症状：Contents=Read and write 的 fine-grained 令牌，POST /git/blobs|trees|commits 一律 404 Not Found（GitHub 对无权限点端点的标准伪装），PUT /contents/{path} 与 DELETE 正常（201/200）。
 - 结论：**fine-grained 令牌写仓只走 Contents API（PUT/DELETE contents），git 低层三件套（blob→tree→commit）不开放**；单 commit 打包多文件不可行，按文件各一次 PUT 直达 main（面板翻牌纪律允许）。
 - 另：裸读 version.json/raw 会被读通道缓存返回旧档，对拍必带 cache-buster 查询参数（本窗两次被坑实证）。
+
+## git 直连 GitHub TLS 间歇失败（2026-12-27 核验窗实证·甲方训「你有网，不存在断网」）
+- 现象：`git clone/push` 走 `https://github.com/...` 间歇报 `gnutls_handshake() failed` / `GnuTLS recv error (-110)`（本窗 12-26~27 六次尝试两次成功）；**api.github.com 全通道（Contents/git database/tarball）100% 可靠零失败**——不是断网，是 git 客户端 TLS 链路不稳。
+- 定式：git 直连一挂**立即**切 API 链，禁把 TLS 故障当拖延理由报（禁以「无网/网络抖动」开场——直连失败≠无网，姿势=令牌走 API）；构建取码用 tarball + `git init` 补假 HEAD 或显式注入 VITE_APP_VERSION。
