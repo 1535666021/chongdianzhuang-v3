@@ -20,11 +20,3 @@ export function ShimmerSkeleton({
   return <div className={`shimmer-skeleton-container ${className}`}>{items}</div>
 }
 
-export function ShimmerLine({ width = '100%', className = '' }: { width?: string; className?: string }) {
-  return (
-    <div
-      className={`shimmer-skeleton-line ${className}`}
-      style={{ width }}
-    />
-  )
-}

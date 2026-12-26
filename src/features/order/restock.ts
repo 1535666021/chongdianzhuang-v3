@@ -3,8 +3,6 @@ import { isDeletedOrder } from './utils/recycleBin'
 import { isWanbangGeelyOrder } from '@/constants/addonPrice_wanbang_geely'
 import { DEFAULT_GEELY_POWER_KW } from '@/constants/brands'
 
-export type RestockStatus = 'needed' | 'done'
-
 const INSTALL_TYPES = new Set(['带桩上门', '仅安装'])
 // P0-298：自备桩排除信号词（甲方 12-20 真机两单：备注"40米自备桩"/"桩在客户家"不该进补桩发货清单）
 const SELF_SUPPLIED_PILE_KEYWORDS = ['自备桩', '桩在客户家', '客户自备']

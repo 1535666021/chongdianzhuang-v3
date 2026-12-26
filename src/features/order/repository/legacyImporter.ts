@@ -265,26 +265,3 @@ export function parseV7Backup(jsonText: string): {
   return { success, failed, summary, materialUsage }
 }
 
-/** 去重导入：按id去重，已存在的跳过 */
-export function mergeOrders(existing: Order[], incoming: Order[]): {
-  merged: Order[]
-  added: number
-  skipped: number
-} {
-  const existingIds = new Set(existing.map((o) => o.id))
-  const merged = [...existing]
-  let added = 0
-  let skipped = 0
-
-  for (const order of incoming) {
-    if (existingIds.has(order.id)) {
-      skipped++
-    } else {
-      merged.push(order)
-      existingIds.add(order.id)
-      added++
-    }
-  }
-
-  return { merged, added, skipped }
-}

@@ -28,17 +28,6 @@ export const STATUS_COLORS: Record<OrderStatus, string> = {
   '回收站': '#6b7280',
 }
 
-export const REGION_LABELS: Record<Region, string> = {
-  '巢湖': '巢湖',
-  '合肥': '合肥',
-  '芜湖': '芜湖',
-  '马鞍山': '马鞍山',
-  '滁州': '滁州',
-  '宣城': '宣城',
-  '安庆': '安庆',
-  '其他': '其他',
-}
-
 // 状态背景色映射（用于标签圆角背景）
 export const STATUS_BG_COLORS: Record<OrderStatus, string> = {
   '待办': '#fef3c7',

@@ -6,12 +6,6 @@ export interface BrandConfig {
   powerBreakers?: Record<string, string>
 }
 
-export const BREAKER_NAMES: Record<string, string> = {
-  'C25': '漏保C25',
-  'C40': '漏保C40',
-  'C40A': '漏保C40A',
-}
-
 export const BRAND_MAP: Record<string, string> = {
   '长城欧拉': '长城欧拉', '长城坦克': '长城坦克', '长城皮卡': '长城皮卡',
   '鸿蒙智行': '鸿蒙智行', '广汽埃安': '广汽埃安', '特来电': '特来电', '比亚迪': '比亚迪', '特斯拉': '特斯拉', '零跑': '零跑', '埃安': '埃安',

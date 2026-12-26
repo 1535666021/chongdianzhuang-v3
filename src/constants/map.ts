@@ -4,8 +4,6 @@
  * 仓库中只用占位符，禁止提交真实Key
  */
 
-export const AMAP_KEY_PLACEHOLDER = 'YOUR_AMAP_KEY'
-
 export const AMAP_DEFAULT_ZOOM = 15
 
 export const AMAP_DEFAULT_CENTER = {

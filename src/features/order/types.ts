@@ -6,8 +6,3 @@ export interface OrderCardProps {
   onDelete: (id: string) => void
   onComplete: (id: string) => void
 }
-
-export interface OrderListProps {
-  orders: Order[]
-  filter: any
-}

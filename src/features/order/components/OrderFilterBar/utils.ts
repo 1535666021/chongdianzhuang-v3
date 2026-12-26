@@ -13,8 +13,6 @@ export const SORT_OPTIONS = [
   { value: 'customerName', label: '按客户姓名' },
 ] as const
 
-export type SortBy = (typeof SORT_OPTIONS)[number]['value']
-
 /**
  * 分组标签（P0-095 语义修正）：
  * time 模式取月份标签（完工>预约>创建），不再错取 region 字段；
