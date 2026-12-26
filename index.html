@@ -3,28 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#3b82f6" />
+    <!-- P0-326 件1-3 沉浸式状态栏：viewport-fit=cover 让页面顶到刘海；状态栏文字随主题变浅 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#2563eb" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="充电桩订单助手" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>充电桩订单助手</title>
     <!-- P0-294 启动骨架屏：纯内联零外链，JS 就绪前立即可见，杜绝空腹白屏 -->
+    <!-- P0-326 件1-2 启动屏品牌化（V5施工队一）：品牌蓝底+白字标替换灰底转圈；件8 图标甲方定稿后把 cdz-splash-logo 换成内联 SVG 图形标 -->
     <style>
-      #cdz-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f9fafb;font-family:system-ui,-apple-system,sans-serif;z-index:9999}
-      #cdz-splash .cdz-splash-logo{font-size:20px;font-weight:700;color:#1f2937;margin-bottom:20px}
-      #cdz-splash .cdz-splash-spinner{width:36px;height:36px;border:4px solid #dbeafe;border-top-color:#3b82f6;border-radius:50%;animation:cdz-splash-spin 0.9s linear infinite;margin-bottom:16px}
-      #cdz-splash .cdz-splash-text{font-size:13px;color:#6b7280}
-      @keyframes cdz-splash-spin{to{transform:rotate(360deg)}}
+      #cdz-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#2563eb 0%,#1d4ed8 100%);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;z-index:9999;padding-top:env(safe-area-inset-top,0px)}
+      #cdz-splash .cdz-splash-logo{font-size:22px;font-weight:700;color:#fff;letter-spacing:0.02em}
+      #cdz-splash .cdz-splash-sub{font-size:12px;color:rgba(255,255,255,0.72);margin-top:10px;letter-spacing:0.4em;text-indent:0.4em}
+      #cdz-splash .cdz-splash-bar{width:96px;height:3px;border-radius:999px;background:rgba(255,255,255,0.22);margin-top:36px;overflow:hidden;position:relative}
+      #cdz-splash .cdz-splash-bar::after{content:'';position:absolute;left:0;top:0;bottom:0;width:40%;border-radius:999px;background:#fff;animation:cdz-splash-slide 1.1s ease-in-out infinite}
+      @keyframes cdz-splash-slide{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
     </style>
   </head>
   <body>
     <div id="root">
       <div id="cdz-splash">
-        <div class="cdz-splash-spinner"></div>
         <div class="cdz-splash-logo">充电桩订单助手</div>
-        <div class="cdz-splash-text">正在启动…</div>
+        <div class="cdz-splash-sub">上门安装服务</div>
+        <div class="cdz-splash-bar"></div>
       </div>
     </div>
     <!-- P0-317 第六节C：chunk-load 自愈 guard（最后一道网）——捕获阶段 error 监听兜静态主包/资源 404：splash 卡死直接救，自动 reload 一次（sessionStorage 防循环） -->
