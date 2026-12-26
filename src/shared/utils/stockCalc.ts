@@ -75,11 +75,6 @@ export function resolveStockEntry(name: string, opts: ResolveOptions = {}): Mate
 }
 
 /** 余量显示用：纯查库存（不新建条目） */
-export function getStockByName(name: string): number {
-  const entry = resolveStockEntry(name, { create: false })
-  if (!entry) return 0
-  return useInventoryStore.getState().getStock(entry.id)
-}
 
 /** 缺口预估（完工确认弹窗用，只读） */
 export function previewShortfall(name: string, needQty: number): number {

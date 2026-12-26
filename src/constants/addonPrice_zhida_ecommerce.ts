@@ -65,5 +65,4 @@ const ZHIDA_ECOMMERCE_MATERIALS_BASE: Material[] = ZHIDA_ECOMMERCE_BASE.map((ite
   }
 })
 
-export const ZHIDA_ECOMMERCE_ADDON_PRICES: AddonPriceItem[] = liveAddonPrices(ZHIDA_ECOMMERCE_BASE)
 export const ZHIDA_ECOMMERCE_ADDON_MATERIALS: Material[] = liveAddonPrices(ZHIDA_ECOMMERCE_MATERIALS_BASE) as unknown as Material[]

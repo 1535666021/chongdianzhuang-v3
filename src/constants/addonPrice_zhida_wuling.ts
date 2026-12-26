@@ -72,5 +72,4 @@ const ZHIDA_WULING_MATERIALS_BASE: Material[] = ZHIDA_WULING_BASE.map((item) => 
 })
 
 // P0-177-B：价表并轨——硬编码为初始数据，materialStore同名录入优先（存储单一口径，设置页改价即时生效）
-export const ZHIDA_WULING_ADDON_PRICES: AddonPriceItem[] = liveAddonPrices(ZHIDA_WULING_BASE)
 export const ZHIDA_WULING_ADDON_MATERIALS: Material[] = liveAddonPrices(ZHIDA_WULING_MATERIALS_BASE) as unknown as Material[]

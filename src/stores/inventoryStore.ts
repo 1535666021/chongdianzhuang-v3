@@ -12,7 +12,6 @@ interface InventoryState {
   inventory: Record<string, InventoryItem>
   records: StockRecord[]
   getStock: (materialId: string) => number
-  getMinStock: (materialId: string) => number
   setMinStock: (materialId: string, min: number) => void
   stockIn: (materialId: string, name: string, quantity: number, notes?: string) => void
   stockOut: (materialId: string, name: string, quantity: number, notes?: string) => void
@@ -43,9 +42,6 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
     return get().inventory[materialId]?.currentStock ?? 0
   },
 
-  getMinStock: (materialId) => {
-    return get().inventory[materialId]?.minStock ?? 0
-  },
 
   setMinStock: (materialId, min) => {
     const inv = { ...get().inventory }

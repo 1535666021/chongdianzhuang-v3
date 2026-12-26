@@ -60,18 +60,6 @@ export function writeAppointment(orderId: string, input: AppointmentWriteInput):
   return { ok: true }
 }
 
-/** 清空预约 = 显式取消语义：状态回待办 + 清全部预约字段 */
-export function cancelAppointment(orderId: string): void {
-  useOrderStore.getState().updateOrder(orderId, {
-    status: '待办',
-    appointmentFrom: undefined,
-    appointmentTo: undefined,
-    appointmentDate: undefined,
-    appointmentTime: undefined,
-    appointmentPeriod: undefined,
-    appointmentNote: undefined,
-  })
-}
 
 /**
  * 导入路径唯一预约规范化口（原 P0-159 规则）。

@@ -43,14 +43,6 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0
 }
 
-// ---- 表解析 ----
-export function sheetRows(buf: ArrayBuffer): { rows: RawRow[]; warnings: string[] } {
-  const wb = XLSX.read(buf, { type: 'array', cellDates: false })
-  const ws = wb.Sheets[wb.SheetNames[0]]
-  if (!ws) return { rows: [], warnings: ['空表'] }
-  const rows = XLSX.utils.sheet_to_json<RawRow>(ws, { defval: '', raw: true })
-  return { rows, warnings: [] }
-}
 
 function pick(row: RawRow, keys: string[]): unknown {
   for (const k of Object.keys(row)) {
@@ -124,26 +116,6 @@ export function buildAcctRecord(row: RawRow): AcctRecord {
   }
 }
 
-export function buildSysRecord(row: RawRow): SysRecord {
-  return {
-    side: 'sys',
-    date: excelDateToISO(pick(row, ['日期'])),
-    orderNo: String(pick(row, ['单号', '订单号']) ?? '').trim(),
-    name: normalizeName(pick(row, ['姓名'])),
-    phone: normalizePhone(pick(row, ['电话', '手机'])),
-    address: normalizeAddress(pick(row, ['地址'])),
-    brand: String(pick(row, ['品牌']) ?? '').trim(),
-    installFee: num(pick(row, ['安装费'])),
-    meters: num(pick(row, ['米数'])),
-    customerFee: num(pick(row, ['客户收费'])),
-    detail: parseDetail(pick(row, ['收费明细'])),
-    status: String(pick(row, ['状态']) ?? '').trim(),
-    finishDate: excelDateToISO(pick(row, ['完工日期'])),
-    cablePrice: num(pick(row, ['电缆单价', '单价'])),
-    units: num(pick(row, ['台数'])) || 1,
-    raw: row,
-  }
-}
 
 // P0-257-R1：系统侧免导入直读——Order 直映 SysRecord，默认当月可按月过滤
 export interface OrderLike {

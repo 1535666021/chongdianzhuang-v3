@@ -2,11 +2,6 @@ import { create } from 'zustand'
 import { DEFAULT_ENGINEER, STORAGE_KEY_PREFIX } from '@/constants/common'
 import { LocalStorageAdapter } from '@/shared/storage'
 
-export interface PlatformFeeConfig {
-  platform: string
-  rate: number
-}
-
 export interface FormPreset {
   parkingPosition: string
   distributionRoom: string
@@ -35,8 +30,6 @@ interface PersistedSettings {
   engineerPhone: string
   engineerAddress: string
   costPriceOverrides: Record<string, number>
-  addonPriceOverrides: Record<string, number>
-  packageConfig: { name: string; meterLength: number; basePrice: number }[]
   formPresets: FormPreset
   brandTemplates: Record<string, string>
   watermark: WatermarkConfig
@@ -47,9 +40,7 @@ interface PersistedSettings {
 interface SettingsState extends PersistedSettings {
   setEngineer: (name: string, phone: string, address?: string) => void
   setCostPrice: (materialId: string, price: number) => void
-  setAddonPrice: (materialId: string, price: number) => void
   getCostPrice: (materialId: string, defaultPrice: number) => number
-  getAddonPrice: (materialId: string, defaultPrice: number) => number
   setFormPresets: (presets: Partial<FormPreset>) => void
   setBrandTemplate: (brand: string, template: string) => void
   setWatermark: (config: Partial<WatermarkConfig>) => void
@@ -115,8 +106,6 @@ const defaults: PersistedSettings = {
   engineerPhone: DEFAULT_ENGINEER.phone,
   engineerAddress: '',
   costPriceOverrides: {},
-  addonPriceOverrides: {},
-  packageConfig: [],
   formPresets: { ...defaultFormPresets },
   brandTemplates: {},
   watermark: { text: '', enabled: false },
@@ -159,17 +148,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set(next)
     persist(next)
   },
-  setAddonPrice: (materialId, price) => {
-    const overrides = { ...get().addonPriceOverrides, [materialId]: price }
-    const next = { ...get(), addonPriceOverrides: overrides }
-    set(next)
-    persist(next)
-  },
   getCostPrice: (materialId, defaultPrice) => {
     return get().costPriceOverrides[materialId] ?? defaultPrice
-  },
-  getAddonPrice: (materialId, defaultPrice) => {
-    return get().addonPriceOverrides[materialId] ?? defaultPrice
   },
   
   setFormPresets: (presets) => {

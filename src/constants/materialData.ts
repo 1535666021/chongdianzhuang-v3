@@ -38,11 +38,6 @@ export const addonMaterialsData: Material[] = [
   addonMaterials_batch14
 ].flat()
 
-export const allMaterialsData: Material[] = [
-  ...costMaterials,
-  ...addonMaterialsData
-]
-
 export const brandList = [
   '万帮吉利', '万帮星星充电', '上汽通用', '五菱', '公牛', '奇瑞iCAR', '小米',
   '广汽丰田', '比亚迪', '特来电', '空灵吉利', '空灵零跑',
