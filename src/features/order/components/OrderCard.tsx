@@ -13,6 +13,7 @@ import { Calendar, MapPin, Phone, User, ClipboardList, Check, CheckCircle, Chevr
 import { isGeelyBrand, calcActualProfitByPolicy, calcFullMaterialCost, buildFullMaterialCostInput, getOrderServiceFee, resolveDoneDate, resolveCompleteTime } from '@/shared/utils/orderCalc'
 import { getPlatformLabel } from '@/constants/platforms'
 import { toast } from '@/shared/hooks/useToast'
+import { Clipboard } from '@capacitor/clipboard' // P0-327：原生剪贴板兜底（Android WebView writeText 假成功/ROM 拒签场景）
 import SwipeActionRow from './SwipeActionRow'
 import { getAppointmentCountdown } from '@/features/appointment/repository'
 import { useAppointment } from '@/features/appointment/hooks/useAppointment'
@@ -94,7 +95,8 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   const copyToClipboard = useCallback(async (text: string | undefined, successMessage: string) => {
     if (!text) return
     const write = async (): Promise<boolean> => {
-      try { await navigator.clipboard.writeText(text); return true } catch { return false }
+      try { await navigator.clipboard.writeText(text); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→继续落原生插件 */ }
+      try { await Clipboard.write({ string: text }); return true } catch { return false }
     }
     const legacy = (): boolean => {
       try {
