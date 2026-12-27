@@ -65,3 +65,8 @@
 ## git 直连 GitHub TLS 间歇失败（2026-12-27 核验窗实证·甲方训「你有网，不存在断网」）
 - 现象：`git clone/push` 走 `https://github.com/...` 间歇报 `gnutls_handshake() failed` / `GnuTLS recv error (-110)`（本窗 12-26~27 六次尝试两次成功）；**api.github.com 全通道（Contents/git database/tarball）100% 可靠零失败**——不是断网，是 git 客户端 TLS 链路不稳。
 - 定式：git 直连一挂**立即**切 API 链，禁把 TLS 故障当拖延理由报（禁以「无网/网络抖动」开场——直连失败≠无网，姿势=令牌走 API）；构建取码用 tarball + `git init` 补假 HEAD 或显式注入 VITE_APP_VERSION。
+
+## 环境坑·CI for 循环吞错显绿（2026-12-27 P0-335 施工窗实证）
+- 症状：v5 build-apk.yml debug/release 打包步 `for i in 1 2 3; do ./gradlew ... && break; ...; done` 循环后无产物校验，三跑全败 workflow 仍显示绿，排障烧三轮 CI。
+- 修复：循环后加 `[ -f <apk路径> ] || exit 1` 兜底（working-directory 下用相对路径），@v5 commit f7d2460cd0af。
+- 教训：shell 重试循环必须配"循环后产物断言"，重试≠成功；判绿先看产物存在性。
