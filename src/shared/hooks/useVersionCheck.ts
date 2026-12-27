@@ -185,7 +185,6 @@ export function useVersionCheck() {
       setPhase(ok ? 'ready' : 'failed')
       saveUpdateState({ hasUpdate: true, updateInfo: info, phase: ok ? 'ready' : 'failed' })
       if (!ok) useUIStore.getState().showToast('新版本下载失败，点版本号重试', 'error')
-    else useUIStore.getState().showToast(`新版本 v${info.version} 已下载完成，点版本号确认换版`, 'success')
       else useUIStore.getState().showToast(`新版本 v${info.version} 已下载完成，点版本号确认换版`, 'success')
       return
     }
