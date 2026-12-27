@@ -9,8 +9,9 @@ const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
 // 直令修（甲方12-27）：壳内检查必须打线上源——same-origin 在 APP 里=内置包自己比自己=永远「已最新」。
 // 运行时按桥判定（gh-pages 载荷 __APP_SHELL__=false，桥由壳注入，跨换版恒在）
 const REMOTE_VERSION_URL = 'https://1535666021.github.io/chongdianzhuang-v3/version.json'
-// P0-297：境外仓库弱网挂起兜底——版本检查 3s / SW update 5s，超时快速失败不裸等
-const VERSION_CHECK_TIMEOUT = 3000
+// P0-297：境外仓库弱网挂起兜底——SW update 5s 快速失败不裸等。
+// 版本检查超时甲方12-27 17:47令：3s→30s——实测检查耗时远超 3 秒（弱网），超时失败被 UI 误报成「已最新」；30 秒内必给真结果，30 秒后再答
+const VERSION_CHECK_TIMEOUT = 30000
 const SW_UPDATE_TIMEOUT = 5000
 
 // P0-334：手动链相位（行内进度/确认换版唯一依据；306 自动相位机已随自动链拆除）
@@ -184,6 +185,8 @@ export function useVersionCheck() {
       setPhase(ok ? 'ready' : 'failed')
       saveUpdateState({ hasUpdate: true, updateInfo: info, phase: ok ? 'ready' : 'failed' })
       if (!ok) useUIStore.getState().showToast('新版本下载失败，点版本号重试', 'error')
+    else useUIStore.getState().showToast(`新版本 v${info.version} 已下载完成，点版本号确认换版`, 'success')
+      else useUIStore.getState().showToast(`新版本 v${info.version} 已下载完成，点版本号确认换版`, 'success')
       return
     }
     if (phaseRef.current === 'downloading') return
@@ -201,6 +204,7 @@ export function useVersionCheck() {
     setPhase(ok ? 'ready' : 'failed')
     saveUpdateState({ hasUpdate: true, updateInfo: info, phase: ok ? 'ready' : 'failed' })
     if (!ok) useUIStore.getState().showToast('新版本下载失败，点版本号重试', 'error')
+    else useUIStore.getState().showToast(`新版本 v${info.version} 已下载完成，点版本号确认换版`, 'success')
   }, [])
 
   /** P0-334：手动检查（唯一检查触发源——用户点版本号）。
