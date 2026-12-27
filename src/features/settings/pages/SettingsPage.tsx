@@ -1,7 +1,8 @@
 import { useAddressAreaStore } from '@/stores/addressAreaStore'
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
-import { useVersionCheck } from '@/shared/hooks/useVersionCheck' // P0-334：版本号行手动链句柄类型源
+import { useVersionCheck } from '@/shared/hooks/useVersionCheck'
+import { getShellUpdaterBridge } from '@/shared/shell/updaterBridge' // P0-334：版本号行手动链句柄类型源
 import {
   Settings,
   Upload,
@@ -36,7 +37,6 @@ import {
   Scale,
 } from 'lucide-react'
 import { APP_NAME, APP_VERSION, APP_BUILD_TIME } from '@/constants/common'
-import { runBrandBackfillManual } from '@/shared/dataFix/backfillBrand'
 import { useSettingsStore } from '@/stores/settingsStore'
 import CostSheetManager from '../components/CostSheetManager'
 import ExtraItemManager from '../components/ExtraItemManager'
@@ -254,6 +254,10 @@ export default function SettingsPage() {
       case 'about':
         return (
           <div className="p-4 text-center space-y-2">
+            {/* 甲方12-27直令：APP徽标仅壳内显示——桥由壳注入=真APP；网页版无桥自动隐藏，便于截图一眼分辨运行端 */}
+            {getShellUpdaterBridge() && (
+              <span className="inline-block px-3 py-1 rounded-full bg-green-600 text-white text-xs font-bold tracking-widest">APP · 壳内运行</span>
+            )}
             <div className="w-16 h-16 rounded-2xl bg-blue-500 flex items-center justify-center mx-auto mb-3">
               <Settings size={28} className="text-white" />
             </div>
@@ -272,8 +276,6 @@ export default function SettingsPage() {
                       : `版本 v${APP_VERSION}`}
             </button>
             {APP_BUILD_TIME && <p className="text-xs text-gray-400">构建时间：{APP_BUILD_TIME}</p>}
-            {/* P0-102：品牌数据修正手动入口（可重复执行，幂等） */}
-            <button type="button" onClick={() => runBrandBackfillManual()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>品牌数据修正</button>
             <p className="text-xs text-gray-400 mt-4">专为充电桩安装工打造</p>
           </div>
         )
