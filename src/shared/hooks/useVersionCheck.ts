@@ -6,6 +6,9 @@ import { getShellUpdaterBridge } from '@/shared/shell/updaterBridge' // P0-335�
 // P0-334：手动链持久化 key（P0-318 件2 口径续态保留——下载中断重进恢复相位显示，续下由用户点击驱动，禁自动）
 const UPDATE_STATE_KEY = 'cdz_update_state_v1'
 const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
+// 直令修（甲方12-27）：壳内检查必须打线上源——same-origin 在 APP 里=内置包自己比自己=永远「已最新」。
+// 运行时按桥判定（gh-pages 载荷 __APP_SHELL__=false，桥由壳注入，跨换版恒在）
+const REMOTE_VERSION_URL = 'https://1535666021.github.io/chongdianzhuang-v3/version.json'
 // P0-297：境外仓库弱网挂起兜底——版本检查 3s / SW update 5s，超时快速失败不裸等
 const VERSION_CHECK_TIMEOUT = 3000
 const SW_UPDATE_TIMEOUT = 5000
@@ -124,7 +127,7 @@ export async function runSilentDownloadBody(onProgress?: (done: number, total: n
 async function activateNewVersion(): Promise<void> {
   const reload = () => window.location.reload()
   // P0-335：壳内经桥原子换版（壳完成重启语义）；无桥=普通重载兜底
-  if (__APP_SHELL__) {
+  if (__APP_SHELL__ || getShellUpdaterBridge()) {
     const bridge = getShellUpdaterBridge()
     if (bridge) { await bridge.apply().catch(() => reload()); return }
     return reload()
@@ -159,7 +162,7 @@ export function useVersionCheck() {
   /** P0-334：手动下载（唯一下载触发源——用户点版本号；蜂窝即下不加网门=用户主动授权）。
    *  __APP_SHELL__ 壳内无 SW，结构性不可达：如实提示（壳内就地换版=capacitor 插件级+v5 线二期，见 delivery） */
   const startManualDownload = useCallback(async (info: { version: string; notes: string[] }) => {
-    if (__APP_SHELL__) {
+    if (__APP_SHELL__ || getShellUpdaterBridge()) {
       // P0-335：壳内完整手动链——经壳桥下载（原生通道，WebView 无 SW 的结构性补链）；
       // 无桥（旧壳/dev）=降级诚实提示，不虚报功能（334 口径保留）
       const bridge = getShellUpdaterBridge()
@@ -214,7 +217,8 @@ export function useVersionCheck() {
         useUIStore.getState().showToast('网络不可用，联网后点版本号重试', 'info')
         return false
       }
-      const response = await fetchWithTimeout(`${VERSION_URL}?t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
+      const checkUrl = getShellUpdaterBridge() ? REMOTE_VERSION_URL : VERSION_URL
+      const response = await fetchWithTimeout(`${checkUrl}?t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
       if (!response.ok) throw new Error('bad response')
       const { version, notes } = await response.json() as { version?: string; notes?: string[] }
       const hasNewVersion = Boolean(version && version !== __APP_VERSION__)
