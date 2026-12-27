@@ -4,14 +4,12 @@ import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useVersionCheck } from '@/shared/hooks/useVersionCheck'
 import { getShellUpdaterBridge } from '@/shared/shell/updaterBridge' // P0-334：版本号行手动链句柄类型源
 import {
-  Settings,
   Upload,
   DollarSign,
   Package,
   User,
   Sliders,
   RotateCcw,
-  Info,
   ChevronRight,
   ChevronDown,
   ClipboardList,
@@ -72,7 +70,6 @@ type SettingSection =
   | 'platform'
   | 'backup'
   | 'reset'
-  | 'about'
   | 'presets'
   | 'brand'
   | 'watermark'
@@ -169,7 +166,6 @@ export default function SettingsPage() {
     { id: 'areaHints' as const, label: '小区区划', icon: MapPin, desc: '系统自动学习小区→区映射，可纠错（不要求录入）' },
     { id: 'haptics' as const, label: '触感反馈', icon: Vibrate, desc: '复制/删除/预约成功轻震' },
     { id: 'reset' as const, label: '恢复出厂设置', icon: RotateCcw, desc: '清空所有本地数据' },
-    { id: 'about' as const, label: '关于', icon: Info, desc: `${APP_NAME} v${APP_VERSION}` },
   ] as const
 
   const handleItemClick = (id: SettingSection) => {
@@ -251,34 +247,6 @@ export default function SettingsPage() {
         return <CustomerFeeCleanTool />
       case 'reset':
         return <RestoreFactory />
-      case 'about':
-        return (
-          <div className="p-4 text-center space-y-2">
-            {/* 甲方12-27直令：APP徽标仅壳内显示——桥由壳注入=真APP；网页版无桥自动隐藏，便于截图一眼分辨运行端 */}
-            {getShellUpdaterBridge() && (
-              <span className="inline-block px-3 py-1 rounded-full bg-green-600 text-white text-xs font-bold tracking-widest">APP · 壳内运行</span>
-            )}
-            <div className="w-16 h-16 rounded-2xl bg-blue-500 flex items-center justify-center mx-auto mb-3">
-              <Settings size={28} className="text-white" />
-            </div>
-            <h3 className="text-lg font-bold text-gray-800">{APP_NAME}</h3>
-            {/* P0-334：版本号行=唯一更新入口（禁新增行/禁移位/文案样式零变化原则内行内态显示） */}
-            <button type="button" onClick={() => void (async () => { if (!(await versionCheck.handleVersionRowClick())) toast.success('当前已是最新版本') })()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
-              {versionCheck.phase === 'checking' ? '检查中...'
-                : versionCheck.phase === 'downloading'
-                  ? (versionCheck.progress && versionCheck.progress.total > 0
-                    ? `下载中 ${Math.round((versionCheck.progress.done / versionCheck.progress.total) * 100)}% (${versionCheck.progress.done}/${versionCheck.progress.total})`
-                    : (versionCheck.latest ? `发现新版本 v${versionCheck.latest.version}，下载中...` : '下载中...'))
-                  : versionCheck.phase === 'ready'
-                    ? `v${versionCheck.latest?.version} 已就绪，再点一次确认换版`
-                    : versionCheck.phase === 'failed'
-                      ? '下载失败，点重试'
-                      : `版本 v${APP_VERSION}`}
-            </button>
-            {APP_BUILD_TIME && <p className="text-xs text-gray-400">构建时间：{APP_BUILD_TIME}</p>}
-            <p className="text-xs text-gray-400 mt-4">专为充电桩安装工打造</p>
-          </div>
-        )
       default:
         return null
     }
@@ -344,6 +312,27 @@ export default function SettingsPage() {
             </div>
           )
         })}
+      </div>
+
+      {/* 甲方12-27直令：「关于」卡片拆除——版本号行+绿色徽标移至设置页最底部；徽标仅壳内显示（网页版无桥自动隐藏） */}
+      <div className="px-4 pt-6 pb-4 text-center space-y-2">
+        {getShellUpdaterBridge() && (
+          <span className="inline-block px-3 py-1 rounded-full bg-green-600 text-white text-xs font-bold tracking-widest">APP · 壳内运行</span>
+        )}
+        {/* P0-334：版本号行=唯一更新入口（行内态：检查中... / 下载中 X% (done/total) / 已就绪再点确认 / 下载失败点重试） */}
+        <button type="button" onClick={() => void (async () => { if (!(await versionCheck.handleVersionRowClick())) toast.success('当前已是最新版本') })()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
+          {versionCheck.phase === 'checking' ? '检查中...'
+            : versionCheck.phase === 'downloading'
+              ? (versionCheck.progress && versionCheck.progress.total > 0
+                ? `下载中 ${Math.round((versionCheck.progress.done / versionCheck.progress.total) * 100)}% (${versionCheck.progress.done}/${versionCheck.progress.total})`
+                : (versionCheck.latest ? `发现新版本 v${versionCheck.latest.version}，下载中...` : '下载中...'))
+              : versionCheck.phase === 'ready'
+                ? `v${versionCheck.latest?.version} 已就绪，再点一次确认换版`
+                : versionCheck.phase === 'failed'
+                  ? '下载失败，点重试'
+                  : `版本 v${APP_VERSION}`}
+        </button>
+        {APP_BUILD_TIME && <p className="text-xs text-gray-400">构建时间：{APP_BUILD_TIME}</p>}
       </div>
     </div>
   )
