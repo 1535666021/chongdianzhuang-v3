@@ -19,7 +19,6 @@ import { useToast, ToastContainer, toast } from '@/shared/hooks/useToast'
 import { backfillCompanyByDoneDate, cleanExpectPowerPollution, healMissingAppointments, purgeLegacyAppointmentDates } from '@/features/appointment/repository'
 import { addKnownPlatform, getKnownPlatforms } from '@/shared/storage/platformStorage'
 import { migrateData, migratePowerKw } from '@/shared/storage/dataMigration'
-import { runBrandBackfillOnce } from '@/shared/dataFix/backfillBrand'
 import { runAppointmentRangeMigration } from '@/shared/dataFix/migrateAppointmentRange'
 import { runBreakerRowSelfCheck } from '@/shared/dataFix/breakerRowSelfCheckFix'
 import BottomTabBar from '@/shared/components/BottomTabBar'
@@ -40,7 +39,6 @@ async function runStartupMaintenance() {
     ['cleanExpectPowerPollution', () => { const r = cleanExpectPowerPollution(); if (r.hits.length) console.log(`[启动修复] P0-315 清除 ${r.hits.length} 条功率假预约`, r.hits) }], // P0-315：expect 功率假预约清洗（紧随 R1 清洗段；幂等）
     ['backfillCompanyByDoneDate', () => { backfillCompanyByDoneDate() }], // P0-230-R2 重做：京东平台存量单按完工日三段回填（10/1-11/2→到每家、<10/1→本杨、≥11/3 不动），挂于清洗之后
     ['healMissingAppointments', () => healMissingAppointments()], // P0-160 存量自愈（原 main.tsx 顶层，并入统一入口）
-    ['runBrandBackfillOnce', () => runBrandBackfillOnce()], // P0-102
     ['runAppointmentRangeMigration', () => runAppointmentRangeMigration()], // P0-142-R3
     ['repairGroupNoticeNames', () => { orderRepairRepository.repairGroupNoticeNames() }], // P0-123
     ['repairMistakenBrands', () => { orderRepairRepository.repairMistakenBrands() }], // P0-136
