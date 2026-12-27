@@ -217,18 +217,17 @@ export function useVersionCheck() {
 
   /** P0-334：版本号行点击总入口（SettingsPage 使用）。
    *  状态机：idle/checking→查；downloading→忽略（防重入）；ready→确认换版；failed→重试下载 */
-  const handleVersionRowClick = useCallback(async () => {
+  /** P0-334：返回值=本次点击是否发现新版（SettingsPage 据此发「已是最新」toast——useToast 系统通道） */
+  const handleVersionRowClick = useCallback(async (): Promise<boolean> => {
     if (phaseRef.current === 'ready' && latest) {
-      const info = latest
       phaseRef.current = 'idle'
       setPhase('idle')
       clearUpdateState() // 切通道即清持久态
       await activateNewVersion()
-      void info
-      return
+      return true
     }
-    if (phaseRef.current === 'downloading' || phaseRef.current === 'checking') return
-    await checkVersion()
+    if (phaseRef.current === 'downloading' || phaseRef.current === 'checking') return true
+    return await checkVersion()
   }, [latest, checkVersion])
 
   // P0-318 件3（P0-334 改造）：重进恢复持久态=只恢复显示相位，绝不自动下载/自动检查（禁自动链）

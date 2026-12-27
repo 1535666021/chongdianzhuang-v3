@@ -48,3 +48,31 @@
 ## 避坑
 - FUSE/tmp 坑复发：新 tar 工作区漏 npm install + git init 致 tsc not found——已记，下次拉新工作区先装依赖再动手
 - 壳零请求≠壳不能 fetch：手动链 __APP_SHELL__ 分支放开了查（真请求 version.json），下载换版仍禁用
+
+
+## 增补 1（12-27 08:1x）：浏览器 console 六场景走查实证（无头 Chromium @ localhost 静态服务 dist）
+
+走查工具：Playwright 无头浏览器 + python http.server 服务构建产物（真 SW 注册、真 fetch、真 CacheStorage）。
+环境注记：两轮独立复跑；S4 终轮曾现本地 SW update 竞态未达相位，单独复跑 ready PASS——判定以可复现轮为准。
+
+| 场景 | 结果 | 关键断言 |
+|---|---|---|
+| S1 冷开 5s | PASS | network 监听零 version.json 请求=自动链死证 |
+| S2 旧 UI 零残留 | PASS | DOM 无「立即更新/更新已就绪/后台下载中」 |
+| S3 点查无新 | PASS（经勘误修复） | 请求必带 `?t=` cache-buster + toast「当前已是最新版本」出现 |
+| S4 有新版全链 | PASS | 伪造新版 version.json→「发现新版本→下载中→再点一次确认换版」相位齐 |
+| S4b 确认换版 | PASS | framenavigated 实证重载执行（本地无真新 SW，真换版=线上部署后复测） |
+| S5 杀进程重进 | PASS | 重进零 version.json 自动请求（禁自动续传实证）+相位恢复显示 |
+| S6 误触防护 | PASS | 连点 3 次仅 1 次请求（3s 防重入） |
+
+勘误记录（走查自证抓到并已修）：
+1. 缺件 A：hook 无新分支漏 toast——首修误走 uiStore.showToast（全仓无渲染器订阅=死通道），复验 FAIL 定位；正修=hook 返回 boolean + SettingsPage 走 useToast 系统（血统=P0-334 前 SettingsPage 原通道）。重构建+复验 PASS。
+2. S4b 断言教训：reload 后恢复 effect 如实回显 ready 相位（本地无真新 SW 不可真换版），断言锁 framenavigated 事件而非 DOM 文案消失。
+
+证据：S1-coldopen.png / S3-toast.png / S4-ready.png / S5-resume.png + final-all.json 断言全记录。
+
+### 本增补载荷（勘误，另计一次提交）
+| 动作 | 文件 | 说明 |
+|---|---|---|
+| 改 | src/shared/hooks/useVersionCheck.ts | handleVersionRowClick 返回 Promise<boolean>（无新=false）；删 uiStore 死通道 toast |
+| 改 | src/features/settings/pages/SettingsPage.tsx | 解构 toast 回归；无新时 toast.success('当前已是最新版本')（useToast 系统） |

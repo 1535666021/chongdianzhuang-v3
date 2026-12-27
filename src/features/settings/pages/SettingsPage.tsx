@@ -137,7 +137,7 @@ export default function SettingsPage() {
   const hapticsEnabled = useSettingsStore((s) => s.hapticsEnabled)
   const setHapticsEnabled = useSettingsStore((s) => s.setHapticsEnabled)
   // P0-334：手动链整柄（App useVersionCheck 唯一实例）——状态机/进度/确认换版全在 hook 内
-  const { versionCheck } = useOutletContext<{ versionCheck: ReturnType<typeof useVersionCheck> }>()
+  const { versionCheck, toast } = useOutletContext<{ versionCheck: ReturnType<typeof useVersionCheck>; toast: { success: (m: string) => void } }>()
   const menuItems = [
     { id: 'backup' as const, label: '数据导入', icon: Upload, desc: '从老系统导入订单数据' },
     { id: 'dupcheck' as const, label: '订单查重', icon: ShieldCheck, desc: '铁重/疑重扫描与自动清理（数据全程本地）' },
@@ -259,7 +259,7 @@ export default function SettingsPage() {
             </div>
             <h3 className="text-lg font-bold text-gray-800">{APP_NAME}</h3>
             {/* P0-334：版本号行=唯一更新入口（禁新增行/禁移位/文案样式零变化原则内行内态显示） */}
-            <button type="button" onClick={() => void versionCheck.handleVersionRowClick()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
+            <button type="button" onClick={() => void (async () => { if (!(await versionCheck.handleVersionRowClick())) toast.success('当前已是最新版本') })()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
               {versionCheck.phase === 'checking' ? '检查中...'
                 : versionCheck.phase === 'downloading'
                   ? (versionCheck.progress && versionCheck.progress.total > 0
