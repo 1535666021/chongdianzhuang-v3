@@ -338,6 +338,15 @@ export default function SettingsPage() {
                   ? '下载失败，点重试'
                   : `版本 v${APP_VERSION}`}
         </button>
+        {/* 甲方12-27 13:01直令：下载中可视化进度条——绿色细条跟随行内百分比（纯显示层，更新链零改动） */}
+        {versionCheck.phase === 'downloading' && versionCheck.progress && versionCheck.progress.total > 0 && (
+          <div className="mx-auto w-56 h-1.5 rounded-full bg-gray-200 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-green-500 transition-all duration-300"
+              style={{ width: `${Math.min(100, Math.round((versionCheck.progress.done / versionCheck.progress.total) * 100))}%` }}
+            />
+          </div>
+        )}
         <p className="text-xs text-gray-400 mt-4">专为充电桩安装工打造</p>
       </div>
     </div>
