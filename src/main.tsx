@@ -17,12 +17,14 @@ function armShellLogger(): void {
     const b = (window as unknown as { __CDZ_SHELL__?: { log?: (m: string, t?: string) => void } }).__CDZ_SHELL__
     if (!b || typeof b.log !== 'function') { window.setTimeout(armShellLogger, 300); return }
     __cdzLogArmed = true
-    b.log(`boot v${__APP_VERSION__} t=${__APP_BUILD_TIME__}`, 'BOOT')
+    // TS 闭包窄化失效：b.log 在回调里不再被窄化，先取局部常量
+    const logFn: (m: string, t?: string) => void = b.log
+    logFn(`boot v${__APP_VERSION__} t=${__APP_BUILD_TIME__}`, 'BOOT')
     window.addEventListener('error', (e) => {
-      b.log(`${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}`, 'ERR')
+      logFn(`${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}`, 'ERR')
     })
     window.addEventListener('unhandledrejection', (e) => {
-      b.log(`unhandled rejection: ${String(e.reason).slice(0, 300)}`, 'REJ')
+      logFn(`unhandled rejection: ${String(e.reason).slice(0, 300)}`, 'REJ')
     })
   } catch { /* 静默 */ }
 }
