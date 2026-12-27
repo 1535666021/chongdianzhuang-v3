@@ -94,9 +94,16 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
   // P0-274：三层兜底——①writeText ②legacy(补focus，Android execCommand必需) ③400ms重试(SW claim竞态自愈)
   const copyToClipboard = useCallback(async (text: string | undefined, successMessage: string) => {
     if (!text) return
+    // 直令修（甲方12-27 11:06「修」）：WebView 挂死看门狗——writeText/原生插件任一步永不回包时 1.5s 超时跳过，
+    // 保证四层链必然走完（成功弹提示/全败弹红条），根治「点复制无任何提示」
+    const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error('clip-timeout')), ms)
+        p.then(v => { clearTimeout(t); resolve(v) }, e => { clearTimeout(t); reject(e) })
+      })
     const write = async (): Promise<boolean> => {
-      try { await navigator.clipboard.writeText(text); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→继续落原生插件 */ }
-      try { await Clipboard.write({ string: text }); return true } catch { return false }
+      try { await withTimeout(navigator.clipboard.writeText(text), 1500); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→继续落原生插件 */ }
+      try { await withTimeout(Clipboard.write({ string: text }), 1500); return true } catch { return false }
     }
     const legacy = (): boolean => {
       try {
