@@ -6,10 +6,13 @@ import {
 } from '../lib/repoUpload'
 
 // P0-253-5 私仓上传：配置 owner/repo/token → 上传今日密文包；断网自动退避重试不丢密文
+const DEFAULT_OWNER = '1535666021'
+const DEFAULT_REPO = 'cdz-sync'
 export default function RepoUploadTool() {
   const [cfg, setCfg] = useState<RepoConfig | null>(() => loadRepoConfig())
-  const [owner, setOwner] = useState(cfg?.owner ?? '')
-  const [repo, setRepo] = useState(cfg?.repo ?? '')
+  // 甲方12-27 19:15令：owner/repo 后台预置免填（非秘密常量）；token 为安全红线禁预置（写死 APP/仓库=泄露即私仓失守），填一次本机永久记住
+  const [owner, setOwner] = useState(cfg?.owner ?? DEFAULT_OWNER)
+  const [repo, setRepo] = useState(cfg?.repo ?? DEFAULT_REPO)
   const [token, setToken] = useState(cfg?.token ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
