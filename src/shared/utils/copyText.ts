@@ -9,9 +9,15 @@ import { toast } from '@/shared/hooks/useToast'
  */
 export async function copyText(text: string | undefined, successMessage = '已复制'): Promise<boolean> {
   if (!text) return false
+  // 直令修（甲方12-27 11:06「修」）：WebView 挂死看门狗（同 OrderCard 四层链），1.5s 超时跳过保证提示必达
+  const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('clip-timeout')), ms)
+      p.then(v => { clearTimeout(t); resolve(v) }, e => { clearTimeout(t); reject(e) })
+    })
   const write = async (): Promise<boolean> => {
-    try { await navigator.clipboard.writeText(text); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→落原生插件 */ }
-    try { await Clipboard.write({ string: text }); return true } catch { return false }
+    try { await withTimeout(navigator.clipboard.writeText(text), 1500); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→落原生插件 */ }
+    try { await withTimeout(Clipboard.write({ string: text }), 1500); return true } catch { return false }
   }
   const legacy = (): boolean => {
     try {
