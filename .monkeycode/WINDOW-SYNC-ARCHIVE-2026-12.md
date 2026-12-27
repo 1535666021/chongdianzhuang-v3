@@ -50,3 +50,9 @@
 **归档@2026-12-27 08:00（核验队销号·网页端分流，从主面板移入）**
 
 | P0-334 | 施工队-333 | 【监理发书@12-27 07:23·甲方07:20「做统一交互」令】双端统一：设置页「关于」版本号行=唯一更新入口；交互=点→查(3s带cache-buster)→无新toast/有新行内进度→再点确认→就地换版；网页版拆306/317/318自动链+保309/310/317保命层 | specs/2026-12-27-P0-334-app-version-click-update/{TASK,return-R1}.md｜分支task/2026-12-27-P0-334-app-version-click-update@ccbaac2bd5 | ✅销号已部署（网页端）@12-27 08:00（核验队：merge 3f1951abe449/run 52027188309 success/**线上版本号 3f1951a 实测对拍**/验收=①分支扫7文件全书界内②文书扫三件套齐③构建扫本地全链绿tsc0/invariants7-7/双BUILD CHECK④sha256抽验3/3 PASS⑤旧链零残留grep实证（checkNow/startSilentDownload(/CHECK_DATE零命中，立即更新仅releaseNotes文案）⑥保命层309/310/317只改接线（sw.js仅±2行manual门）⑦三默认逐条落实（现成行五相位行内显示/蜂窝即下/确认才换版）；**APP端分流**：壳内就地换版缺件→return-R1打回→P0-335跨线书（v5壳+v3接口）待监理钉，APP现状零通道+诚实提示不违令；网页版六场景挂甲方真机走查） |
+
+---
+
+**归档@2026-12-27 08:35（核验队销号·334销号后走查勘误单，从主面板移入）**
+
+| P0-336 | 施工队-333 | 334网页端销号后走查自证勘误：S3缺件=点查无新版时无toast「已是最新」（书交互流程第2步明文）；修复=hook返boolean+SettingsPage走useToast血统通道；补交console六场景走查全证据S1-S6+S4b全PASS（Playwright无头Chromium真SW注册实证） | specs/2026-12-27-P0-334-app-version-click-update/delivery.md【增补1节】｜分支task/2026-12-27-P0-336-334-web-toast-fix@2768c7e567 | ✅销号已部署@12-27 08:35（核验队：merge 35a3a2b1d22f/run 52031477277 success/**线上版本号 35a3a2b 实测对拍**/验收=①分支扫3文件恰勘误界内（useVersionCheck返boolean+SettingsPage toast+delivery增补）②构建扫本地全链绿tsc0/invariants7-7/双BUILD CHECK③sha256抽验2/2 PASS④修复逻辑对拍（无新=false→toast.success/useToast系统通道，非uiStore死通道——施工首修误走死通道自验FAIL后正修，诚实披露采信）⑤六场景证据采信（S1零自动请求死证/S2旧UI零残留/S3勘误后PASS/S4全链相位/S4b framenavigated/S5杀进程零自动续传/S6连点防重入）；小疵=证据png/json文件名在delivery引用但未入仓（本地截存），不阻塞记档） |
