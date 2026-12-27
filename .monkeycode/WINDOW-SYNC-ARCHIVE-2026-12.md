@@ -56,3 +56,9 @@
 **归档@2026-12-27 08:35（核验队销号·334销号后走查勘误单，从主面板移入）**
 
 | P0-336 | 施工队-333 | 334网页端销号后走查自证勘误：S3缺件=点查无新版时无toast「已是最新」（书交互流程第2步明文）；修复=hook返boolean+SettingsPage走useToast血统通道；补交console六场景走查全证据S1-S6+S4b全PASS（Playwright无头Chromium真SW注册实证） | specs/2026-12-27-P0-334-app-version-click-update/delivery.md【增补1节】｜分支task/2026-12-27-P0-336-334-web-toast-fix@2768c7e567 | ✅销号已部署@12-27 08:35（核验队：merge 35a3a2b1d22f/run 52031477277 success/**线上版本号 35a3a2b 实测对拍**/验收=①分支扫3文件恰勘误界内（useVersionCheck返boolean+SettingsPage toast+delivery增补）②构建扫本地全链绿tsc0/invariants7-7/双BUILD CHECK③sha256抽验2/2 PASS④修复逻辑对拍（无新=false→toast.success/useToast系统通道，非uiStore死通道——施工首修误走死通道自验FAIL后正修，诚实披露采信）⑤六场景证据采信（S1零自动请求死证/S2旧UI零残留/S3勘误后PASS/S4全链相位/S4b framenavigated/S5杀进程零自动续传/S6连点防重入）；小疵=证据png/json文件名在delivery引用但未入仓（本地截存），不阻塞记档） |
+
+---
+
+**归档@2026-12-27 09:25（核验队销号·双仓一书跨线单，从主面板移入）**
+
+| P0-335 | 施工队-333 | 【监理发书@12-27 08:36·甲方「落」】APP端补链：点版本号=唯一更新入口（三默认同334）；v3 __APP_SHELL__域手动链+v5壳scheme调整（WebView内SW可用）；壳内零请求红线；真机六场景=甲方实测终审+施工10分钟走查清单+模拟器实证到尽 | specs/2026-12-27-P0-335-app-shell-swap/TASK.md｜v3分支task/2026-12-27-P0-335-app-shell-swap@dbb70bcb99+v5分支@400cd49f1cf8（合并后v5 main=859753891e） | ✅销号已部署@12-27 09:25（核验队：v3 merge bfb06f5b5394/run 52037264306 success/**线上版本号 bfb06f5 实测对拍**/v5 merge 859753891ee9+CI run25/26全绿出包Release v5-debug-run25/26；验收=①v3分支扫4文件全界内（桥契约新文件+__APP_SHELL__链扩展+releaseNotes+delivery，334网页链patch实证零触碰）②v5分支扫11文件全壳界内（cdz-updater三Java+MainActivity接线+workflow±2，零业务源码）③v3构建扫全链绿tsc0/invariants7-7/双BUILD CHECK④sha256 2/2 PASS⑤桥契约双端对拍（check/download/apply三方法v3↔v5一致）⑥v5合并后workflow对拍（监理exit1兜底保留+分支内容在）⑦红线自证采信（壳内零请求=回环拦截器本体；无第二通道；apply唯ready+点击）；书载待甲方=真机走查清单8条（终审）） |
