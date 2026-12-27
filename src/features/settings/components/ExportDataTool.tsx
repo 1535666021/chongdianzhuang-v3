@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FileDown, Check, AlertTriangle, Share2 } from 'lucide-react'
 import { useOrderStore } from '@/stores/orderStore'
 import { buildFullSyncPackage, validateFullSyncPackage, FULL_SYNC_SCHEMA_VERSION } from '../lib/fullSync'
+import { toast } from '@/shared/hooks/useToast'
 
 // P0-325 件1 数据导出：全量订单 JSON（云同步协议格式），可分享/下载；幂等可重复导
 export default function ExportDataTool() {
@@ -37,16 +38,37 @@ export default function ExportDataTool() {
     setLast(pkg.counts)
   }
 
-  const download = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+const shellWriter = () =>
+  (window as unknown as { Capacitor?: { Plugins?: Record<string, { writeFile?: (o: { name: string; data: string }) => Promise<{ ok?: boolean; path?: string }> }> } })
+    .Capacitor?.Plugins?.CdzUpdater?.writeFile
+
+/** 直令修（甲方12-27）：壳内 WebView 无下载监听器——blob+a.download 静默蒸发（无任何提示、无文件）。
+ *  壳插件在=走原生写「下载/充电桩订单助手/」并回执完整路径；网页=浏览器下载。两路均弹 toast。 */
+const downloadWithFeedback = (blob: Blob, filename: string) => {
+  const writer = shellWriter()
+  if (writer) {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '')
+      writer({ name: filename, data: dataUrl.slice(dataUrl.indexOf(',') + 1) })
+        .then((r) => toast.success(r?.ok ? `已导出到：${r.path || filename}` : '导出失败，请重试'))
+        .catch(() => toast.error('导出失败，请重试'))
+    }
+    reader.onerror = () => toast.error('导出失败，请重试')
+    reader.readAsDataURL(blob)
+    return
   }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  toast.success(`已导出 ${filename}（浏览器下载目录）`)
+}
+  const download = (blob: Blob, filename: string) => downloadWithFeedback(blob, filename)
 
   return (
     <div className="p-4 space-y-4">
