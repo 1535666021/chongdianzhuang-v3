@@ -48,3 +48,14 @@
 - 下载清单=index.html 正则提取 assets（v3 构建产物命名稳定 index-*.js/css）；若 v3 改构建命名规则需同步 UpdateManager.ASSET_REF
 - update-manifest.json（构建时生成精确清单）建议入 P0-336+ 二期
 - 正式包出包+三体一致（v3 main SHA==壳内 version==Release 说明）=CI 跑正式 job 时核验
+
+
+---
+
+## 出包实证（12-27 09:14，施工队-333 补记）
+
+- **根因复盘**：前三跑全败系 MainActivity `static { registerPlugin(...) }` 调用 Capacitor 6.2.4 实例方法（源码实证签名 `public void registerPlugin(Class)`）→ 编译错；旧工作流 for 循环吞错显绿（监理已落 ENV-PITFALLS 并在 main 补 exit 1 兜底@f7d2460cd0）。
+- **修复**：构造函数 `initialPlugins.add(CdzUpdaterPlugin.class)`（官方 protected 扩展点）@v5 task 分支 4b39b76b154e；task 分支并入 main CI 修复@400cd49f1cf8。
+- **CI**：run#25（52036471429）debug 打包 1m57s 真绿（fail-fast 生效）→ artifact v5-apk-debug 4,435,181B → 挂 Release **v5-debug-run25**。
+- **包内三体一致**：assets/public/version.json = `{"version":"2be5c91","buildTime":"2026/12/27 01:14:12"}` == CI 所拉 v3 main HEAD(2be5c91293) == 线上同版；更新说明含 P0-334/335 链。
+- **APK 落盘实证**：/mnt/agents/output/app-debug-run25.apk（4,435,181B 与 Release 资产逐字节同尺寸）。
