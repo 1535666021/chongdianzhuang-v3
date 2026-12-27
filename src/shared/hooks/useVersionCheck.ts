@@ -130,7 +130,12 @@ async function activateNewVersion(): Promise<void> {
   // P0-335：壳内经桥原子换版（壳完成重启语义）；无桥=普通重载兜底
   if (__APP_SHELL__ || getShellUpdaterBridge()) {
     const bridge = getShellUpdaterBridge()
-    if (bridge) { await bridge.apply().catch(() => reload()); return }
+    if (bridge) {
+      // P0-335-R3：apply 失败显式提示（原静默兜底重载回旧版，用户不知失败原因）——verify 本地化后失败只剩文件缺失类，点重试可解
+      const ok = await bridge.apply().catch(() => false)
+      if (!ok) useUIStore.getState().showToast('换版校验未通过（资源不完整），点版本号重试', 'error')
+      return
+    }
     return reload()
   }
   if (!('serviceWorker' in navigator)) return reload()
