@@ -18,7 +18,6 @@ import {
   List,
   Sparkles,
   MapPin,
-  Calculator,
   Vibrate,
   Wrench,
   ShieldCheck,
@@ -45,7 +44,6 @@ import WatermarkTemplate from '../components/WatermarkTemplate'
 import LingpaoTemplate from '../components/LingpaoTemplate'
 import ScriptManager from '../components/ScriptManager'
 import AmapConfig from '../components/AmapConfig'
-import SalaryCalculator from '../components/SalaryCalculator'
 import { useOrderStore } from '@/stores/orderStore'
 import SubBrandFixTool from '../components/SubBrandFixTool'
 import CustomerFeeCleanTool from '../components/CustomerFeeCleanTool'
@@ -75,7 +73,7 @@ type SettingSection =
   | 'lingpao'
   | 'scripts'
   | 'map'
-  | 'salary' | 'areaHints'
+  | 'areaHints'
   | 'subbrandfix' | 'customerfeeclean' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack' | 'fullexport' | 'fullimport'
   | null
 
@@ -161,7 +159,6 @@ export default function SettingsPage() {
     { id: 'watermark' as const, label: '水印设置', icon: Type, desc: '图片水印文字配置' },
     { id: 'lingpao' as const, label: '零跑模板', icon: List, desc: '零跑品牌增项模板' },
     { id: 'scripts' as const, label: '话术生成', icon: Sparkles, desc: '品牌话术模板管理' },
-    { id: 'salary' as const, label: '工资计算器', icon: Calculator, desc: '快速估算单笔订单工资' },
     { id: 'areaHints' as const, label: '小区区划', icon: MapPin, desc: '系统自动学习小区→区映射，可纠错（不要求录入）' },
     { id: 'haptics' as const, label: '触感反馈', icon: Vibrate, desc: '复制/删除/预约成功轻震' },
     { id: 'reset' as const, label: '恢复出厂设置', icon: RotateCcw, desc: '清空所有本地数据' },
@@ -238,8 +235,6 @@ export default function SettingsPage() {
         return <AmapConfig />
       case 'areaHints':
         return <AreaHintsPanel />
-      case 'salary':
-        return <SalaryCalculator />
       case 'subbrandfix':
         return <SubBrandFixTool />
       case 'customerfeeclean':
