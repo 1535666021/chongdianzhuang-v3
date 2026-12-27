@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { backupLocalData } from '@/shared/storage/dataMigration'
 import { useUIStore } from '@/stores/uiStore'
+import { getShellUpdaterBridge } from '@/shared/shell/updaterBridge' // P0-335：壳更新桥
 
 // P0-334：手动链持久化 key（P0-318 件2 口径续态保留——下载中断重进恢复相位显示，续下由用户点击驱动，禁自动）
 const UPDATE_STATE_KEY = 'cdz_update_state_v1'
@@ -122,6 +123,12 @@ export async function runSilentDownloadBody(onProgress?: (done: number, total: n
 /** P0-334：就地换版（仅 phase==='ready' 后用户第二次点击确认触发；310 SET_UPDATE_GATE / 317 换版闸机制复用） */
 async function activateNewVersion(): Promise<void> {
   const reload = () => window.location.reload()
+  // P0-335：壳内经桥原子换版（壳完成重启语义）；无桥=普通重载兜底
+  if (__APP_SHELL__) {
+    const bridge = getShellUpdaterBridge()
+    if (bridge) { await bridge.apply().catch(() => reload()); return }
+    return reload()
+  }
   if (!('serviceWorker' in navigator)) return reload()
   navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true })
   // P0-317：激活完整性闸拦截（SW 回 PRECACHE_FAIL/failedReason='activate-verify-failed'）→ 可感知提示+回旧版重载（下载链下次手动重试）；门控语义零变化
@@ -153,9 +160,27 @@ export function useVersionCheck() {
    *  __APP_SHELL__ 壳内无 SW，结构性不可达：如实提示（壳内就地换版=capacitor 插件级+v5 线二期，见 delivery） */
   const startManualDownload = useCallback(async (info: { version: string; notes: string[] }) => {
     if (__APP_SHELL__) {
-      useUIStore.getState().showToast(`发现新版本 v${info.version}，壳内就地换版通道建设中，请向甲方索取新安装包`, 'info')
-      phaseRef.current = 'idle'
-      setPhase('idle')
+      // P0-335：壳内完整手动链——经壳桥下载（原生通道，WebView 无 SW 的结构性补链）；
+      // 无桥（旧壳/dev）=降级诚实提示，不虚报功能（334 口径保留）
+      const bridge = getShellUpdaterBridge()
+      if (!bridge) {
+        useUIStore.getState().showToast(`发现新版本 v${info.version}，本壳版本过旧不支持就地换版，请向甲方索取新安装包`, 'info')
+        phaseRef.current = 'idle'
+        setPhase('idle')
+        return
+      }
+      phaseRef.current = 'downloading'
+      setPhase('downloading')
+      setProgress(null)
+      saveUpdateState({ hasUpdate: true, updateInfo: info, phase: 'downloading' })
+      let ok = false
+      try {
+        ok = await bridge.download(info.version, (done, total) => setProgress({ done, total }))
+      } catch { ok = false }
+      phaseRef.current = ok ? 'ready' : 'failed'
+      setPhase(ok ? 'ready' : 'failed')
+      saveUpdateState({ hasUpdate: true, updateInfo: info, phase: ok ? 'ready' : 'failed' })
+      if (!ok) useUIStore.getState().showToast('新版本下载失败，点版本号重试', 'error')
       return
     }
     if (phaseRef.current === 'downloading') return
