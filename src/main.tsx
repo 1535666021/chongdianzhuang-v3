@@ -8,6 +8,26 @@ import './index.css'
 // P0-099：启动日志输出版本号 + 构建时间
 console.log(`[充电桩订单助手] 版本 ${__APP_VERSION__} · 构建时间 ${__APP_BUILD_TIME__}`)
 
+// P0-335-R5（甲方12-28令）：JS 侧全链路日志——未捕获错误/未处理 Promise 拒绝 → 经壳桥写 下载/充电桩订单助手/cdz-update.log（与壳日志同一文件）
+// 桥由壳 onPageFinished 注入（晚于本 module 执行），轮询等它出现再挂载；非壳环境静默
+let __cdzLogArmed = false
+function armShellLogger(): void {
+  try {
+    if (__cdzLogArmed) return
+    const b = (window as unknown as { __CDZ_SHELL__?: { log?: (m: string, t?: string) => void } }).__CDZ_SHELL__
+    if (!b || typeof b.log !== 'function') { window.setTimeout(armShellLogger, 300); return }
+    __cdzLogArmed = true
+    b.log(`boot v${__APP_VERSION__} t=${__APP_BUILD_TIME__}`, 'BOOT')
+    window.addEventListener('error', (e) => {
+      b.log(`${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}`, 'ERR')
+    })
+    window.addEventListener('unhandledrejection', (e) => {
+      b.log(`unhandled rejection: ${String(e.reason).slice(0, 300)}`, 'REJ')
+    })
+  } catch { /* 静默 */ }
+}
+armShellLogger()
+
 // P0-317 第六节C：chunk-load 自愈 guard——vite 动态 import 预载失败（vite:preloadError）/ChunkLoadError → 自动 reload 一次（sessionStorage 防循环，与 index.html 内联 guard 同 KEY 互通）
 const CHUNK_RELOAD_KEY = 'cdz_chunk_reload_guard'
 const CHUNK_RELOAD_TTL = 30000
