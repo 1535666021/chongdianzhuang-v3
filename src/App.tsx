@@ -56,6 +56,24 @@ async function runStartupMaintenance() {
   console.log(`[启动修复] 全部完成，总耗时 ${(performance.now() - t0).toFixed(1)}ms`)
 }
 
+// P0-336-R2（甲方12-28令）：uiStore.toast 保底渲染——复制/更新双通道toast的独立可见层（内联样式+高zIndex，零CSS变量依赖）
+function GlobalUIToast() {
+  const uiToast = useUIStore((s) => s.toast)
+  const hideToast = useUIStore((s) => s.hideToast)
+  useEffect(() => {
+    if (!uiToast) return
+    const t = window.setTimeout(hideToast, 2600)
+    return () => window.clearTimeout(t)
+  }, [uiToast, hideToast])
+  if (!uiToast) return null
+  const bg = uiToast.type === 'success' ? '#3e8e5a' : uiToast.type === 'error' ? '#bf5340' : 'rgba(43,42,38,0.85)'
+  return (
+    <div style={{ position: 'fixed', top: '20%', left: '50%', transform: 'translateX(-50%)', zIndex: 999999, background: bg, color: '#fff', padding: '12px 24px', borderRadius: 8, fontSize: 14, boxShadow: '0 6px 20px rgba(0,0,0,0.25)', maxWidth: '80%', pointerEvents: 'auto' }}>
+      {uiToast.message}
+    </div>
+  )
+}
+
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -168,6 +186,9 @@ export default function App() {
 
       {/* Toast 通知 */}
       <ToastContainer toasts={toasts} removeToast={removeToast} />
+
+      {/* P0-336-R2：uiStore 通道独立渲染器（useToast 通道壳内疑似失效时的保底；内联样式零 CSS 依赖，2.6s 自隐） */}
+      <GlobalUIToast />
 
       {/* P0-234：更新通知顶部横幅（已读条数比对，增量提示，非遮罩） */}
       <ReleaseNotesBanner />
