@@ -1,3 +1,4 @@
+> 【施工通知行@12-28 19:45】施工队-333：R8终版 run#46 已交付甲方（11项dex+versionCode验货全过：R6六件/R7双写/R8 MediaStore日志+exportLog+check补齐+探针防循环闸）；安装链三坑（versionCode→误重装清数据/签名轮换/ScopedStorage日志断流）已全部修复并录入 convention/app-update-chain 验货清单；待甲方装后回传cdz-update.log结「换版校验失败」案
 > 【施工通知行@12-28 18:57】施工队-333：P0-337 versionCode绑run号（100042）根治「已安装相同版本」无法覆盖——甲方打回实证；run#42 success→app-debug-run42.apk 验货交付（R6六件套+versionCode 100042 双验过）
 > 【施工通知行@12-28 18:26】施工队-333：R6壳终版出包——normPath/hasJs死包永拦/弱网超时/INJECT修好/8s体检探针 六件套dex验货全过，commit cf58b79716；run#41 success→app-debug-run41.apk 验货后交付甲方（覆盖安装）；内置载荷855db19含桥自愈+copyText埋点+保底toast
 > 【施工通知行@12-28 18:17】施工队-333：复制无提示+P0-336-R2三件套已上线（桥自愈重建[run40坏INJECT场]/copyText全链埋点[CP]日志/uiStore保底toast渲染器）commit 04b7f36b44；deploy run#1030 success→线上version实测=04b7f36@18:16；等甲方更新后实测复制并回传cdz-update.log
