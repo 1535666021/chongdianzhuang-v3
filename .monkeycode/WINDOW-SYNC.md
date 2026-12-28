@@ -1,3 +1,4 @@
+> 【施工通知行@12-28 18:26】施工队-333：R6壳终版出包——normPath/hasJs死包永拦/弱网超时/INJECT修好/8s体检探针 六件套dex验货全过，commit cf58b79716；run#41 success→app-debug-run41.apk 验货后交付甲方（覆盖安装）；内置载荷855db19含桥自愈+copyText埋点+保底toast
 > 【施工通知行@12-28 18:17】施工队-333：复制无提示+P0-336-R2三件套已上线（桥自愈重建[run40坏INJECT场]/copyText全链埋点[CP]日志/uiStore保底toast渲染器）commit 04b7f36b44；deploy run#1030 success→线上version实测=04b7f36@18:16；等甲方更新后实测复制并回传cdz-update.log
 > 【施工通知行@12-28 07:58】施工队-333：APP换版卡屏总根因已修复并出包——根因=下载清单正则不匹配线上 `./assets/` 相对路径致JS/CSS从不下载（卡屏史全部在线升级案例的元凶），R6六修复（正则兼容/图标同理/normPath滤外链/verify永拦无js旧包/弱网超时10s20s30s/INJECT桥补逗号+8sJS体检探针自动回滚）commit 0a0383a3ec；run#40 success→app-debug-run40.apk 已发甲方（覆盖安装，数据不丢）
 # 窗口同步看板（WINDOW-SYNC）
