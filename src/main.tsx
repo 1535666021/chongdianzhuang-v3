@@ -11,6 +11,29 @@ console.log(`[充电桩订单助手] 版本 ${__APP_VERSION__} · 构建时间 $
 // P0-335-R5（甲方12-28令）：JS 侧全链路日志——未捕获错误/未处理 Promise 拒绝 → 经壳桥写 下载/充电桩订单助手/cdz-update.log（与壳日志同一文件）
 // 桥由壳 onPageFinished 注入（晚于本 module 执行），轮询等它出现再挂载；非壳环境静默
 let __cdzLogArmed = false
+// P0-336-R2（甲方12-28令）：壳注入的 INJECT 字符串曾语法错（run40 场）→ 桥缺失 → 本页自愈重建——
+// Capacitor 插件方法（check/download/apply/log）在 window.Capacitor.Plugins.CdzUpdater 上一直活着，与壳注入等价。
+function healShellBridge(): void {
+  try {
+    const w = window as unknown as Record<string, any>
+    if (w.__CDZ_SHELL__) return
+    const P = w.Capacitor?.Plugins?.CdzUpdater
+    if (!P || typeof P.download !== 'function') { window.setTimeout(healShellBridge, 500); return }
+    w.__CDZ_SHELL__ = {
+      check: function () { return P.check() },
+      download: function (v: string, onProgress?: (done: number, total: number) => void) {
+        return new Promise<boolean>(function (resolve) {
+          try { P.addListener('progress', function (e: { done: number; total: number }) { if (onProgress) onProgress(e.done, e.total) }) } catch { /* 静默 */ }
+          P.download({ version: v }).then(function (r: { ok?: boolean }) { resolve(!!r.ok) }).catch(function () { resolve(false) })
+        })
+      },
+      apply: function () { return P.apply().then(function () { return true }).catch(function () { return false }) },
+      log: function (m: string, t?: string) { try { P.log({ msg: String(m), tag: t || 'JS' }) } catch { /* 静默 */ } },
+    }
+  } catch { /* 静默 */ }
+}
+healShellBridge()
+
 function armShellLogger(): void {
   try {
     if (__cdzLogArmed) return
