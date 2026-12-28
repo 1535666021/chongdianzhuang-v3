@@ -102,7 +102,14 @@ export default function OrderCard({ order, onClick, isToday = false, onSurvey, o
         p.then(v => { clearTimeout(t); resolve(v) }, e => { clearTimeout(t); reject(e) })
       })
     const write = async (): Promise<boolean> => {
-      try { await withTimeout(navigator.clipboard.writeText(text), 1500); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→继续落原生插件 */ }
+      // P0-339（甲方12-29令）：壳内原生优先——Android WebView 的 navigator.clipboard 挂起白等超时，
+      // 壳内 Capacitor 原生插件毫秒级；两环境顺序对调，超时收紧 800ms（正常返回几十 ms，800 足够兜底）
+      const inShell = !!(window as unknown as { __CDZ_SHELL__?: unknown }).__CDZ_SHELL__
+      if (inShell) {
+        try { await withTimeout(Clipboard.write({ string: text }), 1500); return true } catch { /* 原生偶败落 web */ }
+        try { await withTimeout(navigator.clipboard.writeText(text), 800); return true } catch { return false }
+      }
+      try { await withTimeout(navigator.clipboard.writeText(text), 800); return true } catch { /* P0-327①：WebView writeText 假成功/拒签→继续落原生插件 */ }
       try { await withTimeout(Clipboard.write({ string: text }), 1500); return true } catch { return false }
     }
     const legacy = (): boolean => {
