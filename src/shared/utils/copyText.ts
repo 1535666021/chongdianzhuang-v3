@@ -24,7 +24,14 @@ export async function copyText(text: string | undefined, successMessage = '已�
       p.then(v => { clearTimeout(t); resolve(v) }, e => { clearTimeout(t); reject(e) })
     })
   const write = async (): Promise<boolean> => {
-    try { await withTimeout(navigator.clipboard.writeText(text), 1500); clog('L1 writeText OK'); return true } catch (e) { clog('L1 writeText FAIL ' + (e as Error)?.message) }
+    // P0-339（甲方12-29令）：壳内原生优先——Android WebView 的 navigator.clipboard 挂起白等超时，
+    // 壳内 Capacitor 原生插件毫秒级；两环境顺序对调，超时收紧 800ms（正常返回几十 ms，800 足够兜底）
+    const inShell = !!(window as unknown as { __CDZ_SHELL__?: unknown }).__CDZ_SHELL__
+    if (inShell) {
+      try { await withTimeout(Clipboard.write({ string: text }), 1500); clog('L2 native OK(shell-direct)'); return true } catch (e) { clog('L2 native FAIL ' + (e as Error)?.message) }
+      try { await withTimeout(navigator.clipboard.writeText(text), 800); clog('L1 writeText OK'); return true } catch (e) { clog('L1 writeText FAIL ' + (e as Error)?.message); return false }
+    }
+    try { await withTimeout(navigator.clipboard.writeText(text), 800); clog('L1 writeText OK'); return true } catch (e) { clog('L1 writeText FAIL ' + (e as Error)?.message) }
     try { await withTimeout(Clipboard.write({ string: text }), 1500); clog('L2 native OK'); return true } catch (e) { clog('L2 native FAIL ' + (e as Error)?.message); return false }
   }
   const legacy = (): boolean => {
