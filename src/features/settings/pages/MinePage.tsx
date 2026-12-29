@@ -55,7 +55,7 @@ export default function MinePage() {
           <Settings size={28} className="text-white" />
         </div>
         <h3 className="text-lg font-bold text-gray-800">{APP_NAME}</h3>
-        {/* P0-334：版本号行=唯一更新入口（行内态：检查中... / 下载中 X% / 已就绪再点确认 / 下载失败点重试） */}
+        {/* P0-341：版本号行=唯一更新入口（独立化后：检查中... / 发现新版本点这里下载安装 / 版本 vX） */}
         <button type="button" onClick={() => void (async () => { if (!(await versionCheck.handleVersionRowClick())) toast.success('当前已是最新版本') })()} style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
           {versionCheck.phase === 'checking' ? '检查中...'
             : versionCheck.phase === 'downloading'
@@ -63,9 +63,9 @@ export default function MinePage() {
                 ? `下载中 ${Math.round((versionCheck.progress.done / versionCheck.progress.total) * 100)}% (${versionCheck.progress.done}/${versionCheck.progress.total})`
                 : (versionCheck.latest ? `发现新版本 v${versionCheck.latest.version}，下载中...` : '下载中...'))
               : versionCheck.phase === 'ready'
-                ? `v${versionCheck.latest?.version} 已就绪，再点一次确认换版`
+                ? `发现新版本 v${versionCheck.latest?.version}，点这里下载安装`
                 : versionCheck.phase === 'failed'
-                  ? '下载失败，点重试'
+                  ? '检查失败，点重试'
                   : `版本 v${APP_VERSION}`}
         </button>
         {/* 甲方12-27 13:01直令：下载中可视化进度条——绿色细条跟随行内百分比（纯显示层） */}
