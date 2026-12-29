@@ -15,9 +15,9 @@ APK 独立化：业务代码全内置，拆掉热更新链（下载/校验/回�
 - ⚠️ Gitee raw 匿名下载被海外 IP 403（Access denied 风控）——甲方手机国内实测结果未回传；若手机也 403，双源改云 OSS 方案（另议）
 
 ## 待施工（下批，按序）
-1. **v3 更新入口改造**：useVersionCheck.ts 检查源 REMOTE_VERSION_URL(version.json@gh-pages) → latest.json@Gitee（GitHub 兜底，30s 超时保留）；hasUpdate=true 时 UI 不再走下载/确认换版相位，改「发现新版本 vX.X.X → 点此下载安装」→ window.open(latest.gitee)，onerror 回落 latest.github；已最新 toast 不变。拆除 UpdatePhase 的 downloading/ready/failed 相位与进度条 UI（MinePage.tsx + useVersionCheck.ts）。
-2. **v5 壳瘦身**：SwapWebViewClient 删 updates 拦截（永远回退 assets）；UpdateManager 删 download/verify/rollback/apply/respond 热更面（保留 log 或全删）；CdzUpdaterPlugin 删 download/apply 方法（check 改读 Gitee latest.json）；MainActivity 删 INJECT 桥自愈注入（P0-336-R2 段）与 8s 探针；capacitor webDir 指向全量构建产物。
-3. **回归清单（验货强制门）**：①新壳装上能开（飞行模式可开=纯内置实证）②点版本号→模拟 latest.json 高版本→弹引导→点击能跳浏览器 ③点版本号→低版本→toast 已最新 ④复制功能正常 ⑤订单数据（造 3 条假单）装前装后覆盖装在 ⑥各 Tab 跳转正常 ⑦验货清单第 3/6 项签名对拍。
+1. ~~**v3 更新入口改造**：~~ ✅ 12-29 16:00 done（commit 3170958c27/60d5ecf8bb，deploy 60d5ecf 线上）useVersionCheck.ts 检查源 REMOTE_VERSION_URL(version.json@gh-pages) → latest.json@Gitee（GitHub 兜底，30s 超时保留）；hasUpdate=true 时 UI 不再走下载/确认换版相位，改「发现新版本 vX.X.X → 点此下载安装」→ window.open(latest.gitee)，onerror 回落 latest.github；已最新 toast 不变。拆除 UpdatePhase 的 downloading/ready/failed 相位与进度条 UI（MinePage.tsx + useVersionCheck.ts）。
+2. ~~**v5 壳瘦身**：~~ ✅ 12-29 16:00 done 最小安全集（SwapWebViewClient 短路+看门狗拆除 d073d470ec；UpdateManager 死代码保留无害；run53 验签三项全过交付）SwapWebViewClient 删 updates 拦截（永远回退 assets）；UpdateManager 删 download/verify/rollback/apply/respond 热更面（保留 log 或全删）；CdzUpdaterPlugin 删 download/apply 方法（check 改读 Gitee latest.json）；MainActivity 删 INJECT 桥自愈注入（P0-336-R2 段）与 8s 探针；capacitor webDir 指向全量构建产物。
+3. **回归清单（验货强制门）**：①②甲方覆盖装 run53 实测（待回传）①新壳装上能开（飞行模式可开=纯内置实证）②点版本号→模拟 latest.json 高版本→弹引导→点击能跳浏览器 ③点版本号→低版本→toast 已最新 ④复制功能正常 ⑤订单数据（造 3 条假单）装前装后覆盖装在 ⑥各 Tab 跳转正常 ⑦验货清单第 3/6 项签名对拍。
 4. **交付**：run53 新壳 APK 覆盖装（甲方数据不丢），告知更新方式变更。
 
 ## 红线
