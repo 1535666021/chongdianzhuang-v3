@@ -8,7 +8,7 @@ const UPDATE_STATE_KEY = 'cdz_update_state_v1'
 const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
 // 直令修（甲方12-27）：壳内检查必须打线上源——same-origin 在 APP 里=内置包自己比自己=永远「已最新」。
 // 运行时按桥判定（gh-pages 载荷 __APP_SHELL__=false，桥由壳注入，跨换版恒在）
-const REMOTE_VERSION_URL = 'https://1535666021.github.io/chongdianzhuang-v3/version.json'
+const REMOTE_VERSION_URL = 'https://gitee.com/brother-qian1535666021/cdz-apk/raw/master/latest.json'
 // P0-297：境外仓库弱网挂起兜底——SW update 5s 快速失败不裸等。
 // 版本检查超时甲方12-27 17:47令：3s→30s——实测检查耗时远超 3 秒（弱网），超时失败被 UI 误报成「已最新」；30 秒内必给真结果，30 秒后再答
 const VERSION_CHECK_TIMEOUT = 30000
@@ -161,7 +161,7 @@ async function activateNewVersion(): Promise<void> {
 export function useVersionCheck() {
   const [phase, setPhase] = useState<UpdatePhase>('idle')
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
-  const [latest, setLatest] = useState<{ version: string; notes: string[] } | null>(null)
+  const [latest, setLatest] = useState<{ version: string; notes: string[]; gitee?: string; github?: string } | null>(null)
   const phaseRef = useRef<UpdatePhase>('idle')
   const busyRef = useRef(false)
 
@@ -225,11 +225,11 @@ export function useVersionCheck() {
         useUIStore.getState().showToast('网络不可用，联网后点版本号重试', 'info')
         return false
       }
-      const checkUrl = getShellUpdaterBridge() ? REMOTE_VERSION_URL : VERSION_URL
-      const response = await fetchWithTimeout(`${checkUrl}?t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
+      // P0-341 独立化：检查源=Gitee latest.json（payload 版本与内置 __APP_VERSION__ 比，不一致=出了新 APK）
+      const response = await fetchWithTimeout(`${REMOTE_VERSION_URL}?t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
       if (!response.ok) throw new Error('bad response')
-      const { version, notes } = await response.json() as { version?: string; notes?: string[] }
-      const hasNewVersion = Boolean(version && version !== __APP_VERSION__)
+      const remote = await response.json() as { version?: string; payload?: string; gitee?: string; github?: string; notes?: string[] }
+      const hasNewVersion = Boolean(remote.payload && remote.payload !== __APP_VERSION__)
       if (!hasNewVersion) {
         clearUpdateState() // 已是最新：清残留持久态
         setLatest(null)
@@ -237,11 +237,13 @@ export function useVersionCheck() {
         setPhase('idle')
         return false
       }
-      const info = { version: version!, notes: Array.isArray(notes) ? notes : [] }
+      const info = { version: remote.version ?? remote.payload!, gitee: remote.gitee ?? '', github: remote.github ?? '', notes: Array.isArray(remote.notes) ? remote.notes : [] }
       setLatest(info)
-      navigator.serviceWorker?.getRegistration().then((registration) => registration?.update())
-      // 一次点击=查+下：发现新版即开始下载（行内进度），下完提示再点一次确认换版
-      void startManualDownload(info)
+      // P0-341：ready 语义=「有新 APK 待下载」，点版本号跳浏览器下载（不再热更下载/换版）
+      phaseRef.current = 'ready'
+      setPhase('ready')
+      saveUpdateState({ hasUpdate: true, updateInfo: info, phase: 'ready' })
+      useUIStore.getState().showToast(`发现新版本 v${info.version}，点版本号下载安装`, 'success')
       return true
     } catch {
       phaseRef.current = 'idle'
@@ -259,8 +261,19 @@ export function useVersionCheck() {
     if (phaseRef.current === 'ready' && latest) {
       phaseRef.current = 'idle'
       setPhase('idle')
-      clearUpdateState() // 切通道即清持久态
-      await activateNewVersion()
+      clearUpdateState()
+      // P0-341：独立化后 ready=去下载新 APK（Gitee 优先），覆盖安装即可，数据不丢
+      const url = latest.gitee || latest.github
+      if (url) {
+        try {
+          const a = document.createElement('a')
+          a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'
+          document.body.appendChild(a); a.click(); a.remove()
+        } catch { /* WebView 拦截时落提示 */ }
+        useUIStore.getState().showToast('已打开下载页，下完覆盖安装即可（数据不丢）', 'success')
+      } else {
+        useUIStore.getState().showToast('未获取到下载地址，请稍后再试', 'error')
+      }
       return true
     }
     if (phaseRef.current === 'downloading' || phaseRef.current === 'checking') return true
