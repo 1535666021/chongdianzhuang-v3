@@ -8,7 +8,13 @@ const UPDATE_STATE_KEY = 'cdz_update_state_v1'
 const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
 // 直令修（甲方12-27）：壳内检查必须打线上源——same-origin 在 APP 里=内置包自己比自己=永远「已最新」。
 // 运行时按桥判定（gh-pages 载荷 __APP_SHELL__=false，桥由壳注入，跨换版恒在）
-const REMOTE_VERSION_URL = 'https://gitee.com/brother-qian1535666021/cdz-apk/raw/master/latest.json'
+// P0-342（12-29 甲方手机实证）：Gitee raw 对匿名手机一律 403/404（WAF 风控），下载+检查双废。
+// 检查源=双源轮询：①GitHub Release 固定 tag v5-latest（github.com 域甲方实测可达）②Gitee 留口次源。
+// 全源失败=诚实落 failed 态（严禁误报「已最新」——P0-334 起 false 语义=无新版，调用端据此发「已最新」toast）
+const REMOTE_VERSION_URLS = [
+  'https://github.com/1535666021/chongdianzhuang-v5/releases/latest/download/latest.json',
+  'https://gitee.com/brother-qian1535666021/cdz-apk/raw/master/latest.json',
+]
 // P0-297：境外仓库弱网挂起兜底——SW update 5s 快速失败不裸等。
 // 版本检查超时甲方12-27 17:47令：3s→30s——实测检查耗时远超 3 秒（弱网），超时失败被 UI 误报成「已最新」；30 秒内必给真结果，30 秒后再答
 const VERSION_CHECK_TIMEOUT = 30000
@@ -225,10 +231,19 @@ export function useVersionCheck() {
         useUIStore.getState().showToast('网络不可用，联网后点版本号重试', 'info')
         return false
       }
-      // P0-341 独立化：检查源=Gitee latest.json（payload 版本与内置 __APP_VERSION__ 比，不一致=出了新 APK）
-      const response = await fetchWithTimeout(`${REMOTE_VERSION_URL}?t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
-      if (!response.ok) throw new Error('bad response')
-      const remote = await response.json() as { version?: string; payload?: string; gitee?: string; github?: string; notes?: string[] }
+      // P0-341 独立化：latest.json 的 payload 版本与内置 __APP_VERSION__ 比，不一致=出了新 APK
+      // P0-342：双源轮询——单源挂（Gitee WAF/GitHub 抖动）自动切下一源，全挂才落失败
+      let remote: { version?: string; payload?: string; gitee?: string; github?: string; notes?: string[] } | null = null
+      for (const base of REMOTE_VERSION_URLS) {
+        try {
+          const sep = base.includes('?') ? '&' : '?'
+          const response = await fetchWithTimeout(`${base}${sep}t=${Date.now()}`, VERSION_CHECK_TIMEOUT)
+          if (!response.ok) throw new Error('bad response')
+          remote = await response.json()
+          break
+        } catch { /* 下一源 */ }
+      }
+      if (!remote) throw new Error('all remote sources failed')
       const hasNewVersion = Boolean(remote.payload && remote.payload !== __APP_VERSION__)
       if (!hasNewVersion) {
         clearUpdateState() // 已是最新：清残留持久态
@@ -246,9 +261,11 @@ export function useVersionCheck() {
       useUIStore.getState().showToast(`发现新版本 v${info.version}，点版本号下载安装`, 'success')
       return true
     } catch {
-      phaseRef.current = 'idle'
-      setPhase('idle')
-      return false
+      // P0-342：全源失败=诚实报失败（行内「检查失败，点重试」+错误 toast），绝不误报「已最新」
+      phaseRef.current = 'failed'
+      setPhase('failed')
+      useUIStore.getState().showToast('版本检查失败（网络受限），点版本号重试', 'error')
+      return true // 已就地反馈失败态：调用端勿再发「已最新」（true≠发现新版，仅=已处理）
     } finally {
       window.setTimeout(() => { busyRef.current = false }, 3000)
     }
@@ -263,7 +280,7 @@ export function useVersionCheck() {
       setPhase('idle')
       clearUpdateState()
       // P0-341：独立化后 ready=去下载新 APK（Gitee 优先），覆盖安装即可，数据不丢
-      const url = latest.gitee || latest.github
+      const url = latest.github || latest.gitee // P0-342：github 优先（Gitee raw 对匿名手机已废）
       if (url) {
         try {
           const a = document.createElement('a')
