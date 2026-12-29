@@ -1,0 +1,30 @@
+# 施工书 · P0-341 APK 独立化（R10 独立化令，甲方 12-29 15:00 拍板 / 15:34 静默施工令）
+
+## 目标
+APK 独立化：业务代码全内置，拆掉热更新链（下载/校验/回滚/换版闸/更新日志）。更新=出新 APK 覆盖装（同签名数据不丢，R9 已兑现）。入口保留点版本号，点完=查新 APK→引导下载。
+
+## 已定默认（监理定，甲方静默授权）
+- 下载源双轨：Gitee raw 优先（国内）+ GitHub Release 兜底
+- 版本信息源：Gitee 仓库 `brother-qian1535666021/cdz-apk` 根 `latest.json`（国内可读； gh-pages 墙内不可达，弃用作检查源）
+- 网页版暂不动；电脑大屏需求=模拟器跑 APK（缓议）
+
+## 已完成（12-29 15:40 静默施工第一批）
+- Gitee 仓库 cdz-apk + v1.0.52 同步（raw+Release 双份）+ latest.json 数据源 ✅
+- v5 workflow 自动同步步骤（出包即推 Gitee APK+latest.json，GITEE_TOKEN 已存 v5 secrets）✅ commit ecdc8dc1ed
+- 记忆正典 R10 段（convention/app-update-chain.md v0000000000d9）✅
+- ⚠️ Gitee raw 匿名下载被海外 IP 403（Access denied 风控）——甲方手机国内实测结果未回传；若手机也 403，双源改云 OSS 方案（另议）
+
+## 待施工（下批，按序）
+1. **v3 更新入口改造**：useVersionCheck.ts 检查源 REMOTE_VERSION_URL(version.json@gh-pages) → latest.json@Gitee（GitHub 兜底，30s 超时保留）；hasUpdate=true 时 UI 不再走下载/确认换版相位，改「发现新版本 vX.X.X → 点此下载安装」→ window.open(latest.gitee)，onerror 回落 latest.github；已最新 toast 不变。拆除 UpdatePhase 的 downloading/ready/failed 相位与进度条 UI（MinePage.tsx + useVersionCheck.ts）。
+2. **v5 壳瘦身**：SwapWebViewClient 删 updates 拦截（永远回退 assets）；UpdateManager 删 download/verify/rollback/apply/respond 热更面（保留 log 或全删）；CdzUpdaterPlugin 删 download/apply 方法（check 改读 Gitee latest.json）；MainActivity 删 INJECT 桥自愈注入（P0-336-R2 段）与 8s 探针；capacitor webDir 指向全量构建产物。
+3. **回归清单（验货强制门）**：①新壳装上能开（飞行模式可开=纯内置实证）②点版本号→模拟 latest.json 高版本→弹引导→点击能跳浏览器 ③点版本号→低版本→toast 已最新 ④复制功能正常 ⑤订单数据（造 3 条假单）装前装后覆盖装在 ⑥各 Tab 跳转正常 ⑦验货清单第 3/6 项签名对拍。
+4. **交付**：run53 新壳 APK 覆盖装（甲方数据不丢），告知更新方式变更。
+
+## 红线
+- 不动业务功能/数据存储结构（订单数据格式零变化）
+- 拆保命层前先读本文件回归清单，逐项验过才交付
+- 真机实证优先：我的模拟环境对 Gitee/GitHub 的访问≠甲方手机国内环境，涉及下载的验证必须甲方手机实测
+
+## 凭证
+- Gitee login: brother-qian1535666021 / 仓库 cdz-apk（公开）
+- v5 secrets: GITEE_TOKEN（甲方 12-29 发，禁明文输出；甲方可随时吊销）
