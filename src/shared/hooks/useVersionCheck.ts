@@ -11,7 +11,11 @@ const VERSION_URL = `${import.meta.env.BASE_URL}version.json`
 // P0-342（12-29 甲方手机实证）：Gitee raw 对匿名手机一律 403/404（WAF 风控），下载+检查双废。
 // 检查源=双源轮询：①GitHub Release 固定 tag v5-latest（github.com 域甲方实测可达）②Gitee 留口次源。
 // 全源失败=诚实落 failed 态（严禁误报「已最新」——P0-334 起 false 语义=无新版，调用端据此发「已最新」toast）
+// 源序=可达性×CORS 双考量：①jsDelivr 国内 CDN（网宿节点，带 CORS 头，APP 内 WebView 可 fetch——主源）
+// ②GitHub release 链（服务端通但无 CORS 头，APP 内 fetch 被浏览器拦截，留口给未来 Capacitor 配 allowNavigation）
+// ③Gitee raw（已废次源留口）。12-30 00:28 甲方真机实证：GitHub 主源 CORS 拦截→诚实报失败（false 语义坑修复已生效）
 const REMOTE_VERSION_URLS = [
+  'https://cdn.jsdelivr.net/gh/1535666021/chongdianzhuang-v5@check/latest.json',
   'https://github.com/1535666021/chongdianzhuang-v5/releases/latest/download/latest.json',
   'https://gitee.com/brother-qian1535666021/cdz-apk/raw/master/latest.json',
 ]
@@ -264,7 +268,7 @@ export function useVersionCheck() {
       // P0-342：全源失败=诚实报失败（行内「检查失败，点重试」+错误 toast），绝不误报「已最新」
       phaseRef.current = 'failed'
       setPhase('failed')
-      useUIStore.getState().showToast('版本检查失败（网络受限），点版本号重试', 'error')
+      useUIStore.getState().showToast('版本检查失败，点版本号重试', 'error')
       return true // 已就地反馈失败态：调用端勿再发「已最新」（true≠发现新版，仅=已处理）
     } finally {
       window.setTimeout(() => { busyRef.current = false }, 3000)
