@@ -20,6 +20,16 @@ APK 独立化：业务代码全内置，拆掉热更新链（下载/校验/回�
 3. **回归清单（验货强制门）**：①②甲方覆盖装 run53 实测（待回传）①新壳装上能开（飞行模式可开=纯内置实证）②点版本号→模拟 latest.json 高版本→弹引导→点击能跳浏览器 ③点版本号→低版本→toast 已最新 ④复制功能正常 ⑤订单数据（造 3 条假单）装前装后覆盖装在 ⑥各 Tab 跳转正常 ⑦验货清单第 3/6 项签名对拍。
 4. **交付**：run53 新壳 APK 覆盖装（甲方数据不丢），告知更新方式变更。
 
+## P0-342 兜底施工（12-29 16:19 甲方手机实证后追加，12-30 00:30 完成）
+
+- **Gitee raw 全废铁证**：甲方国内手机 5G 实测 raw 链接 404「你所访问的页面不存在」（16:19 截图）+ 海外 IP 403「Access denied」（16:11）——匿名 raw 通道被风控双端拦截，下载+检查双路作废，仓库/同步步骤保留=次源留口
+- **检查源双源化** ✅ v3 `b1b56b1607`（deploy run1033 线上）：REMOTE_VERSION_URLS 轮询=①GitHub releases/latest/download/latest.json 主源 ②Gitee 次源；单源挂自动切换
+- **失败诚实化** ✅ 修坑：旧逻辑检查失败 return false 被 MinePage 当「无新版」发「已最新」toast=误报；新逻辑全源失败 phase='failed'（行内「检查失败，点重试」）+错误 toast+return true（语义=已就地反馈失败态，调用端勿再发已最新）
+- **ready 跳转 flip**：latest.github || latest.gitee（GitHub 优先）
+- **v5-latest 固定 tag** ✅ `28a574b2bd`：每次 debug 出包双 release（历史 run tag + v5-latest 先删后建带 latest.json），latest.json 生成步骤前置共用
+- **run54 验收全过**：指纹==基准 / keystore sha256 两处 51659a91 / payload=b1b56b1 对拍 / 匿名 200
+- **在途**：甲方装 run54 实测（预期=点版本号提示发现新版→跳浏览器）+ 云账号注册（终局下载切国内 OSS）
+
 ## 红线
 - 不动业务功能/数据存储结构（订单数据格式零变化）
 - 拆保命层前先读本文件回归清单，逐项验过才交付
