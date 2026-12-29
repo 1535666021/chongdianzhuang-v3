@@ -30,6 +30,13 @@ APK 独立化：业务代码全内置，拆掉热更新链（下载/校验/回�
 - **run54 验收全过**：指纹==基准 / keystore sha256 两处 51659a91 / payload=b1b56b1 对拍 / 匿名 200
 - **在途**：甲方装 run54 实测（预期=点版本号提示发现新版→跳浏览器）+ 云账号注册（终局下载切国内 OSS）
 
+### R2 增补（12-30 00:28 甲方真机实证后施工，06:45 完成）
+
+- **CORS 根因**：GitHub `releases/latest/download` 链无 Access-Control-Allow-Origin 头，APP 内 fetch 被 WebView 拦截=检查结构性不通（红条=诚实报错生效，非网络问题）
+- **三源终版** ✅ v3 `2860da348e`：jsDelivr `@check` 置顶（国内 CDN+CORS，甲方 06:42 手机实测秒开）→ GitHub 链 → Gitee 留口；失败文案去「网络受限」
+- **check 分支机制** ✅ v5 `a11be2ce`：workflow 每包 force push latest.json 到 check 分支 + purge.jsdelivr 刷新
+- **run55 交付**：指纹==基准 / payload=2860da3 对拍 / 4,441,508B；甲方装后点版本号应显示「版本 v1.0.55」
+
 ## 红线
 - 不动业务功能/数据存储结构（订单数据格式零变化）
 - 拆保命层前先读本文件回归清单，逐项验过才交付
