@@ -12,6 +12,7 @@ import { useToast } from '@/shared/hooks/useToast'
 import { useMaterialStore } from '@/stores/materialStore'
 import { adaptiveNameFontSize } from '../../order/utils/surveyUtils'
 import type { MaterialInput, FixedAuxInput } from '../types/completion'
+import type { Material } from '@/types/material' // P0-343：渠道价表候选类型
 import { formatCurrency } from '@/shared/utils/format'
 import StockTag from '@/shared/components/StockTag'
 import { JD_ADDON_MATERIALS } from '@/constants/addonPrice_jd'
@@ -39,11 +40,14 @@ interface Props {
   onBatchAdd?: (list: { name: string; unit: string; quantity: number; settlementPrice: number }[]) => void
   /** P0-255：当前订单有效品牌（透传批量弹窗，候选=该品牌客户价表） */
   brandName?: string
+  /** P0-343：渠道客户价表命中（如「苏宁日产」）——候选/批量弹窗整体换本表，未命中=null 零侵入 */
+  channelItems?: Material[] | null
+  channelBrand?: string | null
   /** P0-241件1：改价成功后通知父级刷新该行显示价 */
   onPriceChanged?: () => void
 }
 
-export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove, onUpdateFixedAux, showWanbangTemplate, onApplyWanbangTemplate, showZhidaTemplate, showChangchengTemplate, zhidaEcommerce, showJdTemplate, onApplyJdTemplate, onRequestCostBind, onBatchAdd, brandName, onPriceChanged }: Props) {
+export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove, onUpdateFixedAux, showWanbangTemplate, onApplyWanbangTemplate, showZhidaTemplate, showChangchengTemplate, zhidaEcommerce, showJdTemplate, onApplyJdTemplate, onRequestCostBind, onBatchAdd, brandName, channelItems, channelBrand, onPriceChanged }: Props) {
   const [searchQuery, setSearchQuery] = useState('')
   const [showPicker, setShowPicker] = useState<number | null>(null)
   // P0-241件1：行内改价态 {index, value}；件2：添加材料弹窗
@@ -71,7 +75,10 @@ export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove,
   // P0-113：挚达/五菱单候选=挚达价表（brand键过滤，与万帮同模式）；两判定互斥（品牌词不重叠）
   // P0-128：增项候选=resolver同源（含custom_addon_新增项）；品牌过滤逻辑保留
   const allAddons = getAllAddonMaterials()
-  const catalog = showJdTemplate
+  // P0-343：渠道专用价表命中优先（导入版/内置 31 条）；未命中=null 回落原链，未命中单一字不变
+  const catalog = channelItems && channelItems.length > 0
+    ? channelItems
+    : showJdTemplate
     ? JD_ADDON_MATERIALS
     : showWanbangTemplate
       ? allAddons.filter((m) => m.brand === '万帮吉利')
@@ -313,6 +320,8 @@ export function MaterialPicker({ materials, fixedAux, onAdd, onUpdate, onRemove,
       </div>
       {showAddSheet && onBatchAdd && (
         <AddMaterialsSheet
+          channelBrand={channelBrand}
+          items={channelItems}
           brandName={showZhidaTemplate ? (zhidaEcommerce ? '挚达电商' : '挚达/五菱') : showWanbangTemplate ? '万帮吉利' : showChangchengTemplate ? '长城' : brandName}
           onClose={() => setShowAddSheet(false)}
           onConfirm={(list) => { onBatchAdd?.(list); setShowAddSheet(false) }}
