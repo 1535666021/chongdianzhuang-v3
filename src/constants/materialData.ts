@@ -17,8 +17,10 @@ import { addonMaterials_batch14 } from './addonMaterialData_batch14_广汽埃安
 import { WANBANG_GEELY_ADDON_MATERIALS } from './addonPrice_wanbang_geely'
 import { ZHIDA_WULING_ADDON_MATERIALS } from './addonPrice_zhida_wuling'
 import { ZHIDA_ECOMMERCE_ADDON_MATERIALS } from './addonPrice_zhida_ecommerce'
+import { SUNING_NISSAN_ADDON_MATERIALS } from './addonPrice_suning_nissan' // P0-343：渠道客户价表「苏宁日产」并入增项总表（brand='苏宁日产'，命中判定在 channelPricelist.ts）
 
 export const addonMaterialsData: Material[] = [
+  SUNING_NISSAN_ADDON_MATERIALS,
   WANBANG_GEELY_ADDON_MATERIALS,
   ZHIDA_WULING_ADDON_MATERIALS,
   ZHIDA_ECOMMERCE_ADDON_MATERIALS,
