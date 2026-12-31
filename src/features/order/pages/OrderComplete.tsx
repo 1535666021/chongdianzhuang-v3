@@ -26,7 +26,7 @@ import { isDaomeiOrder } from '@/shared/utils/company'
 export default function OrderComplete() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { order, form, profit, isEditMode, packageMeters, setPackageMeters, packageBreakdown, updateForm, addMaterial, addMaterials, updateMaterial, removeMaterial, updateFixedAux, canApplyWanbangTemplate, applyWanbangAddonTemplate, isZhidaWuling, canApplyJdTemplate, applyJdAddonTemplate, save, pendingCostBind, handleCostBound, handleCostBindClose } = useCompletion(id || '')
+  const { order, form, profit, isEditMode, packageMeters, setPackageMeters, packageBreakdown, updateForm, addMaterial, addMaterials, updateMaterial, removeMaterial, updateFixedAux, canApplyWanbangTemplate, applyWanbangAddonTemplate, isZhidaWuling, canApplyJdTemplate, applyJdAddonTemplate, save, pendingCostBind, handleCostBound, handleCostBindClose, channelItems } = useCompletion(id || '')
   const updateOrder = useOrderStore((s) => s.updateOrder)
   const settings = useSettingsStore()
   const toast = useToast()
@@ -311,6 +311,8 @@ export default function OrderComplete() {
               onRequestCostBind={(name) => setManualCostBind(name)}
               onBatchAdd={addMaterials}
               brandName={order.brandName}
+              channelItems={channelItems} // P0-343：命中=苏宁日产专用价表，未命中=null 零变化
+              channelBrand={channelItems && channelItems.length > 0 ? '苏宁日产' : null}
             />
           </div>
 
