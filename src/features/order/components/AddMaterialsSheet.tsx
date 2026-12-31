@@ -23,6 +23,10 @@ interface Props {
   onClose: () => void
   /** P0-255：当前订单有效品牌（MaterialPicker 已按模板布尔映射挚达/五菱、万帮吉利；此处再做吉利单参兜底）——候选=该品牌客户价表（禁成本表/禁他牌） */
   brandName?: string
+  /** P0-343：渠道客户价表命中（如「苏宁日产」）——标题注明专用价表 */
+  channelBrand?: string | null
+  /** P0-343：导入版渠道价表（localStorage 覆盖层）——非空时直接作为候选，跳过品牌过滤 */
+  items?: Material[] | null
   /** 件2：确认一次全进单（useCompletion.addMaterials） */
   onConfirm: (list: { name: string; unit: string; quantity: number; settlementPrice: number }[]) => void
 }
@@ -31,7 +35,7 @@ interface Props {
  *  铁规矩：弹窗零自算——已选区合计金额一律读 calcFullMaterialCost 出口 total；行价=客户价；
  *  成本不进本弹窗（进单时由 useCompletion 走 findCostPrice 既有成本绑定解析）。
  */
-export default function AddMaterialsSheet({ onClose, brandName, onConfirm }: Props) {
+export default function AddMaterialsSheet({ onClose, brandName, channelBrand, items, onConfirm }: Props) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Picked[]>([])
   const [bindFor, setBindFor] = useState<string | null>(null)
@@ -44,18 +48,21 @@ export default function AddMaterialsSheet({ onClose, brandName, onConfirm }: Pro
 
   // P0-255·A：候选=当前订单品牌客户价表（P0-130 品牌口径复用：万帮吉利单参映射兜底；挚达/五菱由调用方模板布尔预映射）；品牌空=未配置
   const targetBrand = useMemo(() => {
+    if (channelBrand) return channelBrand // P0-343：渠道专用价表直通
     const b = (brandName || '').trim()
     if (!b) return ''
     return isWanbangGeelyOrder(b) ? '万帮吉利' : isZhidaWulingOrder(b) ? '挚达/五菱' : b
-  }, [brandName])
+  }, [brandName, channelBrand])
 
   // P0-255·D：候选按使用频率排序（slice 前）；搜索过滤后再按频率排、再截断
   const frequency = useMemo(() => getMaterialFrequency(), [])
   const catalog = useMemo(() => {
+    // P0-343：导入版渠道价表优先（未命中单 channelItems=null，此分支不触发）
+    if (items && items.length > 0) return sortMaterialsByFrequency(items, frequency)
     if (!targetBrand) return []
     const brandItems = getAllAddonMaterials().filter((m) => (m.brand || '') === targetBrand)
     return sortMaterialsByFrequency(brandItems, frequency)
-  }, [targetBrand, frequency])
+  }, [targetBrand, frequency, items])
 
   const filtered = useMemo(
     () => sortMaterialsByFrequency(query ? catalog.filter((m) => m.name.includes(query)) : catalog, frequency).slice(0, 50),
@@ -90,7 +97,7 @@ export default function AddMaterialsSheet({ onClose, brandName, onConfirm }: Pro
     <div className="fixed inset-0 z-[10000] flex items-end bg-black/40" onClick={onClose}>
       <div className="bg-white w-full max-h-[80vh] rounded-t-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-          <h3 className="font-semibold text-sm text-gray-900">添加材料（品牌客户价表）</h3>
+          <h3 className="font-semibold text-sm text-gray-900">{channelBrand ? `添加材料（${channelBrand}专用价表）` : '添加材料（品牌客户价表）'}</h3>
           <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600"><X size={18} /></button>
         </div>
 
