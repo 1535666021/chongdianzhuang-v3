@@ -47,6 +47,7 @@ import AmapConfig from '../components/AmapConfig'
 import { useOrderStore } from '@/stores/orderStore'
 import SubBrandFixTool from '../components/SubBrandFixTool'
 import CustomerFeeCleanTool from '../components/CustomerFeeCleanTool'
+import ChannelPricelistTool from '../components/ChannelPricelistTool' // P0-343：渠道价表粘贴导入
 import BindReconcilePanel from '../components/BindReconcilePanel'
 import BrandManager from '../components/BrandManager'
 import BackupKeyManager from '../components/BackupKeyManager'
@@ -75,6 +76,7 @@ type SettingSection =
   | 'map'
   | 'areaHints'
   | 'subbrandfix' | 'customerfeeclean' | 'quarantine' | 'customBrands' | 'bindReconcile' | 'backupkey' | 'exportsync' | 'localage' | 'changequeue' | 'repoupload' | 'importrestore' | 'reconcile' | 'dualtrack' | 'fullexport' | 'fullimport'
+  | 'channelpricelist' // P0-343：价目表导入
   | null
 
 // P0-299 小区区划：只读展示系统学到的映射 + 纠错（纠错权高于学习；不要求录入）
@@ -142,6 +144,7 @@ export default function SettingsPage() {
     { id: 'map' as const, label: '地图配置', icon: MapPin, desc: '高德Key、缩放级别' },
     { id: 'cost' as const, label: '成本表管理', icon: DollarSign, desc: '编辑20项辅材成本价' },
     { id: 'addon' as const, label: '增项表管理', icon: Package, desc: '编辑572项增项材料价格' },
+    { id: 'channelpricelist' as const, label: '价目表导入', icon: List, desc: '粘贴PDF价目表→校对→覆盖「苏宁日产」渠道价表（删除即回落内置31条）' }, // P0-343
     { id: 'engineer' as const, label: '工程师信息', icon: User, desc: '姓名、电话、收货地址' },
     { id: 'presets' as const, label: '表单预设', icon: ClipboardList, desc: '勘测/完工默认值' },
     { id: 'brand' as const, label: '品牌话术', icon: MessageSquare, desc: '各品牌专用话术模板' },
@@ -197,6 +200,8 @@ export default function SettingsPage() {
         return <CostSheetManager />
       case 'addon':
         return <ExtraItemManager />
+      case 'channelpricelist': // P0-343
+        return <ChannelPricelistTool />
       case 'engineer':
         return <EngineerInfo />
       case 'presets':
