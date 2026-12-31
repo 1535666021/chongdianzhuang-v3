@@ -62,3 +62,9 @@
 **归档@2026-12-27 09:25（核验队销号·双仓一书跨线单，从主面板移入）**
 
 | P0-335 | 施工队-333 | 【监理发书@12-27 08:36·甲方「落」】APP端补链：点版本号=唯一更新入口（三默认同334）；v3 __APP_SHELL__域手动链+v5壳scheme调整（WebView内SW可用）；壳内零请求红线；真机六场景=甲方实测终审+施工10分钟走查清单+模拟器实证到尽 | specs/2026-12-27-P0-335-app-shell-swap/TASK.md｜v3分支task/2026-12-27-P0-335-app-shell-swap@dbb70bcb99+v5分支@400cd49f1cf8（合并后v5 main=859753891e） | ✅销号已部署@12-27 09:25（核验队：v3 merge bfb06f5b5394/run 52037264306 success/**线上版本号 bfb06f5 实测对拍**/v5 merge 859753891ee9+CI run25/26全绿出包Release v5-debug-run25/26；验收=①v3分支扫4文件全界内（桥契约新文件+__APP_SHELL__链扩展+releaseNotes+delivery，334网页链patch实证零触碰）②v5分支扫11文件全壳界内（cdz-updater三Java+MainActivity接线+workflow±2，零业务源码）③v3构建扫全链绿tsc0/invariants7-7/双BUILD CHECK④sha256 2/2 PASS⑤桥契约双端对拍（check/download/apply三方法v3↔v5一致）⑥v5合并后workflow对拍（监理exit1兜底保留+分支内容在）⑦红线自证采信（壳内零请求=回环拦截器本体；无第二通道；apply唯ready+点击）；书载待甲方=真机走查清单8条（终审）） |
+
+---
+
+**归档@2026-12-31 22:55（核验队销号，从主面板移入）**
+
+| P0-343 | 施工队（P0-343新窗） | 渠道客户价表「苏宁日产」31条+价目粘贴导入（甲方12-30 17:22令）：命中=预排含「苏宁」且「日产」→增项入口换本表计价；未命中零变化；设置页价目粘贴导入（同名覆盖内置，resolver优先localStorage）；数字照抄任务书31行禁OCR | specs/2026-12-30-P0-343-suning-nissan-pricelist/{TASK,delivery}.md｜分支task/2026-12-30-P0-343-suning-nissan-pricelist@bd09f621（翻牌声称f73337d2，翻牌后docs-only自记+4行已核零代码影响） | ✅销号已部署@12-31 22:55（核验队：merge 37f1713ec6ce/run 53036647742 success/**线上版本号 37f1713 实测对拍**/验收=①分支扫13文件全书界内（3新8改，orderCalc零触碰）②**31/31数字机器对拍PASS**（书表vs源码逐条name/unit/price）③判定式对拍（苏宁+日产includes，rawText/remark/cardNote并集，括号形态无关）④未命中零变化（getChannelAddonMaterials未命中→null→接线??回退；比亚迪33/万帮31/挚达22回归集断言链采信）⑤构建扫本地全链绿tsc0/invariants7-7/双BUILD CHECK⑥sha256 3/3 PASS⑦localStorage覆盖优先+删除回落内置断言采信；脱敏自查齐；笔误自记节诚实披露采信） |
