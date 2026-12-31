@@ -13,6 +13,7 @@ import { WANBANG_GEELY_ADDON_PRICES, isWanbangGeelyOrder } from '@/constants/add
 import { isZhidaWulingOrder } from '@/constants/addonPrice_zhida_wuling'
 import { isZhidaEcommerceOrder } from '@/constants/addonPrice_zhida_ecommerce'
 import { isChangchengOrder } from '@/constants/addonPrice_changcheng'
+import { getChannelAddonMaterials } from '@/shared/utils/channelPricelist' // P0-343：渠道客户价表「苏宁日产」唯一出口
 import { updateMaterialFrequency } from '@/features/material/hooks/useMaterialFrequency'
 import { BRAND_DEFAULTS, DEFAULT_GEELY_POWER_KW } from '@/constants/brands'
 import { PLATFORM_FEE_RATE } from '@/constants/policy'
@@ -264,6 +265,8 @@ export function useCompletion(orderId: string) {
   const isZhidaWuling = !isDaomei && isZhidaWulingOrder(order?.brandName, order?.platformName || order?.platform, order?.rawText)
   // P0-220：到美完成页京东增项模板（价表暂空则隐藏按钮，R2 补录后自动出现）
   const canApplyJdTemplate = isDaomei && JD_ADDON_PRICES.length > 0
+  // P0-343：渠道客户价表命中（预排安装含「苏宁」且「日产」）→ 增项候选/批量弹窗换本表；未命中=null
+  const channelItems = useMemo(() => getChannelAddonMaterials(order), [order])
   const applyJdAddonTemplate = useCallback(() => {
     setForm((prev) => ({
       ...prev,
@@ -505,6 +508,7 @@ export function useCompletion(orderId: string) {
     applyWanbangAddonTemplate,
     canApplyJdTemplate,
     applyJdAddonTemplate,
+    channelItems,
     save,
     pendingCostBind,
     handleCostBound,

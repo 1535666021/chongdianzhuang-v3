@@ -12,6 +12,7 @@ import { ZHIDA_WULING_ADDON_MATERIALS, isZhidaWulingOrder } from '@/constants/ad
 import { isChangchengOrder } from '@/constants/addonPrice_changcheng'
 import { isZhidaEcommerceOrder } from '@/constants/addonPrice_zhida_ecommerce'
 import { JD_ADDON_MATERIALS } from '@/constants/addonPrice_jd'
+import { getChannelAddonMaterials } from '@/shared/utils/channelPricelist' // P0-343：渠道客户价表「苏宁日产」唯一出口
 import { isDaomeiOrder } from '@/shared/utils/company'
 import { getAllAddonMaterials, isCustomAddonMaterial } from '@/shared/utils/addonMaterialsResolver'
 import type { Material } from '@/types/material'
@@ -72,6 +73,9 @@ export function useSurvey(order: Order) {
   // P0-244 唯一合并点：全集 catalog=基础表⊕覆盖层（isCableMat/查表/brandAddons 同源）
   // P0-291：定向选表唯一出口——候选(brandAddons)与计费(mergedAddonCatalog)同源，禁第二份选表逻辑
   const addonSource = useMemo<Material[]>(() => {
+    // P0-343：渠道客户价表命中（含 localStorage 导入版）——最高优先，未命中=null 不触发
+    const channelItems = getChannelAddonMaterials(order)
+    if (channelItems) return channelItems
     const daomeiHit = isDaomeiOrder(order)
     const wanbangHit = !daomeiHit && isWanbangGeelyOrder(order.brandName, order.platformName || order.platform, order.rawText)
     return daomeiHit
@@ -85,8 +89,10 @@ export function useSurvey(order: Order) {
             : isChangchengOrder(order.brandName)
               ? addonMaterialsData.filter((m) => m.brand === '长城')
               : addonMaterialsData
-  }, [order.brandName, order.platformName, order.platform, order.rawText, order.packageMeters])
-  const mergedAddonCatalog = useMemo(() => getBrandAddonsWithOverrides(effectiveBrand, addonSource), [effectiveBrand, addonSource, ovVersion])
+  }, [order, order.brandName, order.platformName, order.platform, order.rawText, order.packageMeters, order.remark, order.cardNote])
+  // P0-343：渠道价表命中时不套品牌覆盖层（导入条目 brand='苏宁日产'，与 effectiveBrand 不互含，套层属误伤）
+  const channelHit = addonSource.length > 0 && (addonSource[0] as { id?: string }).id?.startsWith('sn-')
+  const mergedAddonCatalog = useMemo(() => channelHit ? addonSource : getBrandAddonsWithOverrides(effectiveBrand, addonSource), [effectiveBrand, addonSource, ovVersion, channelHit])
 
   // P0-103：万帮"线缆 X*Ymm²"行与电缆同口径（按布线距离超米计费），勘测/完工全链路同源
   // P0-247 v4 件1：isCableMat 判定统一——categoryCode 短路（有码只看码，禁回退名字正则）；
