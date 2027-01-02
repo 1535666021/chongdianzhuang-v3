@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { backupLocalData } from '@/shared/storage/dataMigration'
 import { useUIStore } from '@/stores/uiStore'
-import { getShellUpdaterBridge } from '@/shared/shell/updaterBridge' // P0-335：壳更新桥
+import { getShellUpdaterBridge, getShellInstallBridge } from '@/shared/shell/updaterBridge' // P0-335/P0-344：壳桥
 
 // P0-334：手动链持久化 key（P0-318 件2 口径续态保留——下载中断重进恢复相位显示，续下由用户点击驱动，禁自动）
 const UPDATE_STATE_KEY = 'cdz_update_state_v1'
@@ -286,6 +286,15 @@ export function useVersionCheck() {
       // P0-341：独立化后 ready=去下载新 APK（Gitee 优先），覆盖安装即可，数据不丢
       const url = latest.jsd || latest.github || latest.gitee // P0-348-R6：jsDelivr 国内CDN置顶，GitHub兜底
       if (url) {
+        // P0-344：壳内直装优先——APP 后台下载完成自动弹系统安装器；无桥/失败落浏览器兜底
+        const install = getShellInstallBridge()
+        if (install) {
+          try {
+            await install(url)
+            useUIStore.getState().showToast('正在后台下载更新包，完成后自动弹出安装', 'success')
+            return true
+          } catch { /* 落浏览器兜底 */ }
+        }
         try {
           const a = document.createElement('a')
           a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'
