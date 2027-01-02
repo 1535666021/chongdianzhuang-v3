@@ -214,7 +214,11 @@ export function findWanbangMeteredCable(name: string) {
 }
 
 export function isFreeQuotaMaterial(name: string) {
-  return FREE_QUOTA_KEYWORDS.some((k) => name.includes(k)) || !!findWanbangMeteredCable(name)
+  // P0-348-R2：与 isCableLikeSurveyCharge 并轨——按米敷设类(电缆敷设/线缆敷设)同认免费配额；
+  // guard=名字含「安装服务|按次」不入（addon_313 按次套包 ¥1350 实证）；sn-01「含管材线缆」同步收录
+  const n = name.replace(/\s+/g, '')
+  const isMeteredLaying = (/电缆敷设|线缆敷设/.test(n) || n.includes('含管材线缆')) && !/安装服务|按次/.test(name)
+  return FREE_QUOTA_KEYWORDS.some((k) => name.includes(k)) || isMeteredLaying || !!findWanbangMeteredCable(name)
 }
 
 /** P0-251：勘测电缆行客户收费判定唯一出口（useSurvey/SurveyModal/报告全链同源，禁第二份判定）。

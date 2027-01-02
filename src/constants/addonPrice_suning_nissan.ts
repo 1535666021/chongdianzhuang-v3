@@ -8,12 +8,13 @@ import { CATEGORY_MAP, type AddonPriceItem } from './addonPrice_wanbang_geely'
  * 命中判定/导入覆盖唯一出口 = src/shared/utils/channelPricelist.ts：
  * 命中（订单预排安装含「苏宁」且「日产」）→ localStorage cdz_channel_pricelist_v1
  * 同名导入表优先，否则用本内置 31 条；未命中单本文件零作用。
- * 分类注记：线缆类条目一律归「辅材/服务」，不给 CABLE 码——套餐米数抵扣/超米逻辑零触碰。
+ * 分类注记（P0-348-R2 修正）：按米计费的线缆敷设条目归「线缆铺设」(CABLE 码)——钱只走距离路；
+ * 仅按次/按项条目（立柱/安装服务/套包等）维持辅材/服务。
  */
 export const CHANNEL_NAME_SUNING_NISSAN = '苏宁日产'
 
 const SUNING_NISSAN_BASE: AddonPriceItem[] = [
-  { id: 'sn-01', name: '含管材线缆', spec: 'YJV-ZR/ZC 3*6，含线缆套管', unit: '米', customerPrice: 40, category: '辅材' },
+  { id: 'sn-01', name: '含管材线缆', spec: 'YJV-ZR/ZC 3*6，含线缆套管', unit: '米', customerPrice: 40, category: '线缆铺设' }, // P0-348-R2：按米敷设费归CABLE码，钱走距离路（原辅材=暗路直收，完工总结「线缆0米」实证）
   { id: 'sn-02', name: '立柱', spec: '高度≥1.5m', unit: '个', customerPrice: 200, category: '立柱' },
   { id: 'sn-03', name: '立柱安装服务', spec: '', unit: '项', customerPrice: 50, category: '立柱' },
   { id: 'sn-04', name: '桥架 50*50mm 1mm厚', spec: '', unit: '米', customerPrice: 40, category: '桥架' },

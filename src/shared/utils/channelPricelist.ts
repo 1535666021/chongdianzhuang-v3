@@ -61,7 +61,8 @@ function importedToMaterials(list: ChannelPricelist): Material[] {
     id: `sn-import-${i + 1}`,
     name: item.name,
     category: '其他',
-    categoryCode: CATEGORY_MAP['辅材'].categoryCode,
+    // P0-348-R2：导入副本同步——「含管材线缆」=按米敷设费，强制 CABLE 码（钱走距离路）
+    categoryCode: item.name === '含管材线缆' ? 'CABLE' : CATEGORY_MAP['辅材'].categoryCode,
     unit: item.unit || '项',
     costPrice: null,
     settlementPrice: item.price,
