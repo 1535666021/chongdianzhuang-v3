@@ -249,7 +249,9 @@ export function isBreakerMaterial(name: string) {
 }
 
 export function extractCableMeters(materials: Array<{ name: string; quantity: number }>) {
-  const cable = materials.find((m) => m.name.includes('电缆') || m.name.includes('YJV') || m.name.includes('yjv'))
+  // P0-348-R3：词表补「线缆」——完工小结「线缆0米」vs固定辅材7米实证（含管材线缆=线缆非电缆，旧词表漏）
+  // 注意：本函数仅为「无距离字段记录」的存量兜底猜米数，新数据一律以电缆距离字段为唯一真相
+  const cable = materials.find((m) => m.name.includes('电缆') || m.name.includes('线缆') || m.name.includes('YJV') || m.name.includes('yjv'))
   return cable ? cable.quantity : 0
 }
 

@@ -26,7 +26,7 @@ function dedupeAddress(address: string) {
 export function buildScriptVars(order: Order, scene: string, settings: { engineerName: string; engineerPhone: string }): Record<string, string> {
   const survey = order.survey
   // P0-328 件1b：客户付费唯一口径=公式实时重算（增项非免费配额行小计 + 电缆超米费，免费额度 min 规则不变），禁读 order.customerPrice 旧快照
-  const effectiveCable = parseFloat(String(extractCableMeters(order.materials || []) || survey?.cableDistance || '0')) || 0
+  const effectiveCable = parseFloat(String(survey?.cableDistance ?? extractCableMeters(order.materials || []))) || 0 // P0-348-R3：距离字段优先，行数量兜底
   const pkgMetersEarly = order.packageMeters ? parseInt(order.packageMeters) : DEFAULT_PACKAGE_METERS
   const { overFee: policyCableFee } = calcOverFee(effectiveCable, pkgMetersEarly)
   const addonSubtotalEarly = calcAddonTotal((order.materials || []).filter((m) => !isFreeQuotaMaterial(m.name)))
@@ -68,7 +68,7 @@ export function buildScriptVars(order: Order, scene: string, settings: { enginee
   }
 
   vars.completeDate = vars.completionDate = order.completeDate || ''
-  vars.actualCable = String(extractCableMeters(order.materials || []) || vars.cableDistance || '0')
+  vars.actualCable = String(Number(vars.cableDistance) > 0 ? vars.cableDistance : (extractCableMeters(order.materials || []) || '0')) // P0-348-R3：距离字段优先，行数量兜底（小结「线缆0米」实证）
 
   // P0-316：自布线口径——survey.wiringParty==='客户自布线' 时凡线缆/电缆米数句写「客户自布线」禁「0 米」残句；
   // 非自布线/无 survey 渲染与旧模板逐字一致（无 survey 时 cableDistance 变量不存在→保留原字面占位行为）
