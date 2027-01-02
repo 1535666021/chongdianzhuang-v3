@@ -230,11 +230,13 @@ export function isCableLikeSurveyCharge(
   if (mat) {
     if (mat.categoryCode === 'CABLE') return true
     if ((mat.freeQuota ?? 0) > 0) return true
-    if (/电缆敷设|线缆敷设/.test(mat.name.replace(/\s+/g, ''))) return true // P0-348：名字兜底不限编码——PVC码敷设条目同认，钱只走距离路
+    // P0-348：名字兜底不限编码（PVC码敷设条目同认）；排除 guard：名字含「安装服务|按次」不入距离路
+    // （addon_313 安装服务套包 ¥1350/次，名含'线缆敷设'但按次计费，R1 自核验实证误伤）
+    if (/电缆敷设|线缆敷设/.test(mat.name.replace(/\s+/g, '')) && !/安装服务|按次/.test(mat.name)) return true
     return false
   }
   const n = name.replace(/\s+/g, '')
-  return /电缆敷设|线缆敷设/.test(n) || !!findWanbangMeteredCable(name)
+  return (/电缆敷设|线缆敷设/.test(n) && !/安装服务|按次/.test(name)) || !!findWanbangMeteredCable(name)
 }
 
 /** 漏保本体判定（别名：漏保/漏电保护器/漏保开关）：含"漏保/漏电保护"且非"漏保盒"（盒为安装辅材，厂家不提供） */
