@@ -214,6 +214,7 @@ export function findWanbangMeteredCable(name: string) {
 }
 
 export function isFreeQuotaMaterial(name: string) {
+  if (NON_LAYING_CABLE_NAMES.has(name)) return false // R5：显式名单，永远按明细收费，不吃套餐免费
   // P0-348-R2：与 isCableLikeSurveyCharge 并轨——按米敷设类(电缆敷设/线缆敷设)同认免费配额；
   // guard=名字含「安装服务|按次」不入（addon_313 按次套包 ¥1350 实证）；sn-01「含管材线缆」同步收录
   const n = name.replace(/\s+/g, '')
@@ -227,10 +228,23 @@ export function isFreeQuotaMaterial(name: string) {
  * /电缆敷设|线缆敷设/（P0-348 起不限 categoryCode——PVC 码敷设条目同认，钱只走距离路；旧字面空格正则已废）；
  * 万帮按米线缆（findWanbangMeteredCable）同口径保留。查无材料行时按名字兜底（含万帮表）。
  */
+/** P0-348-R5：永远按明细收费的线缆相关条目（拆除/高空/桥架/升级/维修敷设场景）——
+ * 显式名单制，禁吃套餐免费额度、禁走距离路；与 A_CLASS_NAMES(回溯删除=转距离路) 零交集。
+ * 依据：甲方「继续修」令+全盘扫描 16 条嫌疑（adddon_423/436/270/271/471/472/437/61/76/77/86/104/184/191/195/209）+R2 regex 误伤 2 条(303/326)。
+ */
+const NON_LAYING_CABLE_NAMES = new Set([
+  '电缆桥架（布设50mm*100mm）', '电缆桥架(100*50mm)',
+  '高空架设（电缆敷设5米及以上，1000元封顶）', '高空作业（电缆敷设高度超过5米）', '高空作业（线缆敷设作业高度≥5米，按线缆长度收费）',
+  '套餐内升级电缆 3*6升3*10', '套餐内升级电缆 5*6升5*10', '电缆升级 3*10mm²（超100米）', '电缆升级 3*16mm²（超150米）',
+  'PVC管升级镀锌管', '线缆升级 YJV-0.6/1kV-3*10mm²', '线缆升级 YJV-0.6/1kV-3*16mm²', '套包内电缆升级',
+  '电缆拆除（已敷线路）', '拆移桩服务 线缆敷设(旧电缆)', '充电桩线缆敷设（安装敷设原有线缆，含辅材及人工费，适用维修、移桩场景）',
+])
+
 export function isCableLikeSurveyCharge(
   mat: { name: string; categoryCode?: string; freeQuota?: number } | null | undefined,
   name = '',
 ): boolean {
+  if (NON_LAYING_CABLE_NAMES.has(mat?.name ?? name)) return false // R5：显式名单，永远按明细收费
   if (mat) {
     if (mat.categoryCode === 'CABLE') return true
     if ((mat.freeQuota ?? 0) > 0) return true
