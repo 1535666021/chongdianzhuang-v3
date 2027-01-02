@@ -171,7 +171,7 @@ async function activateNewVersion(): Promise<void> {
 export function useVersionCheck() {
   const [phase, setPhase] = useState<UpdatePhase>('idle')
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
-  const [latest, setLatest] = useState<{ version: string; notes: string[]; gitee?: string; github?: string } | null>(null)
+  const [latest, setLatest] = useState<{ version: string; notes: string[]; gitee?: string; github?: string; jsd?: string } | null>(null)
   const phaseRef = useRef<UpdatePhase>('idle')
   const busyRef = useRef(false)
 
@@ -237,7 +237,7 @@ export function useVersionCheck() {
       }
       // P0-341 独立化：latest.json 的 payload 版本与内置 __APP_VERSION__ 比，不一致=出了新 APK
       // P0-342：双源轮询——单源挂（Gitee WAF/GitHub 抖动）自动切下一源，全挂才落失败
-      let remote: { version?: string; payload?: string; gitee?: string; github?: string; notes?: string[] } | null = null
+      let remote: { version?: string; payload?: string; gitee?: string; github?: string; jsd?: string; notes?: string[] } | null = null
       for (const base of REMOTE_VERSION_URLS) {
         try {
           const sep = base.includes('?') ? '&' : '?'
@@ -256,7 +256,7 @@ export function useVersionCheck() {
         setPhase('idle')
         return false
       }
-      const info = { version: remote.version ?? remote.payload!, gitee: remote.gitee ?? '', github: remote.github ?? '', notes: Array.isArray(remote.notes) ? remote.notes : [] }
+      const info = { version: remote.version ?? remote.payload!, gitee: remote.gitee ?? '', github: remote.github ?? '', jsd: (remote as { jsd?: string }).jsd ?? '', notes: Array.isArray(remote.notes) ? remote.notes : [] }
       setLatest(info)
       // P0-341：ready 语义=「有新 APK 待下载」，点版本号跳浏览器下载（不再热更下载/换版）
       phaseRef.current = 'ready'
@@ -284,7 +284,7 @@ export function useVersionCheck() {
       setPhase('idle')
       clearUpdateState()
       // P0-341：独立化后 ready=去下载新 APK（Gitee 优先），覆盖安装即可，数据不丢
-      const url = latest.github || latest.gitee // P0-342：github 优先（Gitee raw 对匿名手机已废）
+      const url = latest.jsd || latest.github || latest.gitee // P0-348-R6：jsDelivr 国内CDN置顶，GitHub兜底
       if (url) {
         try {
           const a = document.createElement('a')
