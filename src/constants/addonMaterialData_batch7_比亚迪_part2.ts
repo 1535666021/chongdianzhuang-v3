@@ -5,7 +5,7 @@ export const addonMaterials_batch7Part2: Material[] = [
     "id": "addon_311",
     "name": "套包外线缆敷设 ZC-YJV-3*16mm²（含线缆、套管、辅材、人工及2年质保）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 65.0,
@@ -13,7 +13,7 @@ export const addonMaterials_batch7Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "比亚迪",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {

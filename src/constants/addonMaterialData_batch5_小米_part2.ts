@@ -185,7 +185,7 @@ export const addonMaterials_batch5Part2: Material[] = [
     "id": "addon_178",
     "name": "线缆敷设 ZC-YJV-3*10mm²（含套管辅材人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 55.0,
@@ -193,14 +193,14 @@ export const addonMaterials_batch5Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "小米",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
     "id": "addon_179",
     "name": "线缆敷设 ZC-YJV-3*16mm²（含套管辅材人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 16.0,
     "settlementPrice": 65.0,
@@ -208,7 +208,7 @@ export const addonMaterials_batch5Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "小米",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
@@ -230,7 +230,7 @@ export const addonMaterials_batch5Part2: Material[] = [
     "id": "addon_181",
     "name": "线缆敷设 ZC-YJV-5*10mm²（含套管辅材人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 65.0,
@@ -238,14 +238,14 @@ export const addonMaterials_batch5Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "小米",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
     "id": "addon_182",
     "name": "线缆敷设 ZC-YJV-5*16mm²（含套管辅材人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 80.0,
@@ -253,14 +253,14 @@ export const addonMaterials_batch5Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "小米",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
     "id": "addon_183",
     "name": "线缆敷设 ZC-YJV-5*6mm²（含套管辅材人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 55.0,
@@ -268,7 +268,7 @@ export const addonMaterials_batch5Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "小米",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {

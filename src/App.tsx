@@ -21,6 +21,7 @@ import { addKnownPlatform, getKnownPlatforms } from '@/shared/storage/platformSt
 import { migrateData, migratePowerKw } from '@/shared/storage/dataMigration'
 import { runAppointmentRangeMigration } from '@/shared/dataFix/migrateAppointmentRange'
 import { runBreakerRowSelfCheck } from '@/shared/dataFix/breakerRowSelfCheckFix'
+import { runCableRouteBackfill } from '@/shared/dataFix/cableRouteBackfill' // P0-348：敷设暗路行存量清洗（幂等+备份）
 import BottomTabBar from '@/shared/components/BottomTabBar'
 import ReleaseNotesBanner from '@/shared/components/ReleaseNotesBanner' // P0-234：更新通知顶部横幅
 import { startChangeQueue } from '@/features/settings/lib/changeQueue' // P0-253-4：变更监听防抖打包
@@ -146,6 +147,11 @@ export default function App() {
     schedule(() => setTimeout(() => {
       const n6 = runAddressReleaseBackfill()
       if (n6 > 0) appToast?.success?.(`地址待整理出区 ${n6} 单`)
+    }, 0))
+    // P0-348：勘测材料行"超米敷设"暗路存量清洗（MIGRATION_KEY 幂等+首跑备份，钱只走距离路）
+    schedule(() => setTimeout(() => {
+      const n7 = runCableRouteBackfill()
+      if (n7 > 0) appToast?.success?.(`已清理 ${n7} 单勘测敷设暗路行`)
     }, 0))
   }, [])
 

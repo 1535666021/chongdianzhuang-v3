@@ -20,7 +20,7 @@ export const addonMaterials_batch14Part2: Material[] = [
     "id": "addon_358",
     "name": "ZR-YJV3*10mm²电缆、镀锌管或PVC管、人工及四年质保",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 55.0,
@@ -28,14 +28,14 @@ export const addonMaterials_batch14Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "理想",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
     "id": "addon_359",
     "name": "ZR-YJV3*16mm²电缆、镀锌管或PVC管、人工及四年质保",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 74.0,
@@ -43,7 +43,7 @@ export const addonMaterials_batch14Part2: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "理想",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {

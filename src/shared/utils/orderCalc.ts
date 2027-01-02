@@ -71,7 +71,7 @@ export function resolveFinalCustomerReceive(params: {
 // 裁决链与完工写入链同源（resolveFinalCustomerReceive：实收 > override > 政策）。已完成单 customerPrice 系完工时该链落库终值，
 // 且历史单 override 未持久化、重算会丢手改值，故已完成直读落库终值；未完成单快照可能滞后/被幽灵值劫持，必须实时重算。
 export function calcPolicyReceivable(order: Order): number {
-  const effectiveCable = parseFloat(String(extractCableMeters(order.materials || []) || order.survey?.cableDistance || '0')) || 0
+  const effectiveCable = parseFloat(String(order.survey?.cableDistance ?? extractCableMeters(order.materials || []))) || 0 // P0-348：米数只认电缆距离字段；距离字段无值才回退存量材料行数量
   const pkgMeters = resolveOrderPackageMeters(order)
   const { overFee } = calcOverFee(effectiveCable, pkgMeters)
   const addonSubtotal = calcAddonTotal((order.materials || []).filter((m) => !isFreeQuotaMaterial(m.name)))
@@ -219,8 +219,8 @@ export function isFreeQuotaMaterial(name: string) {
 
 /** P0-251：勘测电缆行客户收费判定唯一出口（useSurvey/SurveyModal/报告全链同源，禁第二份判定）。
  * 命中口径：① categoryCode==='CABLE'；② 显式免费额度 (freeQuota ?? 0)>0（套包外线缆敷设类，
- * 如 addon_312 freeQuota=30=套餐内含米数，套餐内不得向客户收费）；③ 无 categoryCode 时
- * 去空格兜底 /电缆敷设|线缆敷设/（旧字面空格正则「电缆敷设␣」几乎全灭，已废）；
+ * 如 addon_312 freeQuota=30=套餐内含米数，套餐内不得向客户收费）；③ 去空格兜底
+ * /电缆敷设|线缆敷设/（P0-348 起不限 categoryCode——PVC 码敷设条目同认，钱只走距离路；旧字面空格正则已废）；
  * 万帮按米线缆（findWanbangMeteredCable）同口径保留。查无材料行时按名字兜底（含万帮表）。
  */
 export function isCableLikeSurveyCharge(
@@ -230,7 +230,7 @@ export function isCableLikeSurveyCharge(
   if (mat) {
     if (mat.categoryCode === 'CABLE') return true
     if ((mat.freeQuota ?? 0) > 0) return true
-    if (!mat.categoryCode && /电缆敷设|线缆敷设/.test(mat.name.replace(/\s+/g, ''))) return true
+    if (/电缆敷设|线缆敷设/.test(mat.name.replace(/\s+/g, ''))) return true // P0-348：名字兜底不限编码——PVC码敷设条目同认，钱只走距离路
     return false
   }
   const n = name.replace(/\s+/g, '')

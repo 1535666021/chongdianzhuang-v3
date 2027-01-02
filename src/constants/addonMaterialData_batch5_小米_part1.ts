@@ -245,7 +245,7 @@ export const addonMaterials_batch5Part1: Material[] = [
     "id": "addon_162",
     "name": "仅线缆敷设人工费（用户自购线缆和套管）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 15.0,
@@ -253,7 +253,7 @@ export const addonMaterials_batch5Part1: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "小米",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {

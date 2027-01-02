@@ -140,7 +140,7 @@ export const addonMaterials_batch14Part1: Material[] = [
     "id": "addon_233",
     "name": "超30米电缆敷设 YJV 3*10mm²（含管及人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 0,
     "settlementPrice": 55.0,
@@ -148,14 +148,14 @@ export const addonMaterials_batch14Part1: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "广汽埃安",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
     "id": "addon_234",
     "name": "超30米电缆敷设 YJV 3*6mm²（含PVC/镀锌管及人工）",
     "category": "管材",
-    "categoryCode": "PVC",
+    "categoryCode": "CABLE",
     "unit": "米",
     "costPrice": 16.0,
     "settlementPrice": 45.0,
@@ -163,7 +163,7 @@ export const addonMaterials_batch14Part1: Material[] = [
     "minStock": 0,
     "isFixed": true,
     "brand": "广汽埃安",
-    "freeQuota": 0,
+    "freeQuota": 30,
     "source": "addon"
   },
   {
