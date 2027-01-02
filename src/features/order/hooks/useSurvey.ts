@@ -162,13 +162,15 @@ export function useSurvey(order: Order) {
   }, [effectiveBrand, materialUsageCount, order.brandName, order.platformName, order.platform, order.rawText, ovVersion])
 
   const totalEstimatedCost = useMemo(() => {
+    // P0-348-R4：仅"被选中走距离路"的那一条电缆行剔除出明细小计；其余带 CABLE 码的条目
+    // （升级/桥架/高空/拆除等）照常按 数量×单价 计入——修复多线缆条目同单时后者静默丢钱
+    const cableItem = form.estimatedMaterials.find((m) => isCableMat(m.name))
     const items = form.estimatedMaterials.map((m) => ({
       name: m.name,
       quantity: m.quantity,
       unitPrice: m.unitPrice,
-      isCable: isCableMat(m.name) || false,
+      isCable: cableItem ? m.name === cableItem.name : false,
     }))
-    const cableItem = form.estimatedMaterials.find((m) => isCableMat(m.name))
     const cableCost = cableItem ? calcCableCost(cableItem.name, form.cableDistance || 0) : 0
     return calcSurveyTotal(items, cableCost)
   }, [form.estimatedMaterials, form.cableDistance, order, ovVersion])

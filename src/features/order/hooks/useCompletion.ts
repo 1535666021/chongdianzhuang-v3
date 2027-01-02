@@ -297,7 +297,9 @@ export function useCompletion(orderId: string) {
   const profit = useMemo<ProfitPreview>(() => {
     // P0-104-A：电缆/线缆类材料走超米口径（calcOverFee 单点），套餐内¥0
     // 从增项材料中定位电缆条目，取客户单价；若未选中则从增项价目表兜底取价
-    const cableMat = form.materials.find((m) => isFreeQuotaMaterial(m.name) && !m.name.includes('PVC'))
+    // P0-348-R4：超米单价取样优先按米敷设行（敷设/含管材线缆），其余免费配额行（升级等）不再抢当单价源
+    const fqMats = form.materials.filter((m) => isFreeQuotaMaterial(m.name) && !m.name.includes('PVC'))
+    const cableMat = fqMats.find((m) => /电缆敷设|线缆敷设|含管材线缆/.test(m.name.replace(/\s+/g, ''))) ?? fqMats[0]
     const cableCustomerPrice = cableMat?.settlementPrice
       ?? findAddonMaterial(cableMat?.name || '', findAddonMaterialBrandKey(order))?.settlementPrice
       ?? 0
